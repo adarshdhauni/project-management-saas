@@ -7,7 +7,6 @@ import {
   FolderKanban,
   MoreHorizontal,
   Pencil,
-  Plus,
   Trash2,
   Users,
 } from "lucide-react";
@@ -17,7 +16,6 @@ import { Link, useParams } from "react-router-dom";
 import WorkspaceNotFound from "@/components/feedback/empty/WorkspaceNotFound";
 import ErrorState from "@/components/feedback/error/ErrorState";
 import WorkspaceSkeleton from "@/components/feedback/loading/WorkspaceSkeleton";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   DropdownMenu,
@@ -35,8 +33,10 @@ import ProjectDialog from "@/features/project/components/ProjectDialog";
 import { useGetWorkspaceOverviewQuery } from "@/features/workspace/workspaceApi";
 import { getActivityContent } from "@/utils/activity";
 import { formatRelativeTime } from "@/utils/date";
-import getWorkspaceInitials from "@/utils/workspaceInitials";
 import ArchiveDialog from "@/features/workspace/components/ArchiveProjectDialog";
+import { toast } from "@/components/ui/toast";
+import WorkspaceHeader from "@/features/workspace/components/WorkspaceHeader";
+import WorkspaceStats from "@/features/workspace/components/WorkspaceStats";
 
 const Workspace = () => {
   const { workspaceId } = useParams();
@@ -102,7 +102,7 @@ const Workspace = () => {
     } catch {
       toast.add({
         type: "error",
-        title: "Failed to load overview.",
+        title: "Failed to load workspace overview.",
         priority: "high",
       });
     } finally {
@@ -110,13 +110,13 @@ const Workspace = () => {
     }
   };
 
-  const handleEditProject = (project) => {
-    setSelectedProject(project);
+  const handleCreateProject = () => {
+    setSelectedProject(null);
     setIsProjectDialogOpen(true);
   };
 
-  const handleCreateProject = () => {
-    setSelectedProject(null);
+  const handleEditProject = (project) => {
+    setSelectedProject(project);
     setIsProjectDialogOpen(true);
   };
 
@@ -156,68 +156,16 @@ const Workspace = () => {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      <section className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 items-center gap-4">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-base font-semibold text-primary-foreground">
-            {getWorkspaceInitials(workspace.name)}
-          </div>
-
-          <div className="min-w-0">
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Workspace
-            </p>
-
-            <h1 className="mt-1 truncate text-2xl font-semibold tracking-tight">
-              {workspace.name}
-            </h1>
-
-            <p className="mt-1 truncate text-sm text-muted-foreground">
-              {workspace.description || "No description provided."}
-            </p>
-          </div>
-        </div>
-
-        <Button
-          onClick={() => handleCreateProject()}
-          type="button"
-          className="w-full cursor-pointer sm:w-auto"
-        >
-          <Plus data-icon="inline-start" />
-          New project
-        </Button>
-      </section>
+      <WorkspaceHeader
+        workspace={workspace}
+        handleCreateProject={handleCreateProject}
+      />
 
       <section className="mt-8 grid gap-4 lg:grid-cols-3">
         {stats.map((stat) => {
           const Icon = stat.icon;
 
-          return (
-            <Link
-              key={stat.label}
-              to={stat.to}
-              className="group rounded-xl border border-border bg-card transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <div className="flex items-center justify-between p-5">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">
-                    {stat.label}
-                  </p>
-
-                  <p className="mt-1 text-2xl font-semibold tracking-tight">
-                    {stat.value}
-                  </p>
-
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {stat.description}
-                  </p>
-                </div>
-
-                <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
-                  <Icon className="size-4.5 text-muted-foreground" />
-                </div>
-              </div>
-            </Link>
-          );
+          return <WorkspaceStats key={stat.label} stat={stat} Icon={Icon} />;
         })}
       </section>
 

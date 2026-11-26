@@ -17,8 +17,13 @@ const findAllByWorkspace = async (workspaceId, filters = {}, options = {}) => {
 
   const query = {
     workspace: workspaceId,
-    archivedAt: archived === "true" ? { $ne: null } : null,
   };
+
+  if (archived === "true") {
+    query.archivedAt = { $ne: null };
+  } else if (archived === "false") {
+    query.archivedAt = null;
+  }
 
   if (search.trim()) {
     query.name = {

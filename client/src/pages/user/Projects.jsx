@@ -6,9 +6,11 @@ import {
   Plus,
   Search,
   Trash2,
+  Archive,
+  Layers,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, replace, useParams, useSearchParams } from "react-router-dom";
 
 import ErrorState from "@/components/feedback/error/ErrorState";
 import { Badge } from "@/components/ui/badge";
@@ -36,7 +38,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { projectColors, projectIcons } from "@/constants/projectOptions";
+import {
+  getProjectColorClass,
+  getProjectIcon,
+} from "@/constants/projectOptions";
 import DeleteDialog from "@/features/project/components/DeleteDialog";
 import ProjectDialog from "@/features/project/components/ProjectDialog";
 import { useGetWorkspaceProjectsQuery } from "@/features/project/projectApi";
@@ -58,24 +63,23 @@ const ProjectsPage = () => {
   const archived =
     archivedParam === "true"
       ? true
-      : archivedParam === "false"
-        ? false
-        : undefined;
+      : archivedParam === "all"
+        ? undefined
+        : false;
 
   const filterValue =
     archivedParam === "true"
       ? "archived"
-      : archivedParam === "false"
-        ? "active"
-        : "all";
+      : archivedParam === "all"
+        ? "all"
+        : "active";
 
   const [search, setSearch] = useState(searchParam);
-
   const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
-
   const [selectedProject, setSelectedProject] = useState(null);
-
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
+  const [isRetryingProjects, setIsRetryingProjects] = useState(false);
 
   const { data, isLoading, isFetching, isError, refetch } =
     useGetWorkspaceProjectsQuery(
@@ -110,21 +114,40 @@ const ProjectsPage = () => {
     const timeout = setTimeout(() => {
       const trimmedSearch = search.trim();
 
-      setSearchParams((params) => {
-        if (trimmedSearch) {
-          params.set("search", trimmedSearch);
-        } else {
-          params.delete("search");
-        }
+      setSearchParams(
+        (params) => {
+          if (trimmedSearch) {
+            params.set("search", trimmedSearch);
+          } else {
+            params.delete("search");
+          }
 
-        params.delete("page");
+          params.delete("page");
 
-        return params;
-      });
+          return params;
+        },
+        { replace: true },
+      );
     }, 400);
 
     return () => clearTimeout(timeout);
   }, [search, setSearchParams]);
+
+  const handleRetryProjects = async () => {
+    setIsRetryingProjects(true);
+
+    try {
+      await refetch().unwrap();
+    } catch {
+      toast.add({
+        type: "error",
+        title: "Failed to load projects.",
+        priority: "high",
+      });
+    } finally {
+      setIsRetryingProjects(false);
+    }
+  };
 
   const handleFilterChange = (value) => {
     setSearchParams((params) => {
@@ -135,7 +158,7 @@ const ProjectsPage = () => {
       } else if (value === "archived") {
         params.set("archived", "true");
       } else {
-        params.delete("archived");
+        params.set("archived", "all");
       }
 
       return params;
@@ -169,23 +192,9 @@ const ProjectsPage = () => {
     setIsDeleteDialogOpen(true);
   };
 
-  const handleRetry = async () => {
-    try {
-      await refetch().unwrap();
-    } catch {}
-  };
-
-  const getProjectIcon = (iconValue) => {
-    const iconOption = projectIcons.find((item) => item.value === iconValue);
-
-    return iconOption?.icon ?? FolderKanban;
-  };
-
-  const getProjectColorClass = (colorValue) => {
-    return (
-      projectColors.find((item) => item.value === colorValue)?.className ??
-      "bg-muted text-muted-foreground"
-    );
+  const handleArchiveProject = (project) => {
+    setSelectedProject(project);
+    setIsArchiveDialogOpen(true);
   };
 
   if (isError) {
@@ -238,16 +247,52 @@ const ProjectsPage = () => {
           </div>
 
           <Select value={filterValue} onValueChange={handleFilterChange}>
-            <SelectTrigger className="w-full cursor-pointer sm:w-36">
-              <SelectValue />
+            <SelectTrigger className="w-full sm:w-40 cursor-pointer">
+              <SelectValue>
+                {(() => {
+                  const selectedFilter = [
+                    { value: "active", label: "Active", Icon: FolderKanban },
+                    { value: "archived", label: "Archived", Icon: Archive },
+                    { value: "all", label: "All projects", Icon: Layers },
+                  ].find((item) => item.value === filterValue);
+
+                  if (!selectedFilter) {
+                    return "Select filter";
+                  }
+
+                  const Icon = selectedFilter.Icon;
+
+                  return (
+                    <div className="flex items-center gap-2">
+                      <Icon className="h-4 w-4" />
+                      <span>{selectedFilter.label}</span>
+                    </div>
+                  );
+                })()}
+              </SelectValue>
             </SelectTrigger>
 
             <SelectContent>
-              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="active" className="cursor-pointer">
+                <div className="flex items-center gap-2">
+                  <FolderKanban className="h-4 w-4" />
+                  <span>Active</span>
+                </div>
+              </SelectItem>
 
-              <SelectItem value="archived">Archived</SelectItem>
+              <SelectItem value="archived" className="cursor-pointer">
+                <div className="flex items-center gap-2">
+                  <Archive className="h-4 w-4" />
+                  <span>Archived</span>
+                </div>
+              </SelectItem>
 
-              <SelectItem value="all">All projects</SelectItem>
+              <SelectItem value="all" className="cursor-pointer">
+                <div className="flex items-center gap-2">
+                  <Layers className="h-4 w-4" />
+                  <span>All projects</span>
+                </div>
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -376,7 +421,7 @@ const ProjectsPage = () => {
 
                             <DropdownMenuContent
                               align="end"
-                              className="w-40 rounded-xl p-1.5"
+                              className="w-44 rounded-xl p-1.5"
                             >
                               <DropdownMenuItem
                                 onClick={() => handleEditProject(project)}
@@ -384,6 +429,14 @@ const ProjectsPage = () => {
                               >
                                 <Pencil className="size-4" />
                                 <span>Edit project</span>
+                              </DropdownMenuItem>
+
+                              <DropdownMenuItem
+                                onClick={() => handleArchiveProject(project)}
+                                className="cursor-pointer gap-2 rounded-lg px-2.5 py-2"
+                              >
+                                <Archive className="size-4" />
+                                <span>Archive project</span>
                               </DropdownMenuItem>
 
                               <DropdownMenuSeparator className="my-1.5" />
