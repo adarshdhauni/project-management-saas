@@ -25,9 +25,11 @@ const findAllByWorkspace = async (workspaceId, filters = {}, options = {}) => {
     query.archivedAt = null;
   }
 
+  const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
   if (search.trim()) {
     query.name = {
-      $regex: search.trim(),
+      $regex: escapeRegex(search.trim()),
       $options: "i",
     };
   }

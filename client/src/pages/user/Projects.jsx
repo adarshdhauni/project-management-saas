@@ -4,13 +4,12 @@ import {
   MoreHorizontal,
   Pencil,
   Plus,
-  Search,
   Trash2,
   Archive,
-  Layers,
+  ArchiveRestore,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { Link, replace, useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import ErrorState from "@/components/feedback/error/ErrorState";
 import { Badge } from "@/components/ui/badge";
@@ -22,21 +21,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   getProjectColorClass,
@@ -47,6 +31,10 @@ import ProjectDialog from "@/features/project/components/ProjectDialog";
 import { useGetWorkspaceProjectsQuery } from "@/features/project/projectApi";
 import { useGetMyWorkspaceMembershipQuery } from "@/features/workspace/workspaceApi";
 import { formatRelativeTime } from "@/utils/date";
+import ArchiveProjectDialog from "@/features/project/components/ArchiveProjectDialog";
+import RestoreProjectDialog from "@/features/project/components/RestoreProjectDialog";
+import ProjectsHeader from "@/features/project/components/ProjectsHeader";
+import ProjectsPagination from "@/features/project/components/ProjectsPagination";
 
 const ProjectsPage = () => {
   const { workspaceId } = useParams();
@@ -79,9 +67,10 @@ const ProjectsPage = () => {
   const [selectedProject, setSelectedProject] = useState(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
+  const [isRestoreDialogOpen, setIsRestoreDialogOpen] = useState(false);
   const [isRetryingProjects, setIsRetryingProjects] = useState(false);
 
-  const { data, isLoading, isFetching, isError, refetch } =
+  const { data, isLoading, isFetching, isError, error, refetch } =
     useGetWorkspaceProjectsQuery(
       {
         workspaceId,
@@ -109,6 +98,10 @@ const ProjectsPage = () => {
 
   const canManageProjects =
     currentUserRole === "owner" || currentUserRole === "admin";
+
+  useEffect(() => {
+    setSearch(search);
+  }, [searchParam]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -194,7 +187,11 @@ const ProjectsPage = () => {
 
   const handleArchiveProject = (project) => {
     setSelectedProject(project);
-    setIsArchiveDialogOpen(true);
+    if (project.archivedAt) {
+      setIsRestoreDialogOpen(true);
+    } else {
+      setIsArchiveDialogOpen(true);
+    }
   };
 
   if (isError) {
@@ -202,8 +199,12 @@ const ProjectsPage = () => {
       <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
         <ErrorState
           title="Unable to load projects"
-          description="Something went wrong while loading the projects."
-          onRetry={handleRetry}
+          description={
+            error?.data?.message ||
+            "We couldn't load these Projects. Please try again."
+          }
+          onRetry={handleRetryProjects}
+          isRetrying={isRetryingProjects}
         />
       </div>
     );
@@ -212,92 +213,15 @@ const ProjectsPage = () => {
   return (
     <>
       <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Projects</h1>
+        <ProjectsHeader
+          search={search}
+          setSearch={setSearch}
+          filterValue={filterValue}
+          handleCreateProject={handleCreateProject}
+          handleFilterChange={handleFilterChange}
+          isLoading={isLoading}
+        />
 
-            <p className="mt-1 text-sm text-muted-foreground">
-              Manage projects and organize work in this workspace.
-            </p>
-          </div>
-
-          <Button
-            type="button"
-            onClick={handleCreateProject}
-            className="cursor-pointer"
-          >
-            <Plus data-icon="inline-start" />
-            New project
-          </Button>
-        </div>
-
-        {/* Search + filter */}
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative w-full sm:max-w-sm">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-
-            <Input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search projects..."
-              disabled={isLoading}
-              className="pl-9"
-            />
-          </div>
-
-          <Select value={filterValue} onValueChange={handleFilterChange}>
-            <SelectTrigger className="w-full sm:w-40 cursor-pointer">
-              <SelectValue>
-                {(() => {
-                  const selectedFilter = [
-                    { value: "active", label: "Active", Icon: FolderKanban },
-                    { value: "archived", label: "Archived", Icon: Archive },
-                    { value: "all", label: "All projects", Icon: Layers },
-                  ].find((item) => item.value === filterValue);
-
-                  if (!selectedFilter) {
-                    return "Select filter";
-                  }
-
-                  const Icon = selectedFilter.Icon;
-
-                  return (
-                    <div className="flex items-center gap-2">
-                      <Icon className="h-4 w-4" />
-                      <span>{selectedFilter.label}</span>
-                    </div>
-                  );
-                })()}
-              </SelectValue>
-            </SelectTrigger>
-
-            <SelectContent>
-              <SelectItem value="active" className="cursor-pointer">
-                <div className="flex items-center gap-2">
-                  <FolderKanban className="h-4 w-4" />
-                  <span>Active</span>
-                </div>
-              </SelectItem>
-
-              <SelectItem value="archived" className="cursor-pointer">
-                <div className="flex items-center gap-2">
-                  <Archive className="h-4 w-4" />
-                  <span>Archived</span>
-                </div>
-              </SelectItem>
-
-              <SelectItem value="all" className="cursor-pointer">
-                <div className="flex items-center gap-2">
-                  <Layers className="h-4 w-4" />
-                  <span>All projects</span>
-                </div>
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Projects */}
         <section className="mt-6 overflow-hidden rounded-xl border border-border bg-card">
           {isLoading ? (
             <div className="divide-y divide-border">
@@ -362,7 +286,6 @@ const ProjectsPage = () => {
                       className="group px-5 py-4 transition-colors hover:bg-muted/40 sm:px-6"
                     >
                       <div className="flex items-start justify-between gap-4">
-                        {/* Clickable project */}
                         <Link
                           to={`/dashboard/workspaces/${workspaceId}/projects/${project._id}`}
                           className="min-w-0 flex-1"
@@ -404,7 +327,6 @@ const ProjectsPage = () => {
                           </div>
                         </Link>
 
-                        {/* Actions */}
                         {canManageProjects && (
                           <DropdownMenu>
                             <DropdownMenuTrigger
@@ -435,8 +357,17 @@ const ProjectsPage = () => {
                                 onClick={() => handleArchiveProject(project)}
                                 className="cursor-pointer gap-2 rounded-lg px-2.5 py-2"
                               >
-                                <Archive className="size-4" />
-                                <span>Archive project</span>
+                                {project.archivedAt ? (
+                                  <>
+                                    <ArchiveRestore className="size-4" />
+                                    <span>Restore project</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Archive className="size-4" />
+                                    <span>Archive project</span>
+                                  </>
+                                )}
                               </DropdownMenuItem>
 
                               <DropdownMenuSeparator className="my-1.5" />
@@ -457,81 +388,12 @@ const ProjectsPage = () => {
                 })}
               </div>
 
-              {/* Pagination */}
               {pagination && pagination.totalPages > 1 && (
-                <div className="flex flex-col gap-4 border-t border-border px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                  <p className="text-xs text-muted-foreground">
-                    Page {pagination.page} of {pagination.totalPages}
-                  </p>
-
-                  <Pagination className="mx-0 w-auto sm:justify-end">
-                    <PaginationContent>
-                      <PaginationItem>
-                        <PaginationPrevious
-                          href="#"
-                          onClick={(event) => {
-                            event.preventDefault();
-
-                            if (pagination.hasPreviousPage && !isFetching) {
-                              handlePageChange(page - 1);
-                            }
-                          }}
-                          aria-disabled={
-                            !pagination.hasPreviousPage || isFetching
-                          }
-                          className={
-                            !pagination.hasPreviousPage || isFetching
-                              ? "pointer-events-none opacity-50"
-                              : "cursor-pointer"
-                          }
-                        />
-                      </PaginationItem>
-
-                      {Array.from(
-                        {
-                          length: pagination.totalPages,
-                        },
-                        (_, index) => index + 1,
-                      ).map((pageNumber) => (
-                        <PaginationItem key={pageNumber}>
-                          <button
-                            type="button"
-                            onClick={() => handlePageChange(pageNumber)}
-                            disabled={isFetching}
-                            className={`inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-sm ${
-                              pageNumber === pagination.page
-                                ? "bg-primary text-primary-foreground"
-                                : "hover:bg-muted"
-                            } ${
-                              isFetching ? "pointer-events-none opacity-50" : ""
-                            }`}
-                          >
-                            {pageNumber}
-                          </button>
-                        </PaginationItem>
-                      ))}
-
-                      <PaginationItem>
-                        <PaginationNext
-                          href="#"
-                          onClick={(event) => {
-                            event.preventDefault();
-
-                            if (pagination.hasNextPage && !isFetching) {
-                              handlePageChange(page + 1);
-                            }
-                          }}
-                          aria-disabled={!pagination.hasNextPage || isFetching}
-                          className={
-                            !pagination.hasNextPage || isFetching
-                              ? "pointer-events-none opacity-50"
-                              : "cursor-pointer"
-                          }
-                        />
-                      </PaginationItem>
-                    </PaginationContent>
-                  </Pagination>
-                </div>
+                <ProjectsPagination
+                  pagination={pagination}
+                  handlePageChange={handlePageChange}
+                  isFetching={isFetching}
+                />
               )}
             </>
           )}
@@ -543,6 +405,18 @@ const ProjectsPage = () => {
         onOpenChange={setIsProjectDialogOpen}
         workspaceId={workspaceId}
         project={selectedProject}
+      />
+
+      <ArchiveProjectDialog
+        isArchiveDialogOpen={isArchiveDialogOpen}
+        setIsArchiveDialogOpen={setIsArchiveDialogOpen}
+        selectedProject={selectedProject}
+      />
+
+      <RestoreProjectDialog
+        isRestoreDialogOpen={isRestoreDialogOpen}
+        setIsRestoreDialogOpen={setIsRestoreDialogOpen}
+        selectedProject={selectedProject}
       />
 
       <DeleteDialog

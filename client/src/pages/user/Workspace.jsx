@@ -33,7 +33,7 @@ import ProjectDialog from "@/features/project/components/ProjectDialog";
 import { useGetWorkspaceOverviewQuery } from "@/features/workspace/workspaceApi";
 import { getActivityContent } from "@/utils/activity";
 import { formatRelativeTime } from "@/utils/date";
-import ArchiveDialog from "@/features/workspace/components/ArchiveProjectDialog";
+import ArchiveDialog from "@/features/project/components/ArchiveProjectDialog";
 import { toast } from "@/components/ui/toast";
 import WorkspaceHeader from "@/features/workspace/components/WorkspaceHeader";
 import WorkspaceStats from "@/features/workspace/components/WorkspaceStats";

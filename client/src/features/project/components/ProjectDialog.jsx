@@ -1,4 +1,4 @@
-import { Pencil, Plus } from "lucide-react";
+import { CircleDashed, Pencil, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -251,10 +251,21 @@ const ProjectDialog = ({ open, onOpenChange, workspaceId, project = null }) => {
                         return color === "none" ? "No color" : "Select a color";
                       }
 
+                      if (!selectedColor) {
+                        return color === "none" ? (
+                          <div className="flex items-center gap-2">
+                            <CircleDashed className="size-4 text-muted-foreground" />
+                            <span>No color</span>
+                          </div>
+                        ) : (
+                          "Select a color"
+                        );
+                      }
+
                       return (
                         <div className="flex items-center gap-2">
                           <span
-                            className={`size-3 rounded-full ${selectedColor.className}`}
+                            className={`size-4 rounded-full ${selectedColor.className}`}
                           />
                           <span>{selectedColor.label}</span>
                         </div>
@@ -265,7 +276,10 @@ const ProjectDialog = ({ open, onOpenChange, workspaceId, project = null }) => {
 
                 <SelectContent>
                   <SelectItem value="none" className="cursor-pointer">
-                    No color
+                    <div className="flex items-center gap-2">
+                      <CircleDashed className="size-4 text-muted-foreground" />
+                      <span> No color</span>
+                    </div>
                   </SelectItem>
 
                   <SelectSeparator />
@@ -305,7 +319,15 @@ const ProjectDialog = ({ open, onOpenChange, workspaceId, project = null }) => {
                         (item) => item.value === icon,
                       );
 
-                      if (icon === "none") return "No icon";
+                      if (icon === "none") {
+                        return (
+                          <div className="flex items-center gap-2">
+                            <CircleDashed className="size-4 text-muted-foreground" />
+                            <span>No icon</span>
+                          </div>
+                        );
+                      }
+
                       if (!selectedIcon) return "Select an icon";
 
                       const Icon = selectedIcon.icon;
@@ -322,7 +344,10 @@ const ProjectDialog = ({ open, onOpenChange, workspaceId, project = null }) => {
 
                 <SelectContent>
                   <SelectItem value="none" className="cursor-pointer">
-                    No icon
+                    <div className="flex items-center gap-2">
+                      <CircleDashed className="size-4 text-muted-foreground" />
+                      <span>No icon</span>
+                    </div>
                   </SelectItem>
 
                   <SelectSeparator />

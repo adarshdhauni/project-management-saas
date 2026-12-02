@@ -1,4 +1,4 @@
-import { Archive } from "lucide-react";
+import { ArchiveRestore } from "lucide-react";
 import React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -13,29 +13,29 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 
-import { useArchiveProjectMutation } from "@/features/project/projectApi";
+import { useRestoreProjectMutation } from "@/features/project/projectApi";
 
 const ArchiveDialog = ({
-  isArchiveDialogOpen,
-  setIsArchiveDialogOpen,
+  isRestoreDialogOpen,
+  setIsRestoreDialogOpen,
   selectedProject,
 }) => {
-  const [archiveProject, { isLoading: isArchiving }] =
-    useArchiveProjectMutation();
+  const [restoreProject, { isLoading: isRestoring }] =
+    useRestoreProjectMutation();
 
-  const handleArchiveProject = async () => {
+  const handleRestoreProject = async () => {
     if (!selectedProject?._id) return;
 
     try {
-      await archiveProject(selectedProject._id).unwrap();
+      await restoreProject(selectedProject._id).unwrap();
 
       toast.add({
         type: "success",
-        title: "Project archived",
-        description: `"${selectedProject.name}" was archived successfully.`,
+        title: "Project restored",
+        description: `"${selectedProject.name}" was restored successfully.`,
       });
 
-      setIsArchiveDialogOpen(false);
+      setIsRestoreDialogOpen(false);
     } catch (error) {
       toast.add({
         type: "error",
@@ -47,19 +47,19 @@ const ArchiveDialog = ({
   };
 
   return (
-    <Dialog open={isArchiveDialogOpen} onOpenChange={setIsArchiveDialogOpen}>
+    <Dialog open={isRestoreDialogOpen} onOpenChange={setIsRestoreDialogOpen}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Archive project?</DialogTitle>
+          <DialogTitle>Restore project?</DialogTitle>
 
           <DialogDescription>
-            This will archive{" "}
+            This will restore{" "}
             <span className="font-medium text-foreground">
               {selectedProject?.name}
             </span>
-            . The project will be removed from your active projects, but its
-            tasks, comments, and activity history will be preserved. You can
-            restore it anytime.
+            . This project will be moved back to your active projects. Its
+            tasks, comments, and activity history will remain intact, and you
+            can continue working on it.
           </DialogDescription>
         </DialogHeader>
 
@@ -67,8 +67,8 @@ const ArchiveDialog = ({
           <Button
             type="button"
             variant="outline"
-            onClick={() => setIsArchiveDialogOpen(false)}
-            disabled={isArchiving}
+            onClick={() => setIsRestoreDialogOpen(false)}
+            disabled={isRestoring}
             className="cursor-pointer"
           >
             Cancel
@@ -76,19 +76,19 @@ const ArchiveDialog = ({
 
           <Button
             type="button"
-            onClick={handleArchiveProject}
-            disabled={isArchiving || !selectedProject}
+            onClick={handleRestoreProject}
+            disabled={isRestoring || !selectedProject}
             className="cursor-pointer"
           >
-            {isArchiving ? (
+            {isRestoring ? (
               <>
                 <Spinner data-icon="inline-start" />
-                Archiving...
+                Restoring...
               </>
             ) : (
               <>
-                <Archive data-icon="inline-start" />
-                Archive project
+                <ArchiveRestore data-icon="inline-start" />
+                Restore project
               </>
             )}
           </Button>
