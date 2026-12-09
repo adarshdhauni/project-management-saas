@@ -61,6 +61,6 @@ taskSchema.index({
 
 taskSchema.index({ project: 1, createdAt: -1 });
 
-const Task = mongoose.model("task", taskSchema);
+const Task = mongoose.model("Task", taskSchema);
 
 export default Task;

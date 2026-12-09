@@ -76,6 +76,6 @@ activitySchema.index({
   entityId: 1,
 });
 
-const Activity = mongoose.model("activity", activitySchema);
+const Activity = mongoose.model("Activity", activitySchema);
 
 export default Activity;
