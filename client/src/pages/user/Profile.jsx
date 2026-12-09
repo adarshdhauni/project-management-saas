@@ -8,8 +8,8 @@ import AvatarCropDialog from "@/features/user/components/AvatarCropDialog";
 import RemoveAvatarDialog from "@/features/user/components/RemoveAvatarDialog";
 import { useUploadAvatarMutation } from "@/features/user/userApi";
 import { setCredentials } from "@/features/auth/authSlice";
-import getUserInitials from "@/utils/userInitials";
-import createCroppedImage from "@/utils/cropImage";
+import getUserInitials from "@/utils/user-initials.utils";
+import createCroppedImage from "@/utils/crop-image.utils";
 import { toast } from "@/components/ui/toast";
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024;

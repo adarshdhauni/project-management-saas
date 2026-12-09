@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/Input";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useForgotPasswordMutation } from "@/features/auth/authApi";
-import focusField from "@/utils/focusField";
+import focusField from "@/utils/focus-field.utils";
 
 const ForgotPassword = () => {
   const navigate = useNavigate();

@@ -3,7 +3,7 @@ import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
-import { plans } from "@/constants/pricingPlans";
+import { plans } from "@/constants/pricing-plans.constants";
 
 const Pricing = () => {
   const { isAuthenticated, isInitialized } = useSelector((state) => state.auth);

@@ -1,0 +1,221 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowLeft } from "lucide-react";
+
+import { Link, useParams, useSearchParams } from "react-router-dom";
+
+import WorkspaceTasks from "@/features/task/components/WorkspaceTasks";
+import { useLazyGetWorkspaceTasksQuery } from "@/features/task/taskApi";
+
+const TASKS_PER_LOAD = 50;
+
+const WorkspaceTasksPage = () => {
+  const { workspaceId } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const searchParam = searchParams.get("search") ?? "";
+  const statusParam = searchParams.get("status") ?? "";
+  const priorityParam = searchParams.get("priority") ?? "";
+  const assigneeParam = searchParams.get("assignee") ?? "";
+  const projectParam = searchParams.get("project") ?? "";
+
+  const sortByParam = searchParams.get("sortBy") ?? "createdAt";
+  const sortOrderParam = searchParams.get("sortOrder") ?? "desc";
+
+  const [search, setSearch] = useState(searchParam);
+
+  const [tasks, setTasks] = useState([]);
+  const [loadedPages, setLoadedPages] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+
+  const [isRefreshingTasks, setIsRefreshingTasks] = useState(false);
+  const [tasksLoadError, setTasksLoadError] = useState(null);
+  const [isRetryingTasks, setIsRetryingTasks] = useState(false);
+
+  const requestGeneration = useRef(0);
+
+  const [fetchWorkspaceTasks] = useLazyGetWorkspaceTasksQuery();
+
+  // Keep the search input synchronized with browser navigation.
+  useEffect(() => {
+    setSearch(searchParam);
+  }, [searchParam]);
+
+  // Debounce search updates in the URL.
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      const trimmedSearch = search.trim();
+
+      if (trimmedSearch === searchParam) return;
+
+      setSearchParams(
+        (params) => {
+          if (trimmedSearch) {
+            params.set("search", trimmedSearch);
+          } else {
+            params.delete("search");
+          }
+
+          return params;
+        },
+        { replace: true },
+      );
+    }, 400);
+
+    return () => clearTimeout(timeout);
+  }, [search, searchParam, setSearchParams]);
+
+  const loadTasks = useCallback(
+    async (page, replace = false, generation) => {
+      if (!workspaceId) return;
+
+      const requestId =
+        generation ??
+        (replace ? ++requestGeneration.current : requestGeneration.current);
+
+      const result = await fetchWorkspaceTasks({
+        workspaceId,
+        page,
+        limit: TASKS_PER_LOAD,
+
+        status: statusParam || undefined,
+        priority: priorityParam || undefined,
+        assignee: assigneeParam || undefined,
+        projectId: projectParam || undefined,
+
+        search: searchParam || undefined,
+        sortBy: sortByParam,
+        sortOrder: sortOrderParam,
+      }).unwrap();
+
+      if (requestId !== requestGeneration.current) return;
+
+      const incomingTasks = result?.data?.tasks ?? [];
+      const pagination = result?.data?.pagination;
+
+      setTasks((previous) => {
+        if (replace) return incomingTasks;
+
+        const existingIds = new Set(previous.map((task) => task._id));
+
+        const uniqueIncoming = incomingTasks.filter(
+          (task) => !existingIds.has(task._id),
+        );
+
+        return [...previous, ...uniqueIncoming];
+      });
+
+      setLoadedPages(page);
+      setHasMore(Boolean(pagination?.hasNextPage));
+      setTasksLoadError(null);
+    },
+    [
+      workspaceId,
+      statusParam,
+      priorityParam,
+      assigneeParam,
+      projectParam,
+      searchParam,
+      sortByParam,
+      sortOrderParam,
+      fetchWorkspaceTasks,
+    ],
+  );
+
+  // Reload page one whenever a filter changes.
+  useEffect(() => {
+    if (!workspaceId) return;
+
+    const generation = ++requestGeneration.current;
+
+    const run = async () => {
+      setIsRefreshingTasks(true);
+      setTasksLoadError(null);
+
+      try {
+        await loadTasks(1, true, generation);
+      } catch (error) {
+        if (generation !== requestGeneration.current) return;
+
+        setTasks([]);
+        setLoadedPages(0);
+        setHasMore(false);
+        setTasksLoadError(error);
+      } finally {
+        if (generation === requestGeneration.current) {
+          setIsRefreshingTasks(false);
+        }
+      }
+    };
+
+    run();
+
+    return () => {
+      requestGeneration.current++;
+    };
+  }, [workspaceId, loadTasks]);
+
+  const handleTasksRetry = async () => {
+    if (!workspaceId) return;
+
+    const generation = ++requestGeneration.current;
+
+    setIsRetryingTasks(true);
+    setIsRefreshingTasks(true);
+
+    try {
+      await loadTasks(1, true, generation);
+    } catch (error) {
+      if (generation === requestGeneration.current) {
+        setTasksLoadError(error);
+      }
+    } finally {
+      if (generation === requestGeneration.current) {
+        setIsRetryingTasks(false);
+        setIsRefreshingTasks(false);
+      }
+    }
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <Link
+        to={`/dashboard/workspaces/${workspaceId}`}
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="size-4" />
+        Workspace overview
+      </Link>
+
+      <div className="mt-6">
+        <h1 className="text-2xl font-semibold tracking-tight">Tasks</h1>
+
+        <p className="mt-2 text-sm text-muted-foreground">
+          View and track tasks across all projects in this workspace.
+        </p>
+      </div>
+
+      <WorkspaceTasks
+        workspaceId={workspaceId}
+        search={search}
+        setSearch={setSearch}
+        setSearchParams={setSearchParams}
+        searchParam={searchParam}
+        statusParam={statusParam}
+        priorityParam={priorityParam}
+        assigneeParam={assigneeParam}
+        projectParam={projectParam}
+        sortByParam={sortByParam}
+        tasks={tasks}
+        loadedPages={loadedPages}
+        hasMore={hasMore}
+        isRefreshingTasks={isRefreshingTasks}
+        tasksLoadError={tasksLoadError}
+        isRetryingTasks={isRetryingTasks}
+        loadTasks={loadTasks}
+        handleTasksRetry={handleTasksRetry}
+      />
+    </div>
+  );
+};
+
+export default WorkspaceTasksPage;

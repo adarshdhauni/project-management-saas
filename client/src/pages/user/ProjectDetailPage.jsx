@@ -48,12 +48,25 @@ const ProjectDetailPage = () => {
   const [isRestoreDialogOpen, setIsRestoreDialogOpen] = useState(false);
   const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState(null);
+  const [tasksLoadError, setTasksLoadError] = useState(null);
+  const [isRetryingProject, setIsRetryingProject] = useState(false);
+  const [isRetryingTasks, setIsRetryingTasks] = useState(false);
 
   const requestGeneration = useRef(0);
+  const tasksRef = useRef(null);
+  const previousFilters = useRef({
+    searchParam,
+    statusParam,
+    priorityParam,
+    assigneeParam,
+    sortByParam,
+    sortOrderParam,
+  });
 
   const {
     data: projectData,
     isLoading: isProjectLoading,
+    isFetching: isProjectFetching,
     isError: isProjectError,
     error: projectError,
     refetch: refetchProject,
@@ -61,20 +74,30 @@ const ProjectDetailPage = () => {
     skip: !projectId,
   });
 
-  const [
-    fetchProjectTasks,
-    { isFetching: isTasksFetching, isError: isTasksError },
-  ] = useLazyGetProjectTasksQuery();
+  const [fetchProjectTasks, { isFetching: isTasksFetching }] =
+    useLazyGetProjectTasksQuery();
 
   const project = projectData?.data;
 
   useEffect(() => {
-    if (!isProjectLoading && isProjectError && projectError?.status === 404) {
+    if (
+      !isProjectLoading &&
+      !isProjectFetching &&
+      isProjectError &&
+      projectError?.status === 404
+    ) {
       navigate(`/dashboard/workspaces/${workspaceId}/projects`, {
         replace: true,
       });
     }
-  }, [isProjectLoading, isProjectError, projectError, workspaceId, navigate]);
+  }, [
+    isProjectLoading,
+    isProjectFetching,
+    isProjectError,
+    projectError,
+    workspaceId,
+    navigate,
+  ]);
 
   useEffect(() => {
     setSearch(searchParam);
@@ -84,9 +107,12 @@ const ProjectDetailPage = () => {
     if (!projectId) return;
 
     const generation = ++requestGeneration.current;
+    setIsRetryingProject(false);
+    setIsRetryingTasks(false);
 
     const run = async () => {
       setIsRefreshingTasks(true);
+      setTasksLoadError(null);
 
       try {
         const result = await fetchProjectTasks({
@@ -106,12 +132,14 @@ const ProjectDetailPage = () => {
         setTasks(result?.data?.tasks ?? []);
         setLoadedPages(1);
         setHasMore(Boolean(result?.data?.pagination?.hasNextPage));
-      } catch {
+        setTasksLoadError(null);
+      } catch (error) {
         if (generation !== requestGeneration.current) return;
 
         setTasks([]);
         setLoadedPages(0);
         setHasMore(false);
+        setTasksLoadError(error);
       } finally {
         if (generation === requestGeneration.current) {
           setIsRefreshingTasks(false);
@@ -158,12 +186,84 @@ const ProjectDetailPage = () => {
     return () => clearTimeout(timeout);
   }, [search, searchParam, setSearchParams]);
 
-  const loadTasks = async (
-    page,
-    replace = false,
-    generation = requestGeneration.current,
-  ) => {
+  useEffect(() => {
+    const previous = previousFilters.current;
+
+    const filtersChanged =
+      previous.searchParam !== searchParam ||
+      previous.statusParam !== statusParam ||
+      previous.priorityParam !== priorityParam ||
+      previous.assigneeParam !== assigneeParam ||
+      previous.sortByParam !== sortByParam ||
+      previous.sortOrderParam !== sortOrderParam;
+
+    previousFilters.current = {
+      searchParam,
+      statusParam,
+      priorityParam,
+      assigneeParam,
+      sortByParam,
+      sortOrderParam,
+    };
+
+    if (!filtersChanged) return;
+
+    tasksRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [
+    searchParam,
+    statusParam,
+    priorityParam,
+    assigneeParam,
+    sortByParam,
+    sortOrderParam,
+  ]);
+  const handleProjectRetry = async () => {
     if (!projectId) return;
+
+    const generation = ++requestGeneration.current;
+
+    setIsRetryingProject(true);
+
+    try {
+      await refetchProject().unwrap();
+
+      if (generation !== requestGeneration.current) return;
+
+      await loadTasks(1, true, generation);
+    } catch {
+    } finally {
+      if (generation === requestGeneration.current) {
+        setIsRetryingProject(false);
+      }
+    }
+  };
+
+  const handleTasksRetry = async () => {
+    if (!projectId) return;
+
+    const generation = ++requestGeneration.current;
+
+    setIsRetryingTasks(true);
+
+    try {
+      await loadTasks(1, true, generation);
+    } catch {
+    } finally {
+      if (generation === requestGeneration.current) {
+        setIsRetryingTasks(false);
+      }
+    }
+  };
+
+  const loadTasks = async (page, replace = false, generation) => {
+    if (!projectId) return;
+
+    const requestId =
+      generation ??
+      (replace ? ++requestGeneration.current : requestGeneration.current);
 
     try {
       const result = await fetchProjectTasks({
@@ -178,7 +278,9 @@ const ProjectDetailPage = () => {
         sortOrder: sortOrderParam,
       }).unwrap();
 
-      if (generation !== requestGeneration.current) return;
+      if (requestId !== requestGeneration.current) return;
+
+      setTasksLoadError(null);
 
       const incomingTasks = result?.data?.tasks ?? [];
       const pagination = result?.data?.pagination;
@@ -198,55 +300,30 @@ const ProjectDetailPage = () => {
       });
 
       setLoadedPages(page);
-
       setHasMore(Boolean(pagination?.hasNextPage));
     } catch (error) {
-      if (generation !== requestGeneration.current) return;
+      if (requestId !== requestGeneration.current) return;
 
       if (replace) {
         setTasks([]);
         setLoadedPages(0);
         setHasMore(false);
+        setTasksLoadError(error);
       }
 
       throw error;
     }
   };
-
-  const handleRetry = async () => {
-    if (!projectId) return;
-
-    const generation = ++requestGeneration.current;
-
-    setIsRefreshingTasks(true);
-
-    try {
-      await refetchProject().unwrap();
-
-      if (generation !== requestGeneration.current) return;
-
-      await loadTasks(1, true, generation);
-    } catch {
-      if (generation === requestGeneration.current) {
-        toast.add({
-          type: "error",
-          title: "Failed to refresh project details or tasks.",
-          priority: "high",
-        });
-      }
-    } finally {
-      if (generation === requestGeneration.current) {
-        setIsRefreshingTasks(false);
-      }
-    }
-  };
-
   const openCreateTask = () => {
     setSelectedTask(null);
     setIsTaskDialogOpen(true);
   };
 
-  if (isProjectError) {
+  if (isProjectLoading && !project) {
+    return <ProjectDetailSkeleton />;
+  }
+
+  if (!project) {
     return (
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <ErrorState
@@ -255,15 +332,11 @@ const ProjectDetailPage = () => {
             projectError?.data?.message ||
             "Something went wrong while loading this project."
           }
-          onRetry={handleRetry}
-          isRetrying={isRefreshingTasks}
+          onRetry={handleProjectRetry}
+          isRetrying={isRetryingProject}
         />
       </div>
     );
-  }
-
-  if (isProjectLoading) {
-    return <ProjectDetailSkeleton />;
   }
 
   return (
@@ -285,26 +358,37 @@ const ProjectDetailPage = () => {
           setIsDeleteDialogOpen={setIsDeleteDialogOpen}
         />
 
-        <ProjectTasks
-          workspaceId={workspaceId}
-          projectId={projectId}
-          search={search}
-          searchParam={searchParam}
-          setSearchParams={setSearchParams}
-          statusParam={statusParam}
-          priorityParam={priorityParam}
-          assigneeParam={assigneeParam}
-          sortByParam={sortByParam}
-          sortOrderParam={sortOrderParam}
-          tasks={tasks}
-          setTasks={setTasks}
-          isTasksFetching={isTasksFetching}
-          isTasksError={isTasksError}
-          loadedPages={loadedPages}
-          hasMore={hasMore}
-          isRefreshingTasks={isRefreshingTasks}
-          openCreateTask = {openCreateTask}
-        />
+        <div ref={tasksRef} className="scroll-mt-20">
+          <ProjectTasks
+            workspaceId={workspaceId}
+            projectId={projectId}
+            requestGeneration={requestGeneration}
+
+            search={search}
+            setSearch={setSearch}
+            searchParam={searchParam}
+            statusParam={statusParam}
+            priorityParam={priorityParam}
+            assigneeParam={assigneeParam}
+            sortByParam={sortByParam}
+            sortOrderParam={sortOrderParam}
+            setSearchParams={setSearchParams}
+
+            tasks={tasks}
+            setTasks={setTasks}
+            loadedPages={loadedPages}
+            hasMore={hasMore}
+
+            isTasksFetching={isTasksFetching}
+            tasksLoadError={tasksLoadError}
+            isRetryingTasks={isRetryingTasks}
+            isRefreshingTasks={isRefreshingTasks}
+
+            openCreateTask={openCreateTask}
+            handleTasksRetry={handleTasksRetry}
+            loadTasks={loadTasks}
+          />
+        </div>
       </div>
 
       <ProjectDialog
@@ -338,6 +422,8 @@ const ProjectDetailPage = () => {
         projectId={projectId}
         workspaceId={workspaceId}
         task={selectedTask}
+        openCreateTask={openCreateTask}
+        onTaskCreated={() => loadTasks(1, true)}
       />
     </>
   );

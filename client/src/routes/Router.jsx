@@ -25,6 +25,7 @@ import { RootLayout } from "@/components/layout/RootLayout";
 import { WorkspaceLayout } from "@/components/layout/WorkspaceLayout";
 
 import ProtectedRoute from "./ProtectedRoute";
+import WorkspaceTasksPage from "@/pages/user/WorkspaceTasksPage";
 
 const router = createBrowserRouter([
   {
@@ -90,7 +91,7 @@ const router = createBrowserRouter([
                         path: "projects/:projectId/tasks/:taskId",
                         element: <TaskDetailPage />,
                       },
-                      // { path: "tasks", element: <Tasks /> },
+                      { path: "tasks", element: <WorkspaceTasksPage /> },
                       { path: "activity", element: <Activity /> },
                       { path: "members", element: <MembersPage /> },
                       { path: "settings", element: <WorkspaceSettings /> },

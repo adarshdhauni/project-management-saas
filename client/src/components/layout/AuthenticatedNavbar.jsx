@@ -25,8 +25,8 @@ import { useLogoutMutation } from "@/features/auth/authApi";
 import { clearCredentials } from "@/features/auth/authSlice";
 import CreateWorkspaceDialog from "@/features/workspace/components/CreateWorkspaceDialog";
 import { useGetWorkspacesQuery } from "@/features/workspace/workspaceApi";
-import getUserInitials from "@/utils/userInitials";
-import getWorkspaceInitials from "@/utils/workspaceInitials";
+import getUserInitials from "@/utils/user-initials.utils";
+import getWorkspaceInitials from "@/utils/workspace-initials.utils";
 
 import ThemeToggle from "../common/ThemeToggle";
 import { Skeleton } from "../ui/skeleton";

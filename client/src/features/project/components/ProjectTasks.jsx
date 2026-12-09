@@ -1,19 +1,12 @@
 import React, { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import SortableTaskRow from "@/features/task/components/SortableTaskRow";
 import {
   closestCenter,
   DndContext,
   DragOverlay,
+  KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
@@ -21,30 +14,44 @@ import {
 import {
   arrayMove,
   SortableContext,
+  sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { CheckCircle2, Loader2, Plus, Search } from "lucide-react";
+import { CheckCircle2, ListTodo, Loader2, Plus } from "lucide-react";
 import { useMoveTaskMutation } from "@/features/task/taskApi";
+import ErrorState from "@/components/feedback/error/ErrorState";
+import TaskFilters from "@/features/task/components/TaskFilters";
+import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const ProjectTasks = ({
   workspaceId,
   projectId,
+  requestGeneration,
+
   search,
+  setSearch,
   searchParam,
-  setSearchParams,
   statusParam,
   priorityParam,
   assigneeParam,
   sortByParam,
   sortOrderParam,
+  setSearchParams,
+
   tasks,
   setTasks,
-  isTasksFetching,
-  isTasksError,
   loadedPages,
   hasMore,
+
+  isTasksFetching,
+  tasksLoadError,
+  isRetryingTasks,
   isRefreshingTasks,
+
   openCreateTask,
+  handleTasksRetry,
+  loadTasks,
 }) => {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [activeTaskId, setActiveTaskId] = useState(null);
@@ -56,6 +63,9 @@ const ProjectTasks = ({
       activationConstraint: {
         distance: 6,
       },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
     }),
   );
 
@@ -72,34 +82,14 @@ const ProjectTasks = ({
     [tasks, activeTaskId],
   );
 
-  const handleFilterChange = (key, value) => {
-    setSearchParams((params) => {
-      if (value === "all") {
-        params.delete(key);
-      } else {
-        params.set(key, value);
-      }
-
-      return params;
-    });
-  };
-
-  const handleSortChange = (value) => {
-    setSearchParams((params) => {
-      if (value === "position") {
-        params.delete("sortBy");
-        params.delete("sortOrder");
-      } else {
-        params.set("sortBy", value);
-        params.set("sortOrder", "asc");
-      }
-
-      return params;
-    });
-  };
-
   const handleLoadMore = async () => {
-    if (isLoadingMore || isRefreshingTasks || !hasMore || loadedPages === 0) {
+    if (
+      isLoadingMore ||
+      isRefreshingTasks ||
+      isReordering ||
+      !hasMore ||
+      loadedPages === 0
+    ) {
       return;
     }
 
@@ -107,10 +97,11 @@ const ProjectTasks = ({
 
     try {
       await loadTasks(loadedPages + 1);
-    } catch {
+    } catch (error) {
       toast.add({
         type: "error",
         title: "Failed to load more tasks.",
+        description: getErrorMessage(error),
         priority: "high",
       });
     } finally {
@@ -178,73 +169,26 @@ const ProjectTasks = ({
               </p>
             </div>
 
-            <Button onClick={openCreateTask} className="w-full sm:w-auto cursor-pointer">
+            <Button
+              onClick={openCreateTask}
+              className="w-full sm:w-auto cursor-pointer"
+            >
               <Plus className="size-4" />
               Create task
             </Button>
           </div>
 
-          <div className="flex flex-col gap-3 lg:flex-row">
-            <div className="relative w-full lg:w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <TaskFilters
+            workspaceId={workspaceId}
 
-              <Input
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search tasks..."
-                disabled={isRefreshingTasks}
-                className="pl-9"
-              />
-            </div>
-
-            <Select
-              value={statusParam || "all"}
-              onValueChange={(value) => handleFilterChange("status", value)}
-            >
-              <SelectTrigger className="w-full cursor-pointer sm:w-40">
-                <SelectValue />
-              </SelectTrigger>
-
-              <SelectContent>
-                <SelectItem value="all">All statuses</SelectItem>
-                <SelectItem value="todo">To do</SelectItem>
-                <SelectItem value="in_progress">In progress</SelectItem>
-                <SelectItem value="in_review">In review</SelectItem>
-                <SelectItem value="done">Done</SelectItem>
-              </SelectContent>
-            </Select>
-
-            <Select
-              value={priorityParam || "all"}
-              onValueChange={(value) => handleFilterChange("priority", value)}
-            >
-              <SelectTrigger className="w-full cursor-pointer sm:w-40">
-                <SelectValue />
-              </SelectTrigger>
-
-              <SelectContent>
-                <SelectItem value="all">All priorities</SelectItem>
-                <SelectItem value="low">Low</SelectItem>
-                <SelectItem value="medium">Medium</SelectItem>
-                <SelectItem value="high">High</SelectItem>
-                <SelectItem value="urgent">Urgent</SelectItem>
-              </SelectContent>
-            </Select>
-
-            <Select value={sortByParam} onValueChange={handleSortChange}>
-              <SelectTrigger className="w-full cursor-pointer sm:w-40">
-                <SelectValue />
-              </SelectTrigger>
-
-              <SelectContent>
-                <SelectItem value="position">Position</SelectItem>
-                <SelectItem value="createdAt">Created</SelectItem>
-                <SelectItem value="dueDate">Due date</SelectItem>
-                <SelectItem value="priority">Priority</SelectItem>
-                <SelectItem value="title">Title</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+            search={search}
+            setSearch={setSearch}
+            setSearchParams={setSearchParams}
+            statusParam={statusParam}
+            priorityParam={priorityParam}
+            assigneeParam={assigneeParam}
+            sortByParam={sortByParam}
+          />
 
           {!canReorder && tasks.length > 0 && (
             <p className="text-xs text-muted-foreground">
@@ -255,36 +199,45 @@ const ProjectTasks = ({
         </div>
       </div>
 
-      {isTasksError && tasks.length === 0 ? (
+      {isRefreshingTasks && tasks.length === 0 && !tasksLoadError ? (
+        <div className="divide-y divide-border">
+          {Array.from({ length: 5 }).map((_, index) => (
+            <div
+              key={index}
+              className="flex items-center gap-3 px-4 py-3.5 sm:px-5"
+            >
+              <Skeleton className="size-7 shrink-0 rounded-md" />
+              <Skeleton className="size-8 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-4 w-40 max-w-full" />
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <Skeleton className="h-3 w-20" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <Skeleton className="hidden h-5 w-16 rounded-md sm:block" />
+                <Skeleton className="hidden h-5 w-16 rounded-md md:block" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : tasksLoadError && tasks.length === 0 ? (
         <div className="p-6">
           <ErrorState
             title="Unable to load tasks"
-            description="Something went wrong while loading the tasks."
-            onRetry={handleRetry}
+            description={
+              tasksLoadError?.data?.message ||
+              "Something went wrong while loading tasks."
+            }
+            onRetry={handleTasksRetry}
+            isRetrying={isRetryingTasks}
           />
-        </div>
-      ) : isRefreshingTasks && tasks.length === 0 ? (
-        <div className="divide-y divide-border">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <div key={index} className="flex items-center gap-4 px-5 py-4">
-              <Skeleton className="size-5 rounded" />
-
-              <Skeleton className="size-8 rounded-full" />
-
-              <div className="min-w-0 flex-1 space-y-2">
-                <Skeleton className="h-4 w-56" />
-                <Skeleton className="h-3 w-32" />
-              </div>
-
-              <Skeleton className="hidden h-6 w-20 rounded-full sm:block" />
-              <Skeleton className="hidden h-6 w-20 rounded-full md:block" />
-            </div>
-          ))}
         </div>
       ) : tasks.length === 0 ? (
         <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center">
           <div className="flex size-11 items-center justify-center rounded-full bg-muted">
-            <CheckCircle2 className="size-5 text-muted-foreground" />
+            <ListTodo className="size-5 text-muted-foreground" />
           </div>
 
           <h3 className="mt-4 text-sm font-semibold">No tasks found</h3>
@@ -357,7 +310,8 @@ const ProjectTasks = ({
               <Button
                 variant="outline"
                 onClick={handleLoadMore}
-                disabled={isLoadingMore || isReordering}
+                disabled={isLoadingMore || isReordering || isRefreshingTasks}
+                className="cursor-pointer"
               >
                 {isLoadingMore && <Loader2 className="size-4 animate-spin" />}
 

@@ -10,8 +10,8 @@ import { toast } from "@/components/ui/toast";
 import { useResetPasswordMutation } from "@/features/auth/authApi";
 import PasswordRequirements from "@/features/auth/components/PasswordRequirements";
 import PasswordStrength from "@/features/auth/components/PasswordStrength";
-import focusField from "@/utils/focusField";
-import { getPasswordValidation } from "@/validations/passwordValidation";
+import focusField from "@/utils/focus-field.utils";
+import { getPasswordValidation } from "@/validations/password.validation";
 
 const ResetPassword = () => {
   const { token } = useParams();

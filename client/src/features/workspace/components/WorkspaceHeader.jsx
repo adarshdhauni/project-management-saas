@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import getWorkspaceInitials from "@/utils/workspaceInitials";
+import getWorkspaceInitials from "@/utils/workspace-initials.utils";
 import { Plus } from "lucide-react";
 import React from "react";
 

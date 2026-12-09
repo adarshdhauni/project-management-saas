@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useUpdateUserMutation } from "@/features/user/userApi";
-import focusField from "@/utils/focusField";
+import focusField from "@/utils/focus-field.utils";
 
 const EditProfileDialog = ({ open, onOpenChange, user }) => {
   const [name, setName] = useState(user?.name || "");

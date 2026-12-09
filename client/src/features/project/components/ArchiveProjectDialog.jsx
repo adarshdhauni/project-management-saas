@@ -14,17 +14,19 @@ import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 
 import { useArchiveProjectMutation } from "@/features/project/projectApi";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const ArchiveProjectDialog = ({
   isArchiveDialogOpen,
   setIsArchiveDialogOpen,
   selectedProject,
+  setSelectedProject,
 }) => {
   const [archiveProject, { isLoading: isArchiving }] =
     useArchiveProjectMutation();
 
   const handleArchiveProject = async () => {
-    if (!selectedProject?._id) return;
+    if (!selectedProject?._id || isArchiving) return;
 
     try {
       await archiveProject(selectedProject._id).unwrap();
@@ -39,15 +41,26 @@ const ArchiveProjectDialog = ({
     } catch (error) {
       toast.add({
         type: "error",
-        title:
-          error?.data?.message || "Something went wrong. Please try again.",
+        title: "Failed to archive project",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }
   };
 
   return (
-    <Dialog open={isArchiveDialogOpen} onOpenChange={setIsArchiveDialogOpen}>
+    <Dialog
+      open={isArchiveDialogOpen}
+      onOpenChange={(nextOpen) => {
+        if (isArchiving) return;
+
+        setIsArchiveDialogOpen(nextOpen);
+
+        if (!nextOpen) {
+          setSelectedProject(null);
+        }
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Archive project?</DialogTitle>
@@ -77,7 +90,7 @@ const ArchiveProjectDialog = ({
           <Button
             type="button"
             onClick={handleArchiveProject}
-            disabled={isArchiving || !selectedProject}
+            disabled={isArchiving || !selectedProject?._id}
             className="cursor-pointer"
           >
             {isArchiving ? (

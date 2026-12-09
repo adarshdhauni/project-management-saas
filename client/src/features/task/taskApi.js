@@ -10,6 +10,34 @@ const taskApi = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["Task", "Activity"],
     }),
+    getWorkspaceTasks: builder.query({
+      query: ({
+        workspaceId,
+        page = 1,
+        limit = 50,
+        status,
+        priority,
+        assignee,
+        projectId,
+        search = "",
+        sortBy = "createdAt",
+        sortOrder = "desc",
+      }) => ({
+        url: `/api/v1/workspaces/${workspaceId}/tasks`,
+        params: {
+          page,
+          limit,
+          ...(status && { status }),
+          ...(priority && { priority }),
+          ...(assignee && { assignee }),
+          ...(projectId && { projectId }),
+          ...(search.trim() && { search: search.trim() }),
+          sortBy,
+          sortOrder,
+        },
+      }),
+      providesTags: ["Task"],
+    }),
 
     getProjectTasks: builder.query({
       query: ({
@@ -78,6 +106,8 @@ const taskApi = apiSlice.injectEndpoints({
 
 export const {
   useCreateTaskMutation,
+  useGetWorkspaceTasksQuery,
+  useLazyGetWorkspaceTasksQuery,
   useGetProjectTasksQuery,
   useLazyGetProjectTasksQuery,
   useGetTaskByIdQuery,

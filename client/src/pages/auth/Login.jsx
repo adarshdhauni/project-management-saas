@@ -10,7 +10,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useLoginUserMutation } from "@/features/auth/authApi";
 import { setCredentials } from "@/features/auth/authSlice";
-import focusField from "@/utils/focusField";
+import focusField from "@/utils/focus-field.utils";
 
 const Login = () => {
   const navigate = useNavigate();

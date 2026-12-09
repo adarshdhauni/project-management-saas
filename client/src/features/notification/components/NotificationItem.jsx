@@ -10,8 +10,8 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { formatRelativeTime } from "@/utils/date";
-import { getNotificationContent } from "@/utils/notification";
+import { formatRelativeTime } from "@/utils/date.utils";
+import { getNotificationContent } from "@/utils/notification.utils";
 
 const invitationStatuses = {
   pending: {

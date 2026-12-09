@@ -14,17 +14,19 @@ import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 
 import { useRestoreProjectMutation } from "@/features/project/projectApi";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
-const ArchiveDialog = ({
+const RestoreProjectDialog = ({
   isRestoreDialogOpen,
   setIsRestoreDialogOpen,
   selectedProject,
+  setSelectedProject,
 }) => {
   const [restoreProject, { isLoading: isRestoring }] =
     useRestoreProjectMutation();
 
   const handleRestoreProject = async () => {
-    if (!selectedProject?._id) return;
+    if (!selectedProject?._id || isRestoring) return;
 
     try {
       await restoreProject(selectedProject._id).unwrap();
@@ -39,15 +41,28 @@ const ArchiveDialog = ({
     } catch (error) {
       toast.add({
         type: "error",
-        title:
-          error?.data?.message || "Something went wrong. Please try again.",
+        title: "Failed to restore project",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }
   };
 
   return (
-    <Dialog open={isRestoreDialogOpen} onOpenChange={setIsRestoreDialogOpen}>
+    <Dialog
+      open={isRestoreDialogOpen}
+      onOpenChange={(nextOpen) => {
+        if (isRestoring) {
+          return;
+        }
+
+        if (!nextOpen) {
+          setSelectedProject(null);
+        }
+
+        setIsRestoreDialogOpen(nextOpen);
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Restore project?</DialogTitle>
@@ -98,4 +113,4 @@ const ArchiveDialog = ({
   );
 };
 
-export default ArchiveDialog;
+export default RestoreProjectDialog;

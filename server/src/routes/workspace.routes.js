@@ -17,6 +17,8 @@ import updateMemberRoleSchema from "../validators/workspace/update-member-role.s
 import updateWorkspaceSchema from "../validators/workspace/update-workspace.schema.js";
 import workspaceIdSchema from "../validators/workspace/workspace-id.schema.js";
 import workspaceMemberParamsSchema from "../validators/workspace/workspace-member-params.schema.js";
+import getWorkspaceTasksSchema from "../validators/task/get-workspace-tasks.schema.js";
+import taskController from "../controllers/task.controller.js";
 
 const router = express.Router();
 
@@ -185,6 +187,18 @@ router.get(
     query: getActivitiesSchema,
   }),
   activityController.getActivities,
+);
+
+router.get(
+  "/:workspaceId/tasks",
+  protect,
+  validate({
+    params: workspaceIdSchema,
+  }),
+  validate({
+    query: getWorkspaceTasksSchema,
+  }),
+  taskController.getWorkspaceTasks,
 );
 
 export default router;

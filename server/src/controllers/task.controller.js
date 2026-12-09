@@ -66,6 +66,18 @@ const moveTask = asyncHandler(async (req, res) => {
     .json(new ApiResponse(task, "Task position updated successfully."));
 });
 
+const getWorkspaceTasks = asyncHandler(async (req, res) => {
+  const result = await taskService.getWorkspaceTasks(
+    req.user._id,
+    req.params.workspaceId,
+    req.validatedQuery,
+  );
+
+  return res
+    .status(200)
+    .json(new ApiResponse(result, "Workspace tasks retrieved successfully."));
+});
+
 const taskController = {
   createTask,
   getTasks,
@@ -73,6 +85,7 @@ const taskController = {
   updateTask,
   deleteTask,
   moveTask,
+  getWorkspaceTasks
 };
 
 export default taskController;

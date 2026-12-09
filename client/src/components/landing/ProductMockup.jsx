@@ -21,7 +21,7 @@ import {
   recentActivities,
   recentProjects,
   stats,
-} from "@/constants/mockupData";
+} from "@/constants/mockup-data.constants";
 
 import { Button } from "../ui/button";
 

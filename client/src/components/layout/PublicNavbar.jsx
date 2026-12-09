@@ -11,7 +11,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { navLinks } from "@/constants/publicNavigation";
+import { navLinks } from "@/constants/public-navigation.constants";
 import useActiveSection from "@/hooks/useActiveSection";
 import { cn } from "@/lib/utils";
 

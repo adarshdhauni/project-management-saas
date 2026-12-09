@@ -2,7 +2,7 @@ import React from "react";
 import {
   getProjectColorClass,
   getProjectIcon,
-} from "@/constants/projectOptions";
+} from "@/constants/project-options.constants";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
-import { formatRelativeTime } from "@/utils/date";
+import { formatRelativeTime } from "@/utils/date.utils";
 import {
   Archive,
   ArchiveRestore,

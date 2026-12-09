@@ -1,6 +1,6 @@
 import { NavLink, useParams } from "react-router-dom";
 
-import { navItems } from "@/constants/workspaceSidebar";
+import { navItems } from "@/constants/workspace-sidebar.constants";
 
 const WorkspaceNavItems = ({ onNavigate }) => {
   const { workspaceId } = useParams();

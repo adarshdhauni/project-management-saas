@@ -6,7 +6,12 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 
-const ProjectsPagination = ({pagination, handlePageChange, isFetching}) => {
+const ProjectsPagination = ({
+  page,
+  pagination,
+  handlePageChange,
+  isFetching,
+}) => {
   return (
     <div className="flex flex-col gap-4 border-t border-border px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
       <p className="text-xs text-muted-foreground">

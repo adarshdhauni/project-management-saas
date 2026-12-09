@@ -1,5 +1,5 @@
 import { Bell, Check } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import ErrorState from "@/components/feedback/error/ErrorState";
@@ -19,21 +19,32 @@ import {
   useAcceptInvitationMutation,
   useDeclineInvitationMutation,
 } from "@/features/workspace/workspaceApi";
-import { getNotificationPath } from "@/utils/notification";
+import { getNotificationPath } from "@/utils/notification.utils";
 
 const Notifications = () => {
   const navigate = useNavigate();
-
-  const [isRetryingNotifications, setIsRetryingNotifications] = useState(false);
-
   const [searchParams, setSearchParams] = useSearchParams();
 
   const filterParam = searchParams.get("filter");
-  const pageParam = Number(searchParams.get("page"));
+  const pageParam = searchParams.get("page");
 
   const filter = filterParam === "unread" ? "unread" : "all";
-  const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
+
+  const isValidPage =
+    pageParam !== null &&
+    Number.isSafeInteger(Number(pageParam)) &&
+    Number(pageParam) > 0;
+
+  const page = isValidPage ? Number(pageParam) : 1;
   const read = filter === "unread" ? false : undefined;
+
+  const [acceptingNotificationId, setAcceptingNotificationId] = useState(null);
+  const [decliningNotificationId, setDecliningNotificationId] = useState(null);
+  const [deletingNotificationId, setDeletingNotificationId] = useState(null);
+  const [isRetryingNotifications, setIsRetryingNotifications] = useState(false);
+
+  const notificationsRef = useRef(null);
+  const previousPage = useRef(page);
 
   const { data, isLoading, isError, isFetching, refetch } =
     useGetNotificationsQuery({
@@ -43,24 +54,40 @@ const Notifications = () => {
     });
 
   const [markNotificationAsRead] = useMarkNotificationAsReadMutation();
-
   const [markAllNotificationsAsRead, { isLoading: isMarkingAllRead }] =
     useMarkAllNotificationsAsReadMutation();
+  const [deleteNotification] = useDeleteNotificationMutation();
 
   const [acceptInvitation] = useAcceptInvitationMutation();
   const [declineInvitation] = useDeclineInvitationMutation();
-  const [deleteNotification] = useDeleteNotificationMutation();
-
-  const [acceptingNotificationId, setAcceptingNotificationId] = useState(null);
-
-  const [decliningNotificationId, setDecliningNotificationId] = useState(null);
-
-  const [deletingNotificationId, setDeletingNotificationId] = useState(null);
 
   const notifications = data?.data?.notifications ?? [];
   const unreadCount = data?.data?.unreadCount ?? 0;
   const allCount = data?.data?.allCount ?? 0;
   const pagination = data?.data?.pagination;
+
+  useEffect(() => {
+    if (pageParam === null || isValidPage) return;
+
+    setSearchParams(
+      (params) => {
+        params.delete("page");
+        return params;
+      },
+      { replace: true },
+    );
+  }, [pageParam, isValidPage, setSearchParams]);
+
+  useEffect(() => {
+    if (previousPage.current === page) return;
+
+    previousPage.current = page;
+
+    notificationsRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [page]);
 
   const handleRetryNotifications = async () => {
     setIsRetryingNotifications(true);
@@ -186,17 +213,13 @@ const Notifications = () => {
 
     try {
       await acceptInvitation(invitationId).unwrap();
-
       toast.add({
         type: "success",
         title: "Invitation accepted.",
         priority: "high",
       });
-
       await markAsReadSafely(notification);
-
       const path = `/dashboard/workspaces/${notification.workspace?._id ?? notification.workspace}`;
-
       navigate(path);
     } catch (error) {
       toast.add({
@@ -212,7 +235,6 @@ const Notifications = () => {
   const handleDeclineInvitation = async (notification) => {
     const notificationId = notification._id;
     const invitationId = notification.metadata?.invitationId;
-
     if (!invitationId) {
       toast.add({
         type: "error",
@@ -221,18 +243,14 @@ const Notifications = () => {
       });
       return;
     }
-
     setDecliningNotificationId(notificationId);
-
     try {
       await declineInvitation(invitationId).unwrap();
-
       toast.add({
         type: "success",
         title: "Invitation declined.",
         priority: "high",
       });
-
       await markAsReadSafely(notification);
     } catch (error) {
       toast.add({
@@ -247,16 +265,13 @@ const Notifications = () => {
 
   const handleDeleteNotification = async (notification) => {
     setDeletingNotificationId(notification._id);
-
     try {
       await deleteNotification(notification._id).unwrap();
-
       toast.add({
         type: "success",
         title: "Notification deleted.",
         priority: "high",
       });
-
       if (notifications.length === 1 && page > 1) {
         setSearchParams((params) => {
           params.set("page", String(page - 1));
@@ -279,7 +294,10 @@ const Notifications = () => {
   };
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <div
+      ref={notificationsRef}
+      className="mx-auto w-full max-w-4xl scroll-mt-20 px-4 py-8 sm:px-6 lg:px-8"
+    >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
@@ -290,7 +308,6 @@ const Notifications = () => {
             Stay up to date with activity across your workspaces.
           </p>
         </div>
-
         {!isLoading && unreadCount > 0 && (
           <Button
             type="button"
@@ -313,7 +330,6 @@ const Notifications = () => {
           </Button>
         )}
       </div>
-
       <section className="mt-8">
         <div className="flex items-center gap-1 border-b border-border">
           <button
@@ -332,7 +348,6 @@ const Notifications = () => {
               </span>
             )}
           </button>
-
           <button
             type="button"
             onClick={() => handleFilterChange("unread")}
@@ -350,7 +365,6 @@ const Notifications = () => {
             )}
           </button>
         </div>
-
         {isLoading && !isRetryingNotifications && (
           <div className="divide-y divide-border space-y-1">
             {Array.from({ length: 5 }).map((_, index) => (
@@ -363,7 +377,6 @@ const Notifications = () => {
             ))}
           </div>
         )}
-
         {(isError || isRetryingNotifications) && (
           <ErrorState
             title="Couldn't load notifications"
@@ -373,7 +386,6 @@ const Notifications = () => {
             className="py-16"
           />
         )}
-
         {!isLoading &&
           !isError &&
           !isRetryingNotifications &&
@@ -396,7 +408,6 @@ const Notifications = () => {
               </p>
             </div>
           )}
-
         {!isLoading &&
           !isError &&
           !isRetryingNotifications &&

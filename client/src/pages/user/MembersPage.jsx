@@ -34,7 +34,7 @@ import InviteMemberDialog from "@/features/workspace/components/InviteMemberDial
 import RemoveMemberDialog from "@/features/workspace/components/RemoveMemberDialog";
 import UpdateMemberRoleDialog from "@/features/workspace/components/UpdateMemberRoleDialog";
 import { useGetWorkspaceMembersQuery } from "@/features/workspace/workspaceApi";
-import { formatRelativeTime } from "@/utils/date";
+import { formatRelativeTime } from "@/utils/date.utils";
 
 const MembersPage = () => {
   const { workspaceId } = useParams();

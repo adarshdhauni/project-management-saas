@@ -2,67 +2,20 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
   CalendarDays,
-  CheckCircle2,
   GripVertical,
   UserRound,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { Badge } from "@/components/ui/badge";
-
-const getStatusLabel = (status) => {
-  const labels = {
-    todo: "To do",
-    in_progress: "In progress",
-    in_review: "In review",
-    done: "Done",
-  };
-
-  return labels[status] ?? status;
-};
-
-const getPriorityLabel = (priority) => {
-  const labels = {
-    low: "Low",
-    medium: "Medium",
-    high: "High",
-    urgent: "Urgent",
-  };
-
-  return labels[priority] ?? priority;
-};
-
-const getStatusBadgeClass = (status) => {
-  const classes = {
-    todo: "bg-muted text-muted-foreground",
-    in_progress: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-    in_review: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
-    done: "bg-green-500/10 text-green-600 dark:text-green-400",
-  };
-
-  return classes[status] ?? "bg-muted text-muted-foreground";
-};
-
-const getPriorityBadgeClass = (priority) => {
-  const classes = {
-    low: "bg-muted text-muted-foreground",
-    medium: "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400",
-    high: "bg-orange-500/10 text-orange-600 dark:text-orange-400",
-    urgent: "bg-red-500/10 text-red-600 dark:text-red-400",
-  };
-
-  return classes[priority] ?? "bg-muted text-muted-foreground";
-};
-
-const formatDueDate = (date) => {
-  if (!date) return "No due date";
-
-  return new Intl.DateTimeFormat("en", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(date));
-};
+import {
+  formatDueDate,
+  getPriorityBadgeClass,
+  getPriorityLabel,
+  getStatusBadgeClass,
+  getStatusLabel,
+} from "@/utils/task.utils";
+import { taskStatuses } from "@/constants/task.constants";
 
 const SortableTaskRow = ({
   task,
@@ -87,6 +40,10 @@ const SortableTaskRow = ({
     transition,
     zIndex: isDragging ? 10 : undefined,
   };
+
+  const status = taskStatuses.find((item) => item.value === task.status);
+
+  const StatusIcon = status?.icon ?? CircleDashed;
 
   return (
     <div
@@ -125,7 +82,7 @@ const SortableTaskRow = ({
                 : "bg-muted text-muted-foreground"
             }`}
           >
-            <CheckCircle2 className="size-4" />
+            <StatusIcon className="size-4" />
           </div>
 
           <div className="min-w-0 flex-1">

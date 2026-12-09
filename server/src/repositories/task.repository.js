@@ -139,6 +139,91 @@ const countByWorkspace = async (workspaceId) => {
   });
 };
 
+const findAllByWorkspace = async (workspaceId, filters = {}, options = {}) => {
+  const {
+    status,
+    priority,
+    assignee,
+    projectId,
+    search,
+    sortBy = "createdAt",
+    sortOrder = "desc",
+    page = 1,
+    limit = 20,
+  } = filters;
+
+  const projectQuery = {
+    workspace: workspaceId,
+  };
+
+  if (projectId) {
+    projectQuery._id = projectId;
+  }
+
+  const projects = await Project.find(projectQuery).select("_id").lean();
+
+  const projectIds = projects.map((project) => project._id);
+
+  if (projectIds.length === 0) {
+    return {
+      tasks: [],
+      pagination: {
+        page,
+        limit,
+        total: 0,
+        totalPages: 0,
+        hasNextPage: false,
+        hasPreviousPage: page > 1,
+      },
+    };
+  }
+
+  const query = {
+    project: { $in: projectIds },
+  };
+
+  if (status) query.status = status;
+  if (priority) query.priority = priority;
+  if (assignee) query.assignee = assignee;
+
+  if (search) {
+    query.$or = [
+      { title: { $regex: search, $options: "i" } },
+      { description: { $regex: search, $options: "i" } },
+    ];
+  }
+
+  const skip = (page - 1) * limit;
+
+  const sort = {
+    [sortBy]: sortOrder === "asc" ? 1 : -1,
+  };
+
+  const [tasks, total] = await Promise.all([
+    Task.find(query, null, options)
+      .populate("project", "name")
+      .populate("assignee", "name avatar")
+      .sort(sort)
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+
+    Task.countDocuments(query),
+  ]);
+
+  return {
+    tasks,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+      hasNextPage: page < Math.ceil(total / limit),
+      hasPreviousPage: page > 1,
+    },
+  };
+};
+
 const taskRepository = {
   create,
   findById,
@@ -148,6 +233,7 @@ const taskRepository = {
   updateById,
   deleteById,
   countByWorkspace,
+  findAllByWorkspace,
 };
 
 export default taskRepository;

@@ -23,8 +23,11 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
-import { projectColors, projectIcons } from "@/constants/projectOptions";
-import focusField from "@/utils/focusField";
+import {
+  projectColors,
+  projectIcons,
+} from "@/constants/project-options.constants";
+import focusField from "@/utils/focus-field.utils";
 
 import {
   useCreateProjectMutation,

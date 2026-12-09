@@ -37,22 +37,49 @@ const ProjectDetailSkeleton = () => {
       </section>
 
       <div className="mt-6 rounded-xl border border-border bg-card">
-        <div className="border-b border-border p-5">
-          <Skeleton className="h-5 w-28" />
+        <div className="border-b border-border p-5 sm:p-6">
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <Skeleton className="h-5 w-12" />
+                <Skeleton className="mt-2 h-4 w-48 max-w-full" />
+              </div>
+
+              <Skeleton className="h-10 w-full rounded-md sm:w-32" />
+            </div>
+
+            <div className="flex flex-col gap-3 lg:flex-row">
+              <Skeleton className="h-10 w-full rounded-md lg:w-64" />
+
+              {Array.from({ length: 4 }).map((_, index) => (
+                <Skeleton
+                  key={index}
+                  className="h-10 w-full rounded-md lg:w-40"
+                />
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className="divide-y divide-border">
           {Array.from({ length: 5 }).map((_, index) => (
-            <div key={index} className="flex items-center gap-4 px-5 py-4">
-              <Skeleton className="size-4 rounded" />
-
+            <div
+              key={index}
+              className="flex items-center gap-3 px-4 py-3.5 sm:px-5"
+            >
+              <Skeleton className="size-7 shrink-0 rounded-md" />
+              <Skeleton className="size-8 shrink-0 rounded-full" />
               <div className="min-w-0 flex-1 space-y-2">
-                <Skeleton className="h-4 w-52" />
-                <Skeleton className="h-3 w-32" />
+                <Skeleton className="h-4 w-40 max-w-full" />
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <Skeleton className="h-3 w-20" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
               </div>
-
-              <Skeleton className="hidden h-6 w-20 rounded-full sm:block" />
-              <Skeleton className="hidden h-6 w-20 rounded-full md:block" />
+              <div className="flex shrink-0 items-center gap-2">
+                <Skeleton className="hidden h-5 w-16 rounded-md sm:block" />
+                <Skeleton className="hidden h-5 w-16 rounded-md md:block" />
+              </div>
             </div>
           ))}
         </div>

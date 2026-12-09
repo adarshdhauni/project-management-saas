@@ -12,8 +12,8 @@ import {
 } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetActivitiesQuery } from "@/features/workspace/workspaceApi";
-import { getActivityContent } from "@/utils/activity";
-import { formatRelativeTime } from "@/utils/date";
+import { getActivityContent } from "@/utils/activity.utils";
+import { formatRelativeTime } from "@/utils/date.utils";
 
 const Activity = () => {
   const { workspaceId } = useParams();

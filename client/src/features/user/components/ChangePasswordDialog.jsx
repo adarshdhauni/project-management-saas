@@ -15,8 +15,8 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useChangePasswordMutation } from "@/features/user/userApi";
-import focusField from "@/utils/focusField";
-import { getPasswordValidation } from "@/validations/passwordValidation";
+import focusField from "@/utils/focus-field.utils";
+import { getPasswordValidation } from "@/validations/password.validation";
 import PasswordStrength from "@/features/auth/components/PasswordStrength";
 import PasswordRequirements from "@/features/auth/components/PasswordRequirements";
 

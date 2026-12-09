@@ -7,6 +7,7 @@ import workspaceMemberRepository from "../repositories/workspace-member.reposito
 import ApiError from "../utils/ApiError.js";
 import activityService from "./activity.service.js";
 import notificationService from "./notification.services.js";
+import workspaceRepository from "../repositories/workspace.repository.js";
 
 const createTask = async (userId, projectId, taskData) => {
   const project = await projectRepository.findById(projectId);
@@ -475,6 +476,35 @@ const moveTask = async (userId, taskId, beforeTaskId = null) => {
   }
 };
 
+const getWorkspaceTasks = async (userId, workspaceId, filters = {}) => {
+  const workspace = await workspaceRepository.findById(workspaceId);
+
+  if (!workspace) {
+    throw new ApiError(404, "Workspace not found.");
+  }
+
+  const membership = await workspaceMemberRepository.findByWorkspaceAndUser(
+    workspaceId,
+    userId,
+  );
+
+  if (!membership) {
+    throw new ApiError(403, "You do not have access to this workspace.");
+  }
+
+  if (filters.projectId) {
+    const project = await projectRepository.findById(filters.projectId);
+
+    if (!project || project.workspace.toString() !== workspaceId.toString()) {
+      throw new ApiError(404, "Project not found in this workspace.");
+    }
+  }
+
+  const result = await taskRepository.findAllByWorkspace(workspaceId, filters);
+
+  return result;
+};
+
 const taskService = {
   createTask,
   getTasks,
@@ -482,6 +512,7 @@ const taskService = {
   updateTask,
   deleteTask,
   moveTask,
+  getWorkspaceTasks
 };
 
 export default taskService;

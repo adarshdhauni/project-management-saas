@@ -1,5 +1,4 @@
 import { Trash2 } from "lucide-react";
-import React from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -14,16 +13,18 @@ import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 
 import { useDeleteProjectMutation } from "../projectApi";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const DeleteDialog = ({
   isDeleteDialogOpen,
   setIsDeleteDialogOpen,
   selectedProject,
+  setSelectedProject,
 }) => {
   const [deleteProject, { isLoading: isDeleting }] = useDeleteProjectMutation();
 
   const handleDeleteProject = async () => {
-    if (!selectedProject?._id) return;
+    if (!selectedProject?._id || isDeleting) return;
 
     try {
       await deleteProject(selectedProject._id).unwrap();
@@ -38,15 +39,26 @@ const DeleteDialog = ({
     } catch (error) {
       toast.add({
         type: "error",
-        title:
-          error?.data?.message || "Something went wrong. Please try again.",
+        title: "Failed to delete project",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }
   };
 
   return (
-    <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+    <Dialog
+      open={isDeleteDialogOpen}
+      onOpenChange={(nextOpen) => {
+        if (isDeleting) return;
+
+        if (!nextOpen) {
+          setSelectedProject(null);
+        }
+
+        setIsDeleteDialogOpen(nextOpen);
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Delete project?</DialogTitle>
@@ -76,7 +88,7 @@ const DeleteDialog = ({
             type="button"
             variant="destructive"
             onClick={handleDeleteProject}
-            disabled={isDeleting || !selectedProject}
+            disabled={isDeleting || !selectedProject?._id}
             className="cursor-pointer"
           >
             {isDeleting ? (

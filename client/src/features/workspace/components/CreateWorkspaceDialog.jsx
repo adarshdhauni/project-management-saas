@@ -17,7 +17,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { useCreateWorkspaceMutation } from "@/features/workspace/workspaceApi";
-import focusField from "@/utils/focusField";
+import focusField from "@/utils/focus-field.utils";
 
 const CreateWorkspaceDialog = ({ open, onOpenChange }) => {
   const navigate = useNavigate();

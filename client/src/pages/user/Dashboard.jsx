@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import CreateWorkspaceDialog from "@/features/workspace/components/CreateWorkspaceDialog";
 import { useGetWorkspacesQuery } from "@/features/workspace/workspaceApi";
-import getWorkspaceInitials from "@/utils/workspaceInitials";
+import getWorkspaceInitials from "@/utils/workspace-initials.utils";
 import { toast } from "@/components/ui/toast";
 
 const Dashboard = () => {

@@ -21,7 +21,7 @@ import {
   useAcceptInvitationMutation,
   useDeclineInvitationMutation,
 } from "@/features/workspace/workspaceApi";
-import { getNotificationPath } from "@/utils/notification";
+import { getNotificationPath } from "@/utils/notification.utils";
 
 import NotificationItemSkeleton from "../feedback/loading/NotificationItemSkeleton";
 import { toast } from "../ui/toast";

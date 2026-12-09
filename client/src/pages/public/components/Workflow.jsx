@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
-import { workflowData } from "@/constants/workflowData";
+import { workflowData } from "@/constants/workflow-data.constants";
 
 const Workflow = () => {
   const { isAuthenticated, isInitialized } = useSelector((state) => state.auth);
