@@ -51,13 +51,12 @@ const WorkspaceTaskRow = ({ task, workspaceId }) => {
             {project &&
               (() => {
                 const ProjectIcon = getProjectIcon(project.icon);
-                console.log(project)
 
                 return (
                   <div
                     className={`flex size-4 shrink-0 items-center justify-center rounded-sm ${getProjectColorClass(project.color)}`}
                   >
-                    <ProjectIcon className="size-3" />
+                    <ProjectIcon className="size-3.5" />
                   </div>
                 );
               })()}

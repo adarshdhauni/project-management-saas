@@ -86,6 +86,7 @@ const createTask = async (userId, projectId, taskData) => {
           entityId: task._id,
           metadata: {
             taskTitle: task.title,
+            projectId: project._id,
           },
         },
         { session },

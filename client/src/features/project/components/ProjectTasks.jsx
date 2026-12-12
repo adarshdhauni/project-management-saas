@@ -249,7 +249,11 @@ const ProjectTasks = ({
           </p>
 
           {!searchParam && !statusParam && !priorityParam && !assigneeParam && (
-            <Button variant="outline" className="mt-4" onClick={openCreateTask}>
+            <Button
+              variant="outline"
+              className="mt-4 cursor-pointer"
+              onClick={openCreateTask}
+            >
               <Plus className="size-4" />
               Create task
             </Button>
