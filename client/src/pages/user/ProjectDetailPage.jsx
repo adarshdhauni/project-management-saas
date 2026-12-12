@@ -1,5 +1,5 @@
 import { ArrowLeft } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Link,
   useNavigate,
@@ -104,6 +104,29 @@ const ProjectDetailPage = () => {
   }, [searchParam]);
 
   useEffect(() => {
+    const timeout = setTimeout(() => {
+      const trimmedSearch = search.trim();
+
+      if (trimmedSearch === searchParam) return;
+
+      setSearchParams(
+        (params) => {
+          if (trimmedSearch) {
+            params.set("search", trimmedSearch);
+          } else {
+            params.delete("search");
+          }
+
+          return params;
+        },
+        { replace: true },
+      );
+    }, 400);
+
+    return () => clearTimeout(timeout);
+  }, [search, searchParam, setSearchParams]);
+
+  useEffect(() => {
     if (!projectId) return;
 
     const generation = ++requestGeneration.current;
@@ -164,29 +187,6 @@ const ProjectDetailPage = () => {
   ]);
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      const trimmedSearch = search.trim();
-
-      if (trimmedSearch === searchParam) return;
-
-      setSearchParams(
-        (params) => {
-          if (trimmedSearch) {
-            params.set("search", trimmedSearch);
-          } else {
-            params.delete("search");
-          }
-
-          return params;
-        },
-        { replace: true },
-      );
-    }, 400);
-
-    return () => clearTimeout(timeout);
-  }, [search, searchParam, setSearchParams]);
-
-  useEffect(() => {
     const previous = previousFilters.current;
 
     const filtersChanged =
@@ -220,6 +220,7 @@ const ProjectDetailPage = () => {
     sortByParam,
     sortOrderParam,
   ]);
+
   const handleProjectRetry = async () => {
     if (!projectId) return;
 
@@ -250,7 +251,10 @@ const ProjectDetailPage = () => {
 
     try {
       await loadTasks(1, true, generation);
-    } catch {
+    } catch (error) {
+      if (generation === requestGeneration.current) {
+        setTasksLoadError(error);
+      }
     } finally {
       if (generation === requestGeneration.current) {
         setIsRetryingTasks(false);
@@ -258,62 +262,73 @@ const ProjectDetailPage = () => {
     }
   };
 
-  const loadTasks = async (page, replace = false, generation) => {
-    if (!projectId) return;
+  const loadTasks = useCallback(
+    async (page, replace = false, generation) => {
+      if (!projectId) return;
 
-    const requestId =
-      generation ??
-      (replace ? ++requestGeneration.current : requestGeneration.current);
+      const requestId =
+        generation ??
+        (replace ? ++requestGeneration.current : requestGeneration.current);
 
-    try {
-      const result = await fetchProjectTasks({
-        projectId,
-        page,
-        limit: TASKS_PER_LOAD,
-        status: statusParam || undefined,
-        priority: priorityParam || undefined,
-        assignee: assigneeParam || undefined,
-        search: searchParam || undefined,
-        sortBy: sortByParam,
-        sortOrder: sortOrderParam,
-      }).unwrap();
+      try {
+        const result = await fetchProjectTasks({
+          projectId,
+          page,
+          limit: TASKS_PER_LOAD,
+          status: statusParam || undefined,
+          priority: priorityParam || undefined,
+          assignee: assigneeParam || undefined,
+          search: searchParam || undefined,
+          sortBy: sortByParam,
+          sortOrder: sortOrderParam,
+        }).unwrap();
 
-      if (requestId !== requestGeneration.current) return;
+        if (requestId !== requestGeneration.current) return;
 
-      setTasksLoadError(null);
+        setTasksLoadError(null);
 
-      const incomingTasks = result?.data?.tasks ?? [];
-      const pagination = result?.data?.pagination;
+        const incomingTasks = result?.data?.tasks ?? [];
+        const pagination = result?.data?.pagination;
 
-      setTasks((previous) => {
+        setTasks((previous) => {
+          if (replace) {
+            return incomingTasks;
+          }
+
+          const existingIds = new Set(previous.map((task) => task._id));
+
+          const uniqueIncoming = incomingTasks.filter(
+            (task) => !existingIds.has(task._id),
+          );
+
+          return [...previous, ...uniqueIncoming];
+        });
+
+        setLoadedPages(page);
+        setHasMore(Boolean(pagination?.hasNextPage));
+      } catch (error) {
+        if (requestId !== requestGeneration.current) return;
+
         if (replace) {
-          return incomingTasks;
+          setTasks([]);
+          setLoadedPages(0);
+          setHasMore(false);
+          setTasksLoadError(error);
         }
-
-        const existingIds = new Set(previous.map((task) => task._id));
-
-        const uniqueIncoming = incomingTasks.filter(
-          (task) => !existingIds.has(task._id),
-        );
-
-        return [...previous, ...uniqueIncoming];
-      });
-
-      setLoadedPages(page);
-      setHasMore(Boolean(pagination?.hasNextPage));
-    } catch (error) {
-      if (requestId !== requestGeneration.current) return;
-
-      if (replace) {
-        setTasks([]);
-        setLoadedPages(0);
-        setHasMore(false);
-        setTasksLoadError(error);
+        throw error;
       }
-
-      throw error;
-    }
-  };
+    },
+    [
+      projectId,
+      statusParam,
+      priorityParam,
+      assigneeParam,
+      searchParam,
+      sortByParam,
+      sortOrderParam,
+      fetchProjectTasks,
+    ],
+  );
   const openCreateTask = () => {
     setSelectedTask(null);
     setIsTaskDialogOpen(true);

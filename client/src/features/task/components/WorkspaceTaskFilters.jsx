@@ -27,6 +27,10 @@ import {
 
 import { useGetWorkspaceMembersQuery } from "@/features/workspace/workspaceApi";
 import { useGetWorkspaceProjectsQuery } from "@/features/project/projectApi";
+import {
+  getProjectColorClass,
+  getProjectIcon,
+} from "@/constants/project-options.constants";
 
 const WorkspaceTaskFilters = ({
   workspaceId,
@@ -127,7 +131,6 @@ const WorkspaceTaskFilters = ({
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        {/* Project */}
         <Select
           value={projectParam || "all"}
           onValueChange={(value) => handleFilterChange("project", value)}
@@ -135,8 +138,23 @@ const WorkspaceTaskFilters = ({
         >
           <SelectTrigger className="w-full cursor-pointer">
             <SelectValue>
-              <div className="flex items-center gap-2">
-                <Layers className="size-4 text-muted-foreground" />
+              <div className="flex min-w-0 items-center gap-2">
+                {selectedProject ? (
+                  (() => {
+                    const Icon = getProjectIcon(selectedProject.icon);
+
+                    return (
+                      <div
+                        className={`flex size-6 shrink-0 items-center justify-center rounded-md ${getProjectColorClass(selectedProject.color)}`}
+                      >
+                        <Icon className="size-3.5" />
+                      </div>
+                    );
+                  })()
+                ) : (
+                  <Layers className="size-4 shrink-0 text-muted-foreground" />
+                )}
+
                 <span className="truncate">
                   {selectedProject?.name ?? "All projects"}
                 </span>
@@ -145,54 +163,32 @@ const WorkspaceTaskFilters = ({
           </SelectTrigger>
 
           <SelectContent>
-            <SelectItem value="all">All projects</SelectItem>
-            <SelectSeparator />
-
-            {projects.map((project) => (
-              <SelectItem key={project._id} value={project._id}>
-                {project.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        {/* Status */}
-        <Select
-          value={statusParam || "all"}
-          onValueChange={(value) => handleFilterChange("status", value)}
-        >
-          <SelectTrigger className="w-full cursor-pointer">
-            <SelectValue>
+            <SelectItem value="all" className="cursor-pointer">
               <div className="flex items-center gap-2">
-                {selectedStatus ? (
-                  <>
-                    <selectedStatus.icon
-                      className={`size-4 ${selectedStatus.className}`}
-                    />
-                    <span>{selectedStatus.label}</span>
-                  </>
-                ) : (
-                  <>
-                    <ListFilter className="size-4 text-muted-foreground" />
-                    <span>All statuses</span>
-                  </>
-                )}
+                <Layers className="size-4 text-muted-foreground" />
+                <span>All projects</span>
               </div>
-            </SelectValue>
-          </SelectTrigger>
+            </SelectItem>
 
-          <SelectContent>
-            <SelectItem value="all">All statuses</SelectItem>
             <SelectSeparator />
 
-            {taskStatuses.map((status) => {
-              const Icon = status.icon;
+            {projects.map((project) => {
+              const Icon = getProjectIcon(project.icon);
 
               return (
-                <SelectItem key={status.value} value={status.value}>
+                <SelectItem
+                  key={project._id}
+                  value={project._id}
+                  className="cursor-pointer"
+                >
                   <div className="flex items-center gap-2">
-                    <Icon className={`size-4 ${status.className}`} />
-                    {status.label}
+                    <div
+                      className={`flex size-6 shrink-0 items-center justify-center rounded-md ${getProjectColorClass(project.color)}`}
+                    >
+                      <Icon className="size-4" />
+                    </div>
+
+                    <span className="truncate">{project.name}</span>
                   </div>
                 </SelectItem>
               );
@@ -200,40 +196,104 @@ const WorkspaceTaskFilters = ({
           </SelectContent>
         </Select>
 
-        {/* Priority */}
+        <Select
+          value={statusParam || "all"}
+          onValueChange={(value) => handleFilterChange("status", value)}
+        >
+          <SelectTrigger className="w-full cursor-pointer">
+            <SelectValue>
+              {selectedStatus ? (
+                <div className="flex min-w-0 items-center gap-2">
+                  <selectedStatus.icon
+                    className={`size-4 shrink-0 ${selectedStatus.className}`}
+                  />
+                  <span className="truncate">{selectedStatus.label}</span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Layers className="size-4 text-muted-foreground" />
+                  <span>All statuses</span>
+                </div>
+              )}
+            </SelectValue>
+          </SelectTrigger>
+
+          <SelectContent>
+            <SelectItem value="all" className="cursor-pointer">
+              <div className="flex items-center gap-2">
+                <Layers className="size-4 text-muted-foreground" />
+                <span>All statuses</span>
+              </div>
+            </SelectItem>
+
+            <SelectSeparator />
+
+            {taskStatuses.map((status) => {
+              const Icon = status.icon;
+
+              return (
+                <SelectItem
+                  key={status.value}
+                  value={status.value}
+                  className="cursor-pointer"
+                >
+                  <div className="flex items-center gap-2">
+                    <Icon className={`size-4 ${status.className}`} />
+                    <span>{status.label}</span>
+                  </div>
+                </SelectItem>
+              );
+            })}
+          </SelectContent>
+        </Select>
+
         <Select
           value={priorityParam || "all"}
           onValueChange={(value) => handleFilterChange("priority", value)}
         >
           <SelectTrigger className="w-full cursor-pointer">
             <SelectValue>
-              <div className="flex items-center gap-2">
-                <Flag
-                  className={`size-4 ${
-                    selectedPriority?.className ?? "text-muted-foreground"
-                  }`}
-                />
-                <span>{selectedPriority?.label ?? "All priorities"}</span>
-              </div>
+              {selectedPriority ? (
+                <div className="flex min-w-0 items-center gap-2">
+                  <Flag
+                    className={`size-4 shrink-0 ${selectedPriority.className}`}
+                  />
+                  <span className="truncate">{selectedPriority.label}</span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Layers className="size-4 text-muted-foreground" />
+                  <span>All priorities</span>
+                </div>
+              )}
             </SelectValue>
           </SelectTrigger>
 
           <SelectContent>
-            <SelectItem value="all">All priorities</SelectItem>
+            <SelectItem value="all" className="cursor-pointer">
+              <div className="flex items-center gap-2">
+                <Layers className="size-4 text-muted-foreground" />
+                <span>All priorities</span>
+              </div>
+            </SelectItem>
+
             <SelectSeparator />
 
             {taskPriorities.map((priority) => (
-              <SelectItem key={priority.value} value={priority.value}>
+              <SelectItem
+                key={priority.value}
+                value={priority.value}
+                className="cursor-pointer"
+              >
                 <div className="flex items-center gap-2">
                   <Flag className={`size-4 ${priority.className}`} />
-                  {priority.label}
+                  <span>{priority.label}</span>
                 </div>
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
 
-        {/* Assignee */}
         <Select
           value={assigneeParam || "all"}
           onValueChange={(value) => handleFilterChange("assignee", value)}
@@ -241,32 +301,44 @@ const WorkspaceTaskFilters = ({
         >
           <SelectTrigger className="w-full cursor-pointer">
             <SelectValue>
-              <div className="flex items-center gap-2">
-                {assigneeParam === "unassigned" ? (
-                  <>
-                    <UserRoundX className="size-4 text-muted-foreground" />
-                    Unassigned
-                  </>
-                ) : assigneeParam ? (
-                  <>
-                    <UserRound className="size-4 text-muted-foreground" />
+              {assigneeParam === "unassigned" ? (
+                <div className="flex items-center gap-2">
+                  <UserRoundX className="size-4 text-muted-foreground" />
+                  <span>Unassigned</span>
+                </div>
+              ) : assigneeParam ? (
+                <div className="flex min-w-0 items-center gap-2">
+                  <UserRound className="size-4 shrink-0 text-muted-foreground" />
+                  <span className="truncate">
                     {selectedMember?.user?.name ??
                       selectedMember?.user?.email ??
                       "Unknown member"}
-                  </>
-                ) : (
-                  <>
-                    <Users className="size-4 text-muted-foreground" />
-                    All assignees
-                  </>
-                )}
-              </div>
+                  </span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Users className="size-4 text-muted-foreground" />
+                  <span>All assignees</span>
+                </div>
+              )}
             </SelectValue>
           </SelectTrigger>
 
           <SelectContent>
-            <SelectItem value="all">All assignees</SelectItem>
-            <SelectItem value="unassigned">Unassigned</SelectItem>
+            <SelectItem value="all" className="cursor-pointer">
+              <div className="flex items-center gap-2">
+                <Users className="size-4 text-muted-foreground" />
+                <span>All assignees</span>
+              </div>
+            </SelectItem>
+
+            <SelectItem value="unassigned" className="cursor-pointer">
+              <div className="flex items-center gap-2">
+                <UserRoundX className="size-4 text-muted-foreground" />
+                <span>Unassigned</span>
+              </div>
+            </SelectItem>
+
             <SelectSeparator />
 
             {members.map((member) => {
@@ -275,33 +347,39 @@ const WorkspaceTaskFilters = ({
               if (!userId) return null;
 
               return (
-                <SelectItem key={member._id} value={userId}>
-                  {member.user?.name ?? member.user?.email ?? "Member"}
+                <SelectItem
+                  key={member._id}
+                  value={String(userId)}
+                  className="cursor-pointer"
+                >
+                  <div className="flex items-center gap-2">
+                    <UserRound className="size-4 text-muted-foreground" />
+                    <span>
+                      {member.user?.name ?? member.user?.email ?? "Member"}
+                    </span>
+                  </div>
                 </SelectItem>
               );
             })}
           </SelectContent>
         </Select>
 
-        {/* Sort */}
         <Select value={sortByParam} onValueChange={handleSortChange}>
           <SelectTrigger className="w-full cursor-pointer">
             <SelectValue>
-              <div className="flex items-center gap-2">
-                {selectedSort ? (
-                  <>
-                    <selectedSort.icon
-                      className={`size-4 ${selectedSort.className}`}
-                    />
-                    <span>{selectedSort.label}</span>
-                  </>
-                ) : (
-                  <>
-                    <CalendarClock className="size-4 text-muted-foreground" />
-                    <span>Created</span>
-                  </>
-                )}
-              </div>
+              {selectedSort ? (
+                <div className="flex min-w-0 items-center gap-2">
+                  <selectedSort.icon
+                    className={`size-4 shrink-0 ${selectedSort.className}`}
+                  />
+                  <span className="truncate">{selectedSort.label}</span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <ListFilter className="size-4 text-muted-foreground" />
+                  <span>Created date</span>
+                </div>
+              )}
             </SelectValue>
           </SelectTrigger>
 
@@ -310,10 +388,14 @@ const WorkspaceTaskFilters = ({
               const Icon = option.icon;
 
               return (
-                <SelectItem key={option.value} value={option.value}>
+                <SelectItem
+                  key={option.value}
+                  value={option.value}
+                  className="cursor-pointer"
+                >
                   <div className="flex items-center gap-2">
                     <Icon className={`size-4 ${option.className}`} />
-                    {option.label}
+                    <span>{option.label}</span>
                   </div>
                 </SelectItem>
               );

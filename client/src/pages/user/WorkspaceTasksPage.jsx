@@ -17,7 +17,6 @@ const WorkspaceTasksPage = () => {
   const priorityParam = searchParams.get("priority") ?? "";
   const assigneeParam = searchParams.get("assignee") ?? "";
   const projectParam = searchParams.get("project") ?? "";
-
   const sortByParam = searchParams.get("sortBy") ?? "createdAt";
   const sortOrderParam = searchParams.get("sortOrder") ?? "desc";
 
@@ -32,15 +31,23 @@ const WorkspaceTasksPage = () => {
   const [isRetryingTasks, setIsRetryingTasks] = useState(false);
 
   const requestGeneration = useRef(0);
+  const tasksRef = useRef(null);
+  const previousFilters = useRef({
+    searchParam,
+    statusParam,
+    priorityParam,
+    assigneeParam,
+    projectParam,
+    sortByParam,
+    sortOrderParam,
+  });
 
   const [fetchWorkspaceTasks] = useLazyGetWorkspaceTasksQuery();
 
-  // Keep the search input synchronized with browser navigation.
   useEffect(() => {
     setSearch(searchParam);
   }, [searchParam]);
 
-  // Debounce search updates in the URL.
   useEffect(() => {
     const timeout = setTimeout(() => {
       const trimmedSearch = search.trim();
@@ -64,75 +71,36 @@ const WorkspaceTasksPage = () => {
     return () => clearTimeout(timeout);
   }, [search, searchParam, setSearchParams]);
 
-  const loadTasks = useCallback(
-    async (page, replace = false, generation) => {
-      if (!workspaceId) return;
-
-      const requestId =
-        generation ??
-        (replace ? ++requestGeneration.current : requestGeneration.current);
-
-      const result = await fetchWorkspaceTasks({
-        workspaceId,
-        page,
-        limit: TASKS_PER_LOAD,
-
-        status: statusParam || undefined,
-        priority: priorityParam || undefined,
-        assignee: assigneeParam || undefined,
-        projectId: projectParam || undefined,
-
-        search: searchParam || undefined,
-        sortBy: sortByParam,
-        sortOrder: sortOrderParam,
-      }).unwrap();
-
-      if (requestId !== requestGeneration.current) return;
-
-      const incomingTasks = result?.data?.tasks ?? [];
-      const pagination = result?.data?.pagination;
-
-      setTasks((previous) => {
-        if (replace) return incomingTasks;
-
-        const existingIds = new Set(previous.map((task) => task._id));
-
-        const uniqueIncoming = incomingTasks.filter(
-          (task) => !existingIds.has(task._id),
-        );
-
-        return [...previous, ...uniqueIncoming];
-      });
-
-      setLoadedPages(page);
-      setHasMore(Boolean(pagination?.hasNextPage));
-      setTasksLoadError(null);
-    },
-    [
-      workspaceId,
-      statusParam,
-      priorityParam,
-      assigneeParam,
-      projectParam,
-      searchParam,
-      sortByParam,
-      sortOrderParam,
-      fetchWorkspaceTasks,
-    ],
-  );
-
-  // Reload page one whenever a filter changes.
   useEffect(() => {
     if (!workspaceId) return;
 
     const generation = ++requestGeneration.current;
+    setIsRetryingTasks(false);
 
     const run = async () => {
       setIsRefreshingTasks(true);
       setTasksLoadError(null);
 
       try {
-        await loadTasks(1, true, generation);
+        const result = await fetchWorkspaceTasks({
+          workspaceId,
+          page: 1,
+          limit: TASKS_PER_LOAD,
+          status: statusParam || undefined,
+          priority: priorityParam || undefined,
+          assignee: assigneeParam || undefined,
+          projectId: projectParam || undefined,
+          search: searchParam || undefined,
+          sortBy: sortByParam,
+          sortOrder: sortOrderParam,
+        }).unwrap();
+
+        if (generation !== requestGeneration.current) return;
+
+        setTasks(result?.data?.tasks ?? []);
+        setLoadedPages(1);
+        setHasMore(Boolean(result?.data?.pagination?.hasNextPage));
+        setTasksLoadError(null);
       } catch (error) {
         if (generation !== requestGeneration.current) return;
 
@@ -152,7 +120,125 @@ const WorkspaceTasksPage = () => {
     return () => {
       requestGeneration.current++;
     };
-  }, [workspaceId, loadTasks]);
+  }, [
+    workspaceId,
+    searchParam,
+    statusParam,
+    priorityParam,
+    assigneeParam,
+    projectParam,
+    sortByParam,
+    sortOrderParam,
+    fetchWorkspaceTasks,
+  ]);
+
+  useEffect(() => {
+    const previous = previousFilters.current;
+
+    const filtersChanged =
+      previous.searchParam !== searchParam ||
+      previous.statusParam !== statusParam ||
+      previous.priorityParam !== priorityParam ||
+      previous.assigneeParam !== assigneeParam ||
+      previous.projectParam !== projectParam ||
+      previous.sortByParam !== sortByParam ||
+      previous.sortOrderParam !== sortOrderParam;
+
+    previousFilters.current = {
+      searchParam,
+      statusParam,
+      priorityParam,
+      assigneeParam,
+      projectParam,
+      sortByParam,
+      sortOrderParam,
+    };
+
+    if (!filtersChanged) return;
+
+    tasksRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [
+    searchParam,
+    statusParam,
+    priorityParam,
+    assigneeParam,
+    projectParam,
+    sortByParam,
+    sortOrderParam,
+  ]);
+
+  const loadTasks = useCallback(
+    async (page, replace = false, generation) => {
+      if (!workspaceId) return;
+
+      const requestId =
+        generation ??
+        (replace ? ++requestGeneration.current : requestGeneration.current);
+
+      try {
+        const result = await fetchWorkspaceTasks({
+          workspaceId,
+          page,
+          limit: TASKS_PER_LOAD,
+
+          status: statusParam || undefined,
+          priority: priorityParam || undefined,
+          assignee: assigneeParam || undefined,
+          projectId: projectParam || undefined,
+
+          search: searchParam || undefined,
+          sortBy: sortByParam,
+          sortOrder: sortOrderParam,
+        }).unwrap();
+
+        if (requestId !== requestGeneration.current) return;
+
+        setTasksLoadError(null);
+
+        const incomingTasks = result?.data?.tasks ?? [];
+        const pagination = result?.data?.pagination;
+
+        setTasks((previous) => {
+          if (replace) return incomingTasks;
+
+          const existingIds = new Set(previous.map((task) => task._id));
+
+          const uniqueIncoming = incomingTasks.filter(
+            (task) => !existingIds.has(task._id),
+          );
+
+          return [...previous, ...uniqueIncoming];
+        });
+
+        setLoadedPages(page);
+        setHasMore(Boolean(pagination?.hasNextPage));
+      } catch (error) {
+        if (requestId !== requestGeneration.current) return;
+
+        if (replace) {
+          setTasks([]);
+          setLoadedPages(0);
+          setHasMore(false);
+          setTasksLoadError(error);
+        }
+        throw error;
+      }
+    },
+    [
+      workspaceId,
+      statusParam,
+      priorityParam,
+      assigneeParam,
+      projectParam,
+      searchParam,
+      sortByParam,
+      sortOrderParam,
+      fetchWorkspaceTasks,
+    ],
+  );
 
   const handleTasksRetry = async () => {
     if (!workspaceId) return;
@@ -160,7 +246,6 @@ const WorkspaceTasksPage = () => {
     const generation = ++requestGeneration.current;
 
     setIsRetryingTasks(true);
-    setIsRefreshingTasks(true);
 
     try {
       await loadTasks(1, true, generation);
@@ -171,12 +256,9 @@ const WorkspaceTasksPage = () => {
     } finally {
       if (generation === requestGeneration.current) {
         setIsRetryingTasks(false);
-        setIsRefreshingTasks(false);
       }
     }
   };
-
-  console.log(tasksLoadError)
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
@@ -196,26 +278,29 @@ const WorkspaceTasksPage = () => {
         </p>
       </div>
 
-      <WorkspaceTasks
-        workspaceId={workspaceId}
-        search={search}
-        setSearch={setSearch}
-        setSearchParams={setSearchParams}
-        searchParam={searchParam}
-        statusParam={statusParam}
-        priorityParam={priorityParam}
-        assigneeParam={assigneeParam}
-        projectParam={projectParam}
-        sortByParam={sortByParam}
-        tasks={tasks}
-        loadedPages={loadedPages}
-        hasMore={hasMore}
-        isRefreshingTasks={isRefreshingTasks}
-        tasksLoadError={tasksLoadError}
-        isRetryingTasks={isRetryingTasks}
-        loadTasks={loadTasks}
-        handleTasksRetry={handleTasksRetry}
-      />
+      <div ref={tasksRef} className="scroll-mt-20">
+        <WorkspaceTasks
+          workspaceId={workspaceId}
+          search={search}
+          setSearch={setSearch}
+          setSearchParams={setSearchParams}
+          searchParam={searchParam}
+          statusParam={statusParam}
+          priorityParam={priorityParam}
+          assigneeParam={assigneeParam}
+          projectParam={projectParam}
+          sortByParam={sortByParam}
+          sortOrderParam = {sortOrderParam}
+          tasks={tasks}
+          loadedPages={loadedPages}
+          hasMore={hasMore}
+          isRefreshingTasks={isRefreshingTasks}
+          tasksLoadError={tasksLoadError}
+          isRetryingTasks={isRetryingTasks}
+          loadTasks={loadTasks}
+          handleTasksRetry={handleTasksRetry}
+        />
+      </div>
     </div>
   );
 };

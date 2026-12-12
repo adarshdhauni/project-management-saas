@@ -1,7 +1,12 @@
 import { Link } from "react-router-dom";
-import { CalendarDays, CircleDashed, UserRound } from "lucide-react";
+import { CalendarDays, CircleDashed, Folder, UserRound } from "lucide-react";
 
 import { taskPriorities, taskStatuses } from "@/constants/task.constants";
+import {
+  getProjectColorClass,
+  getProjectIcon,
+  projectIcons,
+} from "@/constants/project-options.constants";
 
 const formatDueDate = (date) => {
   if (!date) return null;
@@ -42,9 +47,25 @@ const WorkspaceTaskRow = ({ task, workspaceId }) => {
             {task.title}
           </h3>
 
-          <p className="mt-1 truncate text-xs text-muted-foreground">
-            {project?.name ?? "Unknown project"}
-          </p>
+          <div className="mt-1 flex min-w-0 items-center gap-1.5">
+            {project &&
+              (() => {
+                const ProjectIcon = getProjectIcon(project.icon);
+                console.log(project)
+
+                return (
+                  <div
+                    className={`flex size-4 shrink-0 items-center justify-center rounded-sm ${getProjectColorClass(project.color)}`}
+                  >
+                    <ProjectIcon className="size-3" />
+                  </div>
+                );
+              })()}
+
+            <p className="truncate text-xs text-muted-foreground">
+              {project?.name ?? "Unknown project"}
+            </p>
+          </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">

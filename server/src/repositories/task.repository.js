@@ -201,7 +201,7 @@ const findAllByWorkspace = async (workspaceId, filters = {}, options = {}) => {
 
   const [tasks, total] = await Promise.all([
     Task.find(query, null, options)
-      .populate("project", "name")
+      .populate("project", "name icon color")
       .populate("assignee", "name avatar")
       .sort(sort)
       .skip(skip)

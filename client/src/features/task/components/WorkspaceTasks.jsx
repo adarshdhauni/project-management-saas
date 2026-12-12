@@ -24,6 +24,7 @@ const WorkspaceTasks = ({
   assigneeParam,
   projectParam,
   sortByParam,
+  sortOrderParam,
 
   tasks,
   loadedPages,
@@ -43,11 +44,14 @@ const WorkspaceTasks = ({
     statusParam ||
     priorityParam ||
     assigneeParam ||
-    projectParam,
+    projectParam ||
+    sortByParam !== "createdAt" ||
+    sortOrderParam !== "desc",
   );
 
   const handleLoadMore = async () => {
-    if (isLoadingMore || isRefreshingTasks || !hasMore) return;
+    if (isLoadingMore || isRefreshingTasks || !hasMore || loadedPages === 0)
+      return;
 
     setIsLoadingMore(true);
 
@@ -172,6 +176,7 @@ const WorkspaceTasks = ({
                 variant="outline"
                 onClick={handleLoadMore}
                 disabled={isLoadingMore || isRefreshingTasks}
+                className="cursor-pointer"
               >
                 {isLoadingMore && <Loader2 className="size-4 animate-spin" />}
 

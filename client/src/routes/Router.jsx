@@ -17,6 +17,9 @@ const MembersPage = lazy(() => import("@/pages/user/MembersPage"));
 const WorkspaceSettings = lazy(() => import("@/pages/user/WorkspaceSettings"));
 const ProjectDetailPage = lazy(() => import("@/pages/user/ProjectDetailPage"));
 const TaskDetailPage = lazy(() => import("@/pages/user/TaskDetailPage"));
+const WorkspaceTasksPage = lazy(
+  () => import("@/pages/user/WorkspaceTasksPage"),
+);
 
 import { AppLayout } from "@/components/layout/AppLayout";
 import { AuthLayout } from "@/components/layout/AuthLayout";
@@ -25,7 +28,6 @@ import { RootLayout } from "@/components/layout/RootLayout";
 import { WorkspaceLayout } from "@/components/layout/WorkspaceLayout";
 
 import ProtectedRoute from "./ProtectedRoute";
-import WorkspaceTasksPage from "@/pages/user/WorkspaceTasksPage";
 
 const router = createBrowserRouter([
   {
