@@ -1,12 +1,11 @@
+import { CalendarDays, CircleDashed, UserRound } from "lucide-react";
 import { Link } from "react-router-dom";
-import { CalendarDays, CircleDashed, Folder, UserRound } from "lucide-react";
 
-import { taskPriorities, taskStatuses } from "@/constants/task.constants";
 import {
   getProjectColorClass,
   getProjectIcon,
-  projectIcons,
 } from "@/constants/project-options.constants";
+import { taskPriorities, taskStatuses } from "@/constants/task.constants";
 
 const formatDueDate = (date) => {
   if (!date) return null;

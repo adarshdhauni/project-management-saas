@@ -1,5 +1,6 @@
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -10,7 +11,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import ChangePasswordDialog from "@/features/user/components/ChangePasswordDialog";
-import { useState } from "react";
 
 const Settings = () => {
   const { theme, setTheme } = useTheme();

@@ -1,7 +1,3 @@
-import React, { useMemo, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import SortableTaskRow from "@/features/task/components/SortableTaskRow";
 import {
   closestCenter,
   DndContext,
@@ -18,10 +14,15 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CheckCircle2, ListTodo, Loader2, Plus } from "lucide-react";
-import { useMoveTaskMutation } from "@/features/task/taskApi";
+import React, { useMemo, useState } from "react";
+
 import ErrorState from "@/components/feedback/error/ErrorState";
-import TaskFilters from "@/features/task/components/TaskFilters";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
+import SortableTaskRow from "@/features/task/components/SortableTaskRow";
+import TaskFilters from "@/features/task/components/TaskFilters";
+import { useMoveTaskMutation } from "@/features/task/taskApi";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const ProjectTasks = ({
@@ -81,6 +82,27 @@ const ProjectTasks = ({
     () => tasks.find((task) => task._id === activeTaskId),
     [tasks, activeTaskId],
   );
+
+  const hasActiveFilters = Boolean(
+    searchParam || statusParam || priorityParam || assigneeParam,
+  );
+
+  const handleClearFilters = () => {
+    setSearch("");
+
+    setSearchParams(
+      (params) => {
+        params.delete("search");
+        params.delete("status");
+        params.delete("priority");
+        params.delete("assignee");
+        params.delete("page");
+
+        return params;
+      },
+      { replace: true },
+    );
+  };
 
   const handleLoadMore = async () => {
     if (
@@ -235,7 +257,7 @@ const ProjectTasks = ({
           />
         </div>
       ) : tasks.length === 0 ? (
-        <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center">
+        <div className="flex min-h-64 flex-col items-center justify-center px-6 text-center">
           <div className="flex size-11 items-center justify-center rounded-full bg-muted">
             <ListTodo className="size-5 text-muted-foreground" />
           </div>
@@ -243,18 +265,28 @@ const ProjectTasks = ({
           <h3 className="mt-4 text-sm font-semibold">No tasks found</h3>
 
           <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            {searchParam || statusParam || priorityParam || assigneeParam
-              ? "Try adjusting your filters."
+            {hasActiveFilters
+              ? "No tasks match your current filters. Try adjusting them or clear all filters."
               : "There are no tasks in this project yet."}
           </p>
 
-          {!searchParam && !statusParam && !priorityParam && !assigneeParam && (
+          {hasActiveFilters ? (
             <Button
+              type="button"
+              variant="outline"
+              className="mt-4 cursor-pointer"
+              onClick={handleClearFilters}
+            >
+              Clear filters
+            </Button>
+          ) : (
+            <Button
+              type="button"
               variant="outline"
               className="mt-4 cursor-pointer"
               onClick={openCreateTask}
             >
-              <Plus className="size-4" />
+              <Plus data-icon="inline-start" />
               Create task
             </Button>
           )}

@@ -1,4 +1,4 @@
-import { UserPlus } from "lucide-react";
+import { ShieldCheck, UserPlus, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useInviteWorkspaceMemberMutation } from "@/features/workspace/workspaceApi";
+import focusField from "@/utils/focus-field.utils";
 
 const InviteMemberDialog = ({ open, onOpenChange, workspaceId }) => {
   const [email, setEmail] = useState("");
@@ -29,30 +30,31 @@ const InviteMemberDialog = ({ open, onOpenChange, workspaceId }) => {
 
   const [inviteMember, { isLoading }] = useInviteWorkspaceMemberMutation();
 
+  const trimmedEmail = email.trim();
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
+
+  const emailError = !trimmedEmail
+    ? "Enter the member's email address."
+    : !isEmailValid
+      ? "Enter a valid email address."
+      : "";
+
   useEffect(() => {
     if (!open) {
       setEmail("");
       setRole("member");
-      return;
     }
-
-    setEmail("");
-    setRole("member");
   }, [open]);
 
-  const isEmailValid = /\S+@\S+\.\S+/.test(email);
-
   const validateForm = () => {
-    const trimmedEmail = email.trim();
-
     if (!trimmedEmail) {
-      document.getElementById("invite-email")?.focus();
-      return "Enter the member's email address";
+      focusField("invite-email");
+      return "Enter the member's email address.";
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      document.getElementById("invite-email")?.focus();
-      return "Enter a valid email address";
+    if (!isEmailValid) {
+      focusField("invite-email");
+      return emailError;
     }
 
     return null;
@@ -74,7 +76,7 @@ const InviteMemberDialog = ({ open, onOpenChange, workspaceId }) => {
     }
 
     const inviteData = {
-      email: email.trim().toLowerCase(),
+      email: trimmedEmail.toLowerCase(),
       role,
     };
 
@@ -91,8 +93,6 @@ const InviteMemberDialog = ({ open, onOpenChange, workspaceId }) => {
 
       onOpenChange(false);
     } catch (error) {
-      console.log(error);
-
       toast.add({
         type: "error",
         title: error?.data?.message || "Something went wrong",
@@ -116,7 +116,7 @@ const InviteMemberDialog = ({ open, onOpenChange, workspaceId }) => {
           <div className="space-y-5">
             <Field
               data-disabled={isLoading}
-              data-invalid={!isEmailValid && email.trim() !== ""}
+              data-invalid={emailError !== "" && trimmedEmail !== ""}
             >
               <FieldLabel htmlFor="invite-email">
                 Email <span className="text-destructive">*</span>
@@ -130,12 +130,12 @@ const InviteMemberDialog = ({ open, onOpenChange, workspaceId }) => {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 disabled={isLoading}
-                aria-invalid={!isEmailValid && email.trim() !== ""}
+                aria-invalid={emailError !== "" && trimmedEmail !== ""}
                 required
               />
 
-              {email.trim() !== "" && !isEmailValid && (
-                <p className="text-xs text-destructive">Invalid email</p>
+              {trimmedEmail !== "" && emailError && (
+                <p className="text-xs text-destructive">{emailError}</p>
               )}
 
               <FieldDescription>
@@ -144,24 +144,43 @@ const InviteMemberDialog = ({ open, onOpenChange, workspaceId }) => {
             </Field>
 
             <Field data-disabled={isLoading}>
-              <FieldLabel>
+              <FieldLabel htmlFor="member-role">
                 Role <span className="text-muted-foreground">(optional)</span>
               </FieldLabel>
 
               <Select value={role} onValueChange={setRole} disabled={isLoading}>
-                <SelectTrigger className="w-full cursor-pointer">
+                <SelectTrigger
+                  id="member-role"
+                  className="w-full cursor-pointer"
+                >
                   <SelectValue>
-                    {role === "admin" ? "Admin" : "Member"}
+                    {role === "admin" ? (
+                      <div className="flex items-center gap-2">
+                        <ShieldCheck className="size-4" />
+                        <span>Admin</span>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <UserRound className="size-4" />
+                        <span>Member</span>
+                      </div>
+                    )}
                   </SelectValue>
                 </SelectTrigger>
 
                 <SelectContent>
                   <SelectItem value="member" className="cursor-pointer">
-                    Member
+                    <div className="flex items-center gap-2">
+                      <UserRound className="size-4" />
+                      <span>Member</span>
+                    </div>
                   </SelectItem>
 
                   <SelectItem value="admin" className="cursor-pointer">
-                    Admin
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="size-4" />
+                      <span>Admin</span>
+                    </div>
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -185,7 +204,7 @@ const InviteMemberDialog = ({ open, onOpenChange, workspaceId }) => {
 
             <Button
               type="submit"
-              disabled={isLoading || !email.trim()}
+              disabled={isLoading || !email.trim() || !isEmailValid}
               className="cursor-pointer"
             >
               {isLoading ? (

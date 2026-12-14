@@ -4,7 +4,7 @@ import { useDispatch } from "react-redux";
 import GlobalLoader from "@/components/feedback/loading/GlobalLoader";
 
 import { useGetMeQuery } from "../authApi";
-import { clearCredentials,setCredentials } from "../authSlice";
+import { clearCredentials, setCredentials } from "../authSlice";
 
 const AuthInitializer = ({ children }) => {
   const dispatch = useDispatch();

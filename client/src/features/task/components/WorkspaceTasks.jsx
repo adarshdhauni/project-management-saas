@@ -1,14 +1,12 @@
-import { useState } from "react";
 import { ListTodo, Loader2 } from "lucide-react";
+import { useState } from "react";
 
+import ErrorState from "@/components/feedback/error/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import ErrorState from "@/components/feedback/error/ErrorState";
-
+import { toast } from "@/components/ui/toast";
 import WorkspaceTaskFilters from "@/features/task/components/WorkspaceTaskFilters";
 import WorkspaceTaskRow from "@/features/task/components/WorkspaceTaskRow";
-
-import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const WorkspaceTasks = ({
@@ -24,7 +22,6 @@ const WorkspaceTasks = ({
   assigneeParam,
   projectParam,
   sortByParam,
-  sortOrderParam,
 
   tasks,
   loadedPages,
@@ -44,9 +41,7 @@ const WorkspaceTasks = ({
     statusParam ||
     priorityParam ||
     assigneeParam ||
-    projectParam ||
-    sortByParam !== "createdAt" ||
-    sortOrderParam !== "desc",
+    projectParam,
   );
 
   const handleLoadMore = async () => {
@@ -67,6 +62,24 @@ const WorkspaceTasks = ({
     } finally {
       setIsLoadingMore(false);
     }
+  };
+
+  const handleClearFilters = () => {
+    setSearch("");
+
+    setSearchParams(
+      (params) => {
+        params.delete("search");
+        params.delete("project");
+        params.delete("status");
+        params.delete("priority");
+        params.delete("assignee");
+        params.delete("page");
+
+        return params;
+      },
+      { replace: true },
+    );
   };
 
   return (
@@ -99,21 +112,34 @@ const WorkspaceTasks = ({
         <div className="divide-y divide-border">
           {Array.from({ length: 5 }).map((_, index) => (
             <div key={index} className="flex flex-col gap-3 px-4 py-4 sm:px-5">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-start justify-between gap-3">
                 <div className="min-w-0 flex-1 space-y-2">
-                  <Skeleton className="h-4 w-48 max-w-full" />
-                  <Skeleton className="h-3 w-28" />
+                  <Skeleton className="h-4 w-2/3" />
+
+                  <div className="flex items-center gap-1.5">
+                    <Skeleton className="size-4 rounded-sm" />
+                    <Skeleton className="h-3 w-24" />
+                  </div>
                 </div>
 
-                <div className="flex gap-2">
+                <div className="flex shrink-0 items-center gap-2">
                   <Skeleton className="h-6 w-16 rounded-md" />
-                  <Skeleton className="hidden h-6 w-16 rounded-md sm:block" />
+                  <Skeleton className="hidden h-6 w-14 rounded-md sm:block" />
                 </div>
               </div>
 
-              <div className="flex gap-4">
-                <Skeleton className="h-3 w-24" />
-                <Skeleton className="h-3 w-20" />
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <div className="flex items-center gap-1.5">
+                  <Skeleton className="size-3.5 rounded-full" />
+                  <Skeleton className="h-3 w-20" />
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <Skeleton className="size-3.5 rounded-sm" />
+                  <Skeleton className="h-3 w-16" />
+                </div>
+
+                <Skeleton className="h-3 w-12 sm:hidden" />
               </div>
             </div>
           ))}
@@ -147,12 +173,8 @@ const WorkspaceTasks = ({
           {hasActiveFilters && (
             <Button
               variant="outline"
-              className="mt-4"
-              onClick={() => {
-                setSearch("");
-
-                setSearchParams({}, { replace: true });
-              }}
+              className="mt-4 cursor-pointer"
+              onClick={handleClearFilters}
             >
               Clear filters
             </Button>

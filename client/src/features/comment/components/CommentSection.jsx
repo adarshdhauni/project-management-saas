@@ -1,4 +1,3 @@
-import React, { useEffect, useState } from "react";
 import {
   Loader2,
   MessageCircle,
@@ -6,7 +5,12 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
+import React, { useState } from "react";
+import { useSelector } from "react-redux";
+
+import ErrorState from "@/components/feedback/error/ErrorState";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,23 +18,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import getUserInitials from "@/utils/user-initials.utils";
 import { toast } from "@/components/ui/toast";
 import {
   useCreateCommentMutation,
   useGetTaskCommentsQuery,
   useUpdateCommentMutation,
 } from "@/features/comment/commentApi";
-import { useSelector } from "react-redux";
 import { useGetMyWorkspaceMembershipQuery } from "@/features/workspace/workspaceApi";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { formatRelativeTime } from "@/utils/date.utils";
-import ErrorState from "@/components/feedback/error/ErrorState";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
+import getUserInitials from "@/utils/user-initials.utils";
+
 import CommentPagination from "./CommentPagination";
 import DeleteCommentDialog from "./DeleteCommentDialog";
-import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const CommentSection = ({
   taskId,

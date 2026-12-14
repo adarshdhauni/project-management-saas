@@ -1,13 +1,13 @@
 import {
+  ArrowDownAZ,
+  CalendarClock,
+  CalendarPlus,
   CheckCircle2,
   CircleDot,
   Eye,
-  ListTodo,
-  GripVertical,
-  CalendarPlus,
-  CalendarClock,
   Flag,
-  ArrowDownAZ,
+  GripVertical,
+  ListTodo,
 } from "lucide-react";
 
 export const taskStatuses = [

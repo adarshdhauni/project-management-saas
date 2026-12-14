@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
-
 import { useArchiveProjectMutation } from "@/features/project/projectApi";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
 

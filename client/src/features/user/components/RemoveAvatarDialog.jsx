@@ -1,4 +1,5 @@
 import { Trash2 } from "lucide-react";
+import { useDispatch } from "react-redux";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,10 +12,9 @@ import {
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
+import { setCredentials } from "@/features/auth/authSlice";
 
 import { useRemoveAvatarMutation } from "../userApi";
-import { setCredentials } from "@/features/auth/authSlice";
-import { useDispatch } from "react-redux";
 
 const RemoveAvatarDialog = ({ isRemoveDialogOpen, setIsRemoveDialogOpen }) => {
   const dispatch = useDispatch();

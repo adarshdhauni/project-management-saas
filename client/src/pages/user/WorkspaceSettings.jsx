@@ -1,8 +1,8 @@
-import { Crown,Save, Trash2 } from "lucide-react";
+import { Crown, Save, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { Avatar, AvatarFallback,AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -43,7 +43,7 @@ const WorkspaceSettings = () => {
   const [deleteWorkspace, { isLoading: isDeleting }] =
     useDeleteWorkspaceMutation();
 
-  const { data: membershipData, isLoading: isMembershipLoading } =
+  const { data: membershipData } =
     useGetMyWorkspaceMembershipQuery(workspaceId);
 
   const currentUserRole = membershipData?.data?.role;

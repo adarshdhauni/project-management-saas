@@ -24,19 +24,19 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { toast } from "@/components/ui/toast";
 import {
   getProjectColorClass,
   getProjectIcon,
 } from "@/constants/project-options.constants";
+import ArchiveDialog from "@/features/project/components/ArchiveProjectDialog";
 import DeleteDialog from "@/features/project/components/DeleteDialog";
 import ProjectDialog from "@/features/project/components/ProjectDialog";
+import WorkspaceHeader from "@/features/workspace/components/WorkspaceHeader";
+import WorkspaceStats from "@/features/workspace/components/WorkspaceStats";
 import { useGetWorkspaceOverviewQuery } from "@/features/workspace/workspaceApi";
 import { getActivityContent } from "@/utils/activity.utils";
 import { formatRelativeTime } from "@/utils/date.utils";
-import ArchiveDialog from "@/features/project/components/ArchiveProjectDialog";
-import { toast } from "@/components/ui/toast";
-import WorkspaceHeader from "@/features/workspace/components/WorkspaceHeader";
-import WorkspaceStats from "@/features/workspace/components/WorkspaceStats";
 
 const Workspace = () => {
   const { workspaceId } = useParams();

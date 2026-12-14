@@ -1,6 +1,6 @@
-import Cropper from "react-easy-crop";
-import { useEffect, useState } from "react";
 import { LoaderCircle, Minus, Plus } from "lucide-react";
+import { useEffect, useState } from "react";
+import Cropper from "react-easy-crop";
 
 import { Button } from "@/components/ui/button";
 import {

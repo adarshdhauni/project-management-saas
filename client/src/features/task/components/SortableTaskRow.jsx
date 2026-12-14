@@ -2,12 +2,14 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
   CalendarDays,
+  CircleDashed,
   GripVertical,
   UserRound,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { Badge } from "@/components/ui/badge";
+import { taskStatuses } from "@/constants/task.constants";
 import {
   formatDueDate,
   getPriorityBadgeClass,
@@ -15,7 +17,6 @@ import {
   getStatusBadgeClass,
   getStatusLabel,
 } from "@/utils/task.utils";
-import { taskStatuses } from "@/constants/task.constants";
 
 const SortableTaskRow = ({
   task,

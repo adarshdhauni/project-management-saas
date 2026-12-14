@@ -1,17 +1,3 @@
-import React from "react";
-import {
-  getProjectColorClass,
-  getProjectIcon,
-} from "@/constants/project-options.constants";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
-import { formatRelativeTime } from "@/utils/date.utils";
 import {
   Archive,
   ArchiveRestore,
@@ -20,6 +6,21 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
+import React from "react";
+
+import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  getProjectColorClass,
+  getProjectIcon,
+} from "@/constants/project-options.constants";
+import { formatRelativeTime } from "@/utils/date.utils";
 
 const ProjectDetailHeader = ({
   project,

@@ -3,14 +3,14 @@ import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { Button } from "@/components/ui/button";
-import EditProfileDialog from "@/features/user/components/EditProfileDialog";
+import { toast } from "@/components/ui/toast";
+import { setCredentials } from "@/features/auth/authSlice";
 import AvatarCropDialog from "@/features/user/components/AvatarCropDialog";
+import EditProfileDialog from "@/features/user/components/EditProfileDialog";
 import RemoveAvatarDialog from "@/features/user/components/RemoveAvatarDialog";
 import { useUploadAvatarMutation } from "@/features/user/userApi";
-import { setCredentials } from "@/features/auth/authSlice";
-import getUserInitials from "@/utils/user-initials.utils";
 import createCroppedImage from "@/utils/crop-image.utils";
-import { toast } from "@/components/ui/toast";
+import getUserInitials from "@/utils/user-initials.utils";
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];

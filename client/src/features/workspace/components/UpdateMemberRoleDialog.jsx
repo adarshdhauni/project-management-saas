@@ -1,4 +1,4 @@
-import { Pencil } from "lucide-react";
+import { Pencil, ShieldCheck, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -44,7 +44,7 @@ const UpdateMemberRoleDialog = ({
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (!member?._id || !workspaceId) {
+    if (!member?._id || !workspaceId || isLoading) {
       return;
     }
 
@@ -59,9 +59,6 @@ const UpdateMemberRoleDialog = ({
     }
 
     try {
-      console.log("role:", role);
-      console.log("payload:", { role });
-
       await updateMemberRole({
         workspaceId,
         memberId: member._id,
@@ -75,8 +72,6 @@ const UpdateMemberRoleDialog = ({
 
       onOpenChange(false);
     } catch (error) {
-      console.log(error);
-
       toast.add({
         type: "error",
         title: error?.data?.message || "Something went wrong",
@@ -97,35 +92,49 @@ const UpdateMemberRoleDialog = ({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-5">
-            <Field data-disabled={isLoading}>
-              <FieldLabel>
-                Role <span className="text-destructive">*</span>
-              </FieldLabel>
+          <Field data-disabled={isLoading}>
+            <FieldLabel htmlFor="member-role">
+              Role <span className="text-destructive">*</span>
+            </FieldLabel>
 
-              <Select value={role} onValueChange={setRole} disabled={isLoading}>
-                <SelectTrigger className="w-full cursor-pointer">
-                  <SelectValue>
-                    {role === "admin" ? "Admin" : "Member"}
-                  </SelectValue>
-                </SelectTrigger>
+            <Select value={role} onValueChange={setRole} disabled={isLoading}>
+              <SelectTrigger id="member-role" className="w-full cursor-pointer">
+                <SelectValue>
+                  {role === "admin" ? (
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="size-4" />
+                      <span>Admin</span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <UserRound className="size-4" />
+                      <span>Member</span>
+                    </div>
+                  )}
+                </SelectValue>
+              </SelectTrigger>
 
-                <SelectContent>
-                  <SelectItem value="member" className="cursor-pointer">
-                    Member
-                  </SelectItem>
+              <SelectContent>
+                <SelectItem value="member" className="cursor-pointer">
+                  <div className="flex items-center gap-2">
+                    <UserRound className="size-4" />
+                    <span>Member</span>
+                  </div>
+                </SelectItem>
 
-                  <SelectItem value="admin" className="cursor-pointer">
-                    Admin
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+                <SelectItem value="admin" className="cursor-pointer">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="size-4" />
+                    <span>Admin</span>
+                  </div>
+                </SelectItem>
+              </SelectContent>
+            </Select>
 
-              <FieldDescription>
-                Choose the role this member should have in the workspace.
-              </FieldDescription>
-            </Field>
-          </div>
+            <FieldDescription>
+              Choose the role this member should have in the workspace.
+            </FieldDescription>
+          </Field>
 
           <DialogFooter>
             <Button

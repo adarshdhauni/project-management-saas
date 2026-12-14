@@ -10,7 +10,10 @@ import Workflow from "./components/Workflow";
 
 const Home = () => {
   return (
-    <PageTransition id = "top" className="min-h-screen bg-background text-foreground">
+    <PageTransition
+      id="top"
+      className="min-h-screen bg-background text-foreground"
+    >
       <PublicNavbar />
       <main>
         <Hero />

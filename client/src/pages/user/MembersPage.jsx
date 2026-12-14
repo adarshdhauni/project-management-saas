@@ -6,7 +6,7 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 
 import ErrorState from "@/components/feedback/error/ErrorState";
@@ -21,74 +21,111 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import InviteMemberDialog from "@/features/workspace/components/InviteMemberDialog";
+import MembersPagination from "@/features/workspace/components/MembersPagination";
 import RemoveMemberDialog from "@/features/workspace/components/RemoveMemberDialog";
 import UpdateMemberRoleDialog from "@/features/workspace/components/UpdateMemberRoleDialog";
 import { useGetWorkspaceMembersQuery } from "@/features/workspace/workspaceApi";
 import { formatRelativeTime } from "@/utils/date.utils";
+import getUserInitials from "@/utils/user-initials.utils";
 
 const MembersPage = () => {
   const { workspaceId } = useParams();
-
-  const [isRetrying, setIsRetrying] = useState(false);
-  const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
-  const [isUpdateMemberRoleDialogOpen, setIsUpdateMemberRoleDialogOpen] =
-    useState(false);
-  const [isRemoveDialogOpen, setIsRemoveDialogOpen] = useState(false);
-
-  const [selectedMember, setSelectedMember] = useState(null);
 
   const [searchParams, setSearchParams] = useSearchParams();
 
   const searchParam = searchParams.get("search") ?? "";
   const pageParam = Number(searchParams.get("page"));
 
-  const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
-
-  const limit = 20;
+  const isValidPage =
+    pageParam !== null &&
+    Number.isSafeInteger(Number(pageParam)) &&
+    Number(pageParam) > 0;
+  const page = isValidPage ? Number(pageParam) : 1;
 
   const [search, setSearch] = useState(searchParam);
+  const [selectedMember, setSelectedMember] = useState(null);
 
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      setSearchParams((params) => {
-        const trimmedSearch = search.trim();
+  const [isRetrying, setIsRetrying] = useState(false);
 
-        if (trimmedSearch) {
-          params.set("search", trimmedSearch);
-        } else {
-          params.delete("search");
-        }
+  const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
+  const [isUpdateMemberRoleDialogOpen, setIsUpdateMemberRoleDialogOpen] =
+    useState(false);
+  const [isRemoveDialogOpen, setIsRemoveDialogOpen] = useState(false);
 
-        params.delete("page");
+  const membersRef = useRef(null);
+  const previousFilters = useRef({
+    page,
+    searchParam,
+  });
 
-        return params;
-      });
-    }, 400);
-
-    return () => clearTimeout(timeout);
-  }, [search, setSearchParams]);
-
-  const { data, isLoading, isError, isFetching, refetch } =
+  const { data, isLoading, isError, error, isFetching, refetch } =
     useGetWorkspaceMembersQuery({
       workspaceId,
       page,
-      limit,
+      limit: 20,
       search: searchParam,
     });
 
   const members = data?.data?.members ?? [];
   const pagination = data?.data?.pagination;
   const currentUserRole = data?.data?.currentUserRole;
+
+  useEffect(() => {
+    setSearch(searchParam);
+  }, [searchParam]);
+
+  useEffect(() => {
+    if (pageParam === null || isValidPage) return;
+
+    setSearchParams(
+      (params) => {
+        params.delete("page");
+        return params;
+      },
+      { replace: true },
+    );
+  }, [pageParam, isValidPage, setSearchParams]);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      const trimmedSearch = search.trim();
+
+      if (trimmedSearch === searchParam) return;
+
+      setSearchParams(
+        (params) => {
+          if (trimmedSearch) {
+            params.set("search", trimmedSearch);
+          } else {
+            params.delete("search");
+          }
+          params.delete("page");
+          return params;
+        },
+        { replace: true },
+      );
+    }, 400);
+
+    return () => clearTimeout(timeout);
+  }, [search, searchParam, setSearchParams]);
+
+  useEffect(() => {
+    const previous = previousFilters.current;
+    const filtersChanged =
+      previous.page !== page || previous.searchParam !== searchParam;
+
+    previousFilters.current = {
+      page,
+      searchParam,
+    };
+    if (!filtersChanged) return;
+    membersRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [page, searchParam]);
 
   const handleSearchChange = (event) => {
     setSearch(event.target.value);
@@ -97,7 +134,14 @@ const MembersPage = () => {
   const handlePageChange = (event, pageNumber) => {
     event.preventDefault();
 
-    if (page === pageNumber || isFetching) return;
+    if (
+      page === pageNumber ||
+      isFetching ||
+      pageNumber < 1 ||
+      pageNumber > (pagination?.totalPages ?? 0)
+    ) {
+      return;
+    }
 
     setSearchParams((params) => {
       if (pageNumber === 1) {
@@ -111,30 +155,21 @@ const MembersPage = () => {
   };
 
   const handlePreviousPage = (event) => {
-    event.preventDefault();
+    if (!pagination?.hasPreviousPage) {
+      event.preventDefault();
+      return;
+    }
 
-    if (!pagination?.hasPreviousPage || isFetching) return;
-
-    setSearchParams((params) => {
-      if (page - 1 === 1) {
-        params.delete("page");
-      } else {
-        params.set("page", String(page - 1));
-      }
-
-      return params;
-    });
+    handlePageChange(event, page - 1);
   };
 
   const handleNextPage = (event) => {
-    event.preventDefault();
+    if (!pagination?.hasNextPage) {
+      event.preventDefault();
+      return;
+    }
 
-    if (!pagination?.hasNextPage || isFetching) return;
-
-    setSearchParams((params) => {
-      params.set("page", String(page + 1));
-      return params;
-    });
+    handlePageChange(event, page + 1);
   };
 
   const handleRetry = async () => {
@@ -148,17 +183,31 @@ const MembersPage = () => {
     }
   };
 
+  const handleClearSearch = () => {
+    setSearch("");
+
+    setSearchParams(
+      (params) => {
+        params.delete("search");
+        params.delete("page");
+        return params;
+      },
+      { replace: true },
+    );
+  };
+
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div
+      ref={membersRef}
+      className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-8 scroll-mt-20"
+    >
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Members</h1>
-
           <p className="mt-1 text-sm text-muted-foreground">
             Manage the people who have access to this workspace.
           </p>
         </div>
-
         <Button
           className="cursor-pointer"
           onClick={() => setIsInviteDialogOpen(true)}
@@ -167,9 +216,8 @@ const MembersPage = () => {
           Invite member
         </Button>
       </div>
-
       <div className="mt-8">
-        <div className="relative max-w-sm">
+        <div className="relative w-full sm:max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
           <Input
@@ -184,54 +232,72 @@ const MembersPage = () => {
       </div>
 
       <section className="mt-6">
-        {isLoading ? (
+        {isLoading && !isRetrying ? (
           <div className="divide-y divide-border">
-            {[1, 2, 3, 4, 5].map((item) => (
+            {Array.from({ length: 5 }).map((_, index) => (
               <div
-                key={item}
+                key={index}
                 className="flex items-center gap-3 px-3 py-4 sm:px-4"
               >
-                <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
+                <Skeleton className="size-9 shrink-0 rounded-full" />
 
                 <div className="min-w-0 flex-1 space-y-2">
-                  <Skeleton className="h-3.5 w-32 rounded-md" />
-                  <Skeleton className="h-3 w-40 rounded-md" />
+                  <Skeleton
+                    className={`h-4 ${index % 2 === 0 ? "w-28" : "w-36"}`}
+                  />
+                  <Skeleton className="h-3 w-40 max-w-full" />
                 </div>
 
-                <Skeleton className="hidden h-6 w-16 rounded-md sm:block" />
+                <div className="hidden sm:block">
+                  <Skeleton className="h-6 w-16 rounded-md" />
+                </div>
 
-                <Skeleton className="hidden h-3 w-20 rounded-md md:block" />
-
-                <Skeleton className="h-8 w-8 shrink-0 rounded-md" />
+                <div className="hidden w-24 justify-end md:flex">
+                  <Skeleton className="h-3 w-20" />
+                </div>
+                <Skeleton className="size-8 shrink-0 rounded-lg" />
               </div>
             ))}
           </div>
-        ) : isError || isRetrying ? (
+        ) : isError && isRetrying ? (
           <ErrorState
             title="Couldn't load members"
-            description="We couldn't load the workspace members. Please try again."
+            description={
+              error?.data?.message ||
+              "We couldn't load the workspace members. Please try again."
+            }
             onRetry={handleRetry}
             isRetrying={isRetrying}
-            className="py-16"
           />
-        ) : members.length === 0 && !isFetching ? (
+        ) : members.length === 0 && !isLoading && !isError && !isRetrying ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
-              <Users className="h-5 w-5 text-muted-foreground" />
+            <div className="flex size-10 items-center justify-center rounded-full bg-muted">
+              <Users className="size-5 text-muted-foreground" />
             </div>
 
             <p className="mt-4 text-sm font-medium">
               {searchParam ? "No members found" : "No members yet"}
             </p>
-
             <p className="mt-1 max-w-sm text-xs text-muted-foreground">
               {searchParam
-                ? `No members match "${searchParam}".`
+                ? `No members match "${searchParam}". Try adjusting your search or clear it.`
                 : "Invite people to collaborate in this workspace."}
             </p>
-
-            {!searchParam && (
-              <Button className="mt-4 cursor-pointer" size="sm">
+            {searchParam ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-4 cursor-pointer"
+                onClick={handleClearSearch}
+              >
+                Clear search
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                className="mt-4 cursor-pointer"
+                onClick={() => setIsInviteDialogOpen(true)}
+              >
                 <UserPlus data-icon="inline-start" />
                 Invite member
               </Button>
@@ -252,28 +318,19 @@ const MembersPage = () => {
                       : false;
 
                 const canManageMember = canChangeRole || canRemoveMember;
-
                 const user = member.user;
-
-                const initials =
-                  user?.name
-                    ?.split(" ")
-                    .map((part) => part[0])
-                    .join("")
-                    .slice(0, 2)
-                    .toUpperCase() ?? "?";
+                const initials = getUserInitials(user?.name);
 
                 return (
                   <div
                     key={member._id}
                     className="flex items-center gap-3 px-3 py-4 sm:px-4"
                   >
-                    <Avatar className="h-9 w-9 shrink-0">
+                    <Avatar className="size-9  shrink-0">
                       <AvatarImage
                         src={user?.avatar ?? undefined}
                         alt={user?.name ?? "Member"}
                       />
-
                       <AvatarFallback>{initials}</AvatarFallback>
                     </Avatar>
 
@@ -315,30 +372,35 @@ const MembersPage = () => {
                           align="end"
                           className="w-44 rounded-xl p-1.5"
                         >
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSelectedMember(member);
-                              setIsUpdateMemberRoleDialogOpen(true);
-                            }}
-                            className="cursor-pointer gap-2 rounded-lg px-2.5 py-2"
-                          >
-                            <Pencil className="h-4 w-4" />
-                            <span>Change role</span>
-                          </DropdownMenuItem>
+                          {canChangeRole && (
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setSelectedMember(member);
+                                setIsUpdateMemberRoleDialogOpen(true);
+                              }}
+                              className="cursor-pointer gap-2 rounded-lg px-2.5 py-2"
+                            >
+                              <Pencil className="size-4" />
+                              <span>Change role</span>
+                            </DropdownMenuItem>
+                          )}
 
-                          <DropdownMenuSeparator className="my-1.5" />
+                          {canChangeRole && canRemoveMember && (
+                            <DropdownMenuSeparator className="my-1.5" />
+                          )}
 
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSelectedMember(member);
-                              setIsRemoveDialogOpen(true);
-                            }}
-                            variant="destructive"
-                            className="cursor-pointer gap-2 rounded-lg px-2.5 py-2 whitespace-nowrap"
-                          >
-                            <Trash2 className="h-4 w-4 shrink-0" />
-                            <span>Remove member</span>
-                          </DropdownMenuItem>
+                          {canRemoveMember && (
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setSelectedMember(member);
+                                setIsRemoveDialogOpen(true);
+                              }}
+                              className="cursor-pointer gap-2 rounded-lg px-2.5 py-2 text-destructive focus:text-destructive"
+                            >
+                              <Trash2 className="size-4" />
+                              <span>Remove member</span>
+                            </DropdownMenuItem>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     )}
@@ -346,65 +408,15 @@ const MembersPage = () => {
                 );
               })}
             </div>
-
             {pagination?.totalPages > 1 && (
-              <div className="flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <p className="text-xs text-muted-foreground">
-                    Page {pagination.page} of {pagination.totalPages}
-                  </p>
-                </div>
-
-                <Pagination className="mx-0 w-auto sm:justify-end">
-                  <PaginationContent>
-                    <PaginationItem>
-                      <PaginationPrevious
-                        href="#"
-                        onClick={handlePreviousPage}
-                        className={
-                          !pagination.hasPreviousPage || isFetching
-                            ? "pointer-events-none opacity-50"
-                            : "cursor-pointer"
-                        }
-                      />
-                    </PaginationItem>
-
-                    {Array.from(
-                      { length: pagination.totalPages },
-                      (_, index) => index + 1,
-                    ).map((pageNumber) => (
-                      <PaginationItem key={pageNumber}>
-                        <PaginationLink
-                          href="#"
-                          isActive={page === pageNumber}
-                          onClick={(event) =>
-                            handlePageChange(event, pageNumber)
-                          }
-                          className={
-                            isFetching
-                              ? "pointer-events-none cursor-default opacity-60"
-                              : "cursor-pointer"
-                          }
-                        >
-                          {pageNumber}
-                        </PaginationLink>
-                      </PaginationItem>
-                    ))}
-
-                    <PaginationItem>
-                      <PaginationNext
-                        href="#"
-                        onClick={handleNextPage}
-                        className={
-                          !pagination.hasNextPage || isFetching
-                            ? "pointer-events-none opacity-50"
-                            : "cursor-pointer"
-                        }
-                      />
-                    </PaginationItem>
-                  </PaginationContent>
-                </Pagination>
-              </div>
+              <MembersPagination
+                page={page}
+                pagination={pagination}
+                handlePageChange={handlePageChange}
+                handleNextPage={handleNextPage}
+                handlePreviousPage={handlePreviousPage}
+                isFetching={isFetching}
+              />
             )}
           </>
         )}

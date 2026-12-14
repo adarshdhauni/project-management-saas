@@ -1,3 +1,7 @@
+import { Archive, FolderKanban, Layers, Plus, Search } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -5,9 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Archive, FolderKanban, Layers, Plus, Search } from "lucide-react";
 
 const ProjectsHeader = ({
   search,

@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
-
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import WorkspaceTasks from "@/features/task/components/WorkspaceTasks";
@@ -290,7 +289,7 @@ const WorkspaceTasksPage = () => {
           assigneeParam={assigneeParam}
           projectParam={projectParam}
           sortByParam={sortByParam}
-          sortOrderParam = {sortOrderParam}
+          sortOrderParam={sortOrderParam}
           tasks={tasks}
           loadedPages={loadedPages}
           hasMore={hasMore}

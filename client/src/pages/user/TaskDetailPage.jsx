@@ -9,10 +9,14 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+
 import ErrorState from "@/components/feedback/error/ErrorState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { taskStatuses } from "@/constants/task.constants";
+import CommentSection from "@/features/comment/components/CommentSection";
+import DeleteTaskDialog from "@/features/task/components/DeleteTaskDialog";
 import TaskDialog from "@/features/task/components/TaskDialog";
 import { useGetTaskByIdQuery } from "@/features/task/taskApi";
 import { formatRelativeTime } from "@/utils/date.utils";
@@ -23,9 +27,6 @@ import {
   getStatusBadgeClass,
   getStatusLabel,
 } from "@/utils/task.utils";
-import { taskStatuses } from "@/constants/task.constants";
-import DeleteTaskDialog from "@/features/task/components/DeleteTaskDialog";
-import CommentSection from "@/features/comment/components/CommentSection";
 
 const TaskDetailPage = () => {
   const { workspaceId, projectId, taskId } = useParams();

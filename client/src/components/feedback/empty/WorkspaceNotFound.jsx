@@ -1,11 +1,10 @@
 import { FolderKanban } from "lucide-react";
-import React from "react";
 import { useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 
 const WorkspaceNotFound = () => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-6xl items-center justify-center px-4 py-6 sm:px-6 sm:py-8 lg:px-8">

@@ -1,4 +1,14 @@
+import {
+  Flag,
+  GripVertical,
+  Layers,
+  Search,
+  UserRound,
+  UserRoundX,
+  Users,
+} from "lucide-react";
 import React from "react";
+
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -8,14 +18,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Flag,
-  Layers,
-  Search,
-  UserRound,
-  UserRoundX,
-  Users,
-} from "lucide-react";
 import {
   taskPriorities,
   taskSortOptions,

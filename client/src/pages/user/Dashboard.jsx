@@ -6,10 +6,10 @@ import { Link } from "react-router-dom";
 import ErrorState from "@/components/feedback/error/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "@/components/ui/toast";
 import CreateWorkspaceDialog from "@/features/workspace/components/CreateWorkspaceDialog";
 import { useGetWorkspacesQuery } from "@/features/workspace/workspaceApi";
 import getWorkspaceInitials from "@/utils/workspace-initials.utils";
-import { toast } from "@/components/ui/toast";
 
 const Dashboard = () => {
   const { user } = useSelector((state) => state.auth);

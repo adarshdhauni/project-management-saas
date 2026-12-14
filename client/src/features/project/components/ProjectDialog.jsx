@@ -234,7 +234,7 @@ const ProjectDialog = ({ open, onOpenChange, workspaceId, project = null }) => {
             </Field>
 
             <Field data-disabled={isLoading}>
-              <FieldLabel>
+              <FieldLabel htmlFor="project-color">
                 Color
                 <span className="text-muted-foreground">(optional)</span>{" "}
               </FieldLabel>
@@ -243,27 +243,26 @@ const ProjectDialog = ({ open, onOpenChange, workspaceId, project = null }) => {
                 onValueChange={setColor}
                 disabled={isLoading}
               >
-                <SelectTrigger className="w-full cursor-pointer">
+                <SelectTrigger
+                  id="project-color"
+                  className="w-full cursor-pointer"
+                >
                   <SelectValue>
                     {(() => {
                       const selectedColor = projectColors.find(
                         (item) => item.value === color,
                       );
 
-                      if (!selectedColor) {
-                        return color === "none" ? "No color" : "Select a color";
-                      }
-
-                      if (!selectedColor) {
-                        return color === "none" ? (
+                      if (color === "none") {
+                        return (
                           <div className="flex items-center gap-2">
                             <CircleDashed className="size-4 text-muted-foreground" />
                             <span>No color</span>
                           </div>
-                        ) : (
-                          "Select a color"
                         );
                       }
+
+                      if (!selectedColor) return "Select a color";
 
                       return (
                         <div className="flex items-center gap-2">
@@ -310,12 +309,15 @@ const ProjectDialog = ({ open, onOpenChange, workspaceId, project = null }) => {
             </Field>
 
             <Field data-disabled={isLoading}>
-              <FieldLabel>
+              <FieldLabel htmlFor="project-icon">
                 Icon <span className="text-muted-foreground">(optional)</span>
               </FieldLabel>
 
               <Select value={icon} onValueChange={setIcon} disabled={isLoading}>
-                <SelectTrigger className="w-full cursor-pointer">
+                <SelectTrigger
+                  id="project-icon"
+                  className="w-full cursor-pointer"
+                >
                   <SelectValue>
                     {(() => {
                       const selectedIcon = projectIcons.find(

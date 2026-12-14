@@ -23,7 +23,7 @@ const Login = () => {
 
   const [showPassword, setShowPassword] = useState(false);
 
-  const [loginUser, { isLoading: isSigningIn, error }] = useLoginUserMutation();
+  const [loginUser, { isLoading: isSigningIn }] = useLoginUserMutation();
 
   const handleChange = (e) => {
     setUserData((prev) => ({ ...prev, [e.target.id]: e.target.value }));

@@ -1,4 +1,5 @@
 import React from "react";
+
 import {
   Pagination,
   PaginationContent,
@@ -7,7 +8,11 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 
-const CommentPagination = ({ commentPagination, setCommentPage, isCommentsFetching }) => {
+const CommentPagination = ({
+  commentPagination,
+  setCommentPage,
+  isCommentsFetching,
+}) => {
   return (
     <div>
       <div className="mt-6 flex flex-col gap-4 border-t border-border px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">

@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
 
 import PageTransition from "@/components/shared/PageTransition";
+
 import MobileWorkspaceSidebar from "./MobileWorkspaceSidebar";
 import WorkspaceSidebar from "./WorkspaceSidebar";
 

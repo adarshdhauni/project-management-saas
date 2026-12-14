@@ -213,13 +213,17 @@ const Notifications = () => {
 
     try {
       await acceptInvitation(invitationId).unwrap();
+
       toast.add({
         type: "success",
         title: "Invitation accepted.",
         priority: "high",
       });
+
       await markAsReadSafely(notification);
+
       const path = `/dashboard/workspaces/${notification.workspace?._id ?? notification.workspace}`;
+
       navigate(path);
     } catch (error) {
       toast.add({
@@ -235,6 +239,7 @@ const Notifications = () => {
   const handleDeclineInvitation = async (notification) => {
     const notificationId = notification._id;
     const invitationId = notification.metadata?.invitationId;
+
     if (!invitationId) {
       toast.add({
         type: "error",
@@ -246,6 +251,7 @@ const Notifications = () => {
     setDecliningNotificationId(notificationId);
     try {
       await declineInvitation(invitationId).unwrap();
+
       toast.add({
         type: "success",
         title: "Invitation declined.",

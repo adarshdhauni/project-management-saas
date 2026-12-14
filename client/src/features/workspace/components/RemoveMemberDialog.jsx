@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 import { useRemoveWorkspaceMemberMutation } from "../workspaceApi";
 
@@ -25,7 +26,7 @@ const RemoveMemberDialog = ({
     useRemoveWorkspaceMemberMutation();
 
   const handleRemoveMember = async () => {
-    if (!selectedMember?._id || !workspaceId) return;
+    if (!selectedMember?._id || !workspaceId || isRemoving) return;
 
     try {
       await removeMember({
@@ -43,15 +44,21 @@ const RemoveMemberDialog = ({
     } catch (error) {
       toast.add({
         type: "error",
-        title:
-          error?.data?.message || "Something went wrong. Please try again.",
+        title: "Failed to remove member",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }
   };
 
   return (
-    <Dialog open={isRemoveDialogOpen} onOpenChange={setIsRemoveDialogOpen}>
+    <Dialog
+      open={isRemoveDialogOpen}
+      onOpenChange={(nextOpen) => {
+        if (isRemoving) return;
+        setIsRemoveDialogOpen(nextOpen);
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Remove member?</DialogTitle>

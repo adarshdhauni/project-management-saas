@@ -8,16 +8,16 @@ import {
 } from "react-router-dom";
 
 import ErrorState from "@/components/feedback/error/ErrorState";
+import ProjectDetailSkeleton from "@/components/feedback/loading/ProjectDetailSkeleton";
+import ArchiveProjectDialog from "@/features/project/components/ArchiveProjectDialog";
 import DeleteDialog from "@/features/project/components/DeleteDialog";
+import ProjectDetailHeader from "@/features/project/components/ProjectDetailHeader";
 import ProjectDialog from "@/features/project/components/ProjectDialog";
+import ProjectTasks from "@/features/project/components/ProjectTasks";
+import RestoreProjectDialog from "@/features/project/components/RestoreProjectDialog";
 import { useGetProjectByIdQuery } from "@/features/project/projectApi";
 import TaskDialog from "@/features/task/components/TaskDialog";
 import { useLazyGetProjectTasksQuery } from "@/features/task/taskApi";
-import ProjectDetailSkeleton from "@/components/feedback/loading/ProjectDetailSkeleton";
-import ProjectDetailHeader from "@/features/project/components/ProjectDetailHeader";
-import ArchiveProjectDialog from "@/features/project/components/ArchiveProjectDialog";
-import RestoreProjectDialog from "@/features/project/components/RestoreProjectDialog";
-import ProjectTasks from "@/features/project/components/ProjectTasks";
 
 const TASKS_PER_LOAD = 50;
 

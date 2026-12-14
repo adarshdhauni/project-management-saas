@@ -1,19 +1,18 @@
 import {
-  Clock3,
-  FolderKanban,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Trash2,
   Archive,
   ArchiveRestore,
+  Clock3,
+  MoreHorizontal,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 
+import ProjectsNotFound from "@/components/feedback/empty/ProjectsNotFound";
 import ErrorState from "@/components/feedback/error/ErrorState";
+import ProjectListSkeleton from "@/components/feedback/loading/ProjectListSkeleton";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,20 +20,19 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   getProjectColorClass,
   getProjectIcon,
 } from "@/constants/project-options.constants";
+import ArchiveProjectDialog from "@/features/project/components/ArchiveProjectDialog";
 import DeleteDialog from "@/features/project/components/DeleteDialog";
 import ProjectDialog from "@/features/project/components/ProjectDialog";
+import ProjectsHeader from "@/features/project/components/ProjectsHeader";
+import ProjectsPagination from "@/features/project/components/ProjectsPagination";
+import RestoreProjectDialog from "@/features/project/components/RestoreProjectDialog";
 import { useGetWorkspaceProjectsQuery } from "@/features/project/projectApi";
 import { useGetMyWorkspaceMembershipQuery } from "@/features/workspace/workspaceApi";
 import { formatRelativeTime } from "@/utils/date.utils";
-import ArchiveProjectDialog from "@/features/project/components/ArchiveProjectDialog";
-import RestoreProjectDialog from "@/features/project/components/RestoreProjectDialog";
-import ProjectsHeader from "@/features/project/components/ProjectsHeader";
-import ProjectsPagination from "@/features/project/components/ProjectsPagination";
 
 const ProjectsPage = () => {
   const { workspaceId } = useParams();
@@ -167,11 +165,6 @@ const ProjectsPage = () => {
     try {
       await refetch().unwrap();
     } catch {
-      toast.add({
-        type: "error",
-        title: "Failed to load projects.",
-        priority: "high",
-      });
     } finally {
       setIsRetryingProjects(false);
     }
@@ -227,6 +220,21 @@ const ProjectsPage = () => {
     }
   };
 
+  const handleClearFilters = () => {
+    setSearch("");
+
+    setSearchParams(
+      (params) => {
+        params.delete("search");
+        params.delete("archived");
+        params.delete("page");
+
+        return params;
+      },
+      { replace: true },
+    );
+  };
+
   if (isError) {
     return (
       <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
@@ -261,48 +269,18 @@ const ProjectsPage = () => {
           {isLoading ? (
             <div className="divide-y divide-border">
               {Array.from({ length: 5 }).map((_, index) => (
-                <div key={index} className="px-5 py-4 sm:px-6">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start gap-3">
-                        <Skeleton className="size-9 shrink-0 rounded-lg" />
-                        <div className="min-w-0 flex-1 space-y-2">
-                          <Skeleton className="h-4 w-40" />
-                          <Skeleton className="h-3 w-64 max-w-full" />
-                        </div>
-                      </div>
-                      <Skeleton className="mt-3 h-3 w-28" />
-                    </div>
-                    <Skeleton className="size-8 shrink-0 rounded-lg" />
-                  </div>
-                </div>
+                <ProjectListSkeleton key={index} />
               ))}
             </div>
           ) : projects.length === 0 && !isFetching ? (
-            <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center">
-              <div className="flex size-11 items-center justify-center rounded-full bg-muted">
-                <FolderKanban className="size-5 text-muted-foreground" />
-              </div>
-              <h2 className="mt-4 text-sm font-semibold">No projects found</h2>
-              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-                {searchParam
-                  ? "Try adjusting your search."
-                  : archived
-                    ? "There are no archived projects."
-                    : "Create your first project to get started."}
-              </p>
-              {!searchParam && !archived && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleCreateProject}
-                  className="mt-4 cursor-pointer"
-                >
-                  <Plus data-icon="inline-start" />
-                  Create project
-                </Button>
-              )}
-            </div>
+            <ProjectsNotFound
+              searchParam={searchParam}
+              archived={archived}
+              setSearch={setSearch}
+              setSearchParams={setSearchParams}
+              handleCreateProject={handleCreateProject}
+              handleClearFilters={handleClearFilters}
+            />
           ) : (
             <>
               <div className="divide-y divide-border">

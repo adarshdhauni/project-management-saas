@@ -1,4 +1,5 @@
 import { Activity as ActivityIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import ErrorState from "@/components/feedback/error/ErrorState";
@@ -19,18 +20,25 @@ const Activity = () => {
   const { workspaceId } = useParams();
 
   const [searchParams, setSearchParams] = useSearchParams();
-
   const pageParam = Number(searchParams.get("page"));
 
-  const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
+  const isValidPage =
+    pageParam !== null &&
+    Number.isSafeInteger(Number(pageParam)) &&
+    Number(pageParam) > 0;
 
-  const limit = 20;
+  const page = isValidPage ? Number(pageParam) : 1;
+
+  const [isRetryingActivities, setIsRetryingActivities] = useState(false);
+
+  const activityRef = useRef(null);
+  const previousPage = useRef(page);
 
   const { data, isLoading, isError, isFetching, refetch } =
     useGetActivitiesQuery({
       workspaceId,
       page,
-      limit,
+      limit: 20,
     });
 
   const rawActivities = data?.data?.activities ?? [];
@@ -49,6 +57,40 @@ const Activity = () => {
       icon: content.icon,
     };
   });
+
+  useEffect(() => {
+    if (pageParam === null || isValidPage) return;
+
+    setSearchParams(
+      (params) => {
+        params.delete("page");
+        return params;
+      },
+      { replace: true },
+    );
+  }, [pageParam, isValidPage, setSearchParams]);
+
+  useEffect(() => {
+    if (previousPage.current === page) return;
+
+    previousPage.current = page;
+
+    activityRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [page]);
+
+  const handleRetryActivities = async () => {
+    setIsRetryingActivities(true);
+
+    try {
+      await refetch().unwrap();
+    } catch {
+    } finally {
+      setIsRetryingActivities(false);
+    }
+  };
 
   const handlePageChange = (event, pageNumber) => {
     event.preventDefault();
@@ -94,7 +136,10 @@ const Activity = () => {
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <div
+      ref={activityRef}
+      className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 scroll-mt-20"
+    >
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Activity</h1>
 
@@ -104,34 +149,32 @@ const Activity = () => {
       </div>
 
       <section className="mt-8">
-        {isLoading ? (
+        {isLoading && !isRetryingActivities ? (
           <div className="divide-y divide-border">
-            {[1, 2, 3, 4, 5, 6].map((item) => (
-              <div
-                key={item}
-                className="flex items-start gap-3 px-3 py-4 sm:px-4"
-              >
-                <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div key={index} className="flex gap-3 px-3 py-4 sm:px-4">
+                <Skeleton className="size-8 shrink-0 rounded-full" />
 
                 <div className="min-w-0 flex-1 space-y-2">
-                  <div className="flex items-center justify-between gap-4">
-                    <Skeleton className="h-3.5 w-4/5 rounded-md" />
-                  </div>
+                  <Skeleton className="h-4 w-3/4" />
 
-                  <Skeleton className="h-3 w-20 rounded-md" />
+                  <Skeleton className="h-3 w-20" />
                 </div>
               </div>
             ))}
           </div>
-        ) : isError ? (
+        ) : isError || isRetryingActivities ? (
           <ErrorState
             title="Couldn't load activity"
             description="We couldn't load workspace activity. Please try again."
-            onRetry={refetch}
-            isRetrying={isFetching}
+            onRetry={handleRetryActivities}
+            isRetrying={isRetryingActivities}
             className="py-16"
           />
-        ) : activities.length === 0 && !isLoading && !isFetching ? (
+        ) : activities.length === 0 &&
+          !isLoading &&
+          !isError &&
+          !isRetryingActivities ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
               <ActivityIcon className="h-5 w-5 text-muted-foreground" />

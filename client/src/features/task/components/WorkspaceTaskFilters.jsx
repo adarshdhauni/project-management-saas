@@ -1,5 +1,4 @@
 import {
-  CalendarClock,
   Flag,
   Layers,
   ListFilter,
@@ -18,19 +17,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
+import {
+  getProjectColorClass,
+  getProjectIcon,
+} from "@/constants/project-options.constants";
 import {
   taskPriorities,
   taskStatuses,
   workspaceTaskSortOptions,
 } from "@/constants/task.constants";
-
-import { useGetWorkspaceMembersQuery } from "@/features/workspace/workspaceApi";
 import { useGetWorkspaceProjectsQuery } from "@/features/project/projectApi";
-import {
-  getProjectColorClass,
-  getProjectIcon,
-} from "@/constants/project-options.constants";
+import { useGetWorkspaceMembersQuery } from "@/features/workspace/workspaceApi";
 
 const WorkspaceTaskFilters = ({
   workspaceId,

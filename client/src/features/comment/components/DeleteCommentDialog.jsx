@@ -1,4 +1,7 @@
+import { Trash2 } from "lucide-react";
 import React from "react";
+
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -7,12 +10,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { toast } from "@/components/ui/toast";
-import { Trash2 } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
-import { Button } from "@/components/ui/button";
-import { useDeleteCommentMutation } from "../commentApi";
+import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
+
+import { useDeleteCommentMutation } from "../commentApi";
 
 const DeleteCommentDialog = ({
   open,
