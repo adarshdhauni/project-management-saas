@@ -7,10 +7,9 @@ const create = async (notificationData, options = {}) => {
 };
 
 const findById = (notificationId, options = {}) => {
-  return Notification.findById(notificationId, null, options).populate(
-    "actor",
-    "name",
-  );
+  return Notification.findById(notificationId, null, options)
+    .populate("actor", "name")
+    .populate("workspace", "name");
 };
 
 const findAllByRecipient = async (recipientId, filters = {}, options = {}) => {
@@ -38,6 +37,7 @@ const findAllByRecipient = async (recipientId, filters = {}, options = {}) => {
   const [notifications, total, unreadCount, allCount] = await Promise.all([
     Notification.find(query, null, options)
       .populate("actor", "name")
+      .populate("workspace", "name")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit),

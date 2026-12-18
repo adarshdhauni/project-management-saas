@@ -144,6 +144,28 @@ const Notifications = () => {
   const handleNotificationClick = async (notification) => {
     await markAsReadSafely(notification);
 
+    const workspaceDependentTypes = [
+      "workspace.invited",
+      "workspace.logo_updated",
+      "workspace.logo_removed",
+      "member.role_changed",
+      "task.assigned",
+    ];
+
+    const requiresWorkspace = workspaceDependentTypes.includes(
+      notification.type,
+    );
+
+    if (requiresWorkspace && !notification.workspace?._id) {
+      toast.add({
+        type: "info",
+        title: "Workspace unavailable",
+        description: `The workspace "${notification.metadata?.workspaceName ?? "this workspace"}" no longer exists.`,
+      });
+
+      return;
+    }
+
     if (notification.type === "workspace.invited") {
       switch (notification.invitationStatus) {
         case "pending":

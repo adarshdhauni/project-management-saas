@@ -1,3 +1,4 @@
+import { taskStatuses } from "@/constants/task.constants";
 import {
   Activity,
   CheckSquare,
@@ -8,6 +9,7 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
+import { getPriorityLabel, getStatusLabel } from "./task.utils";
 
 export const getActivityContent = (activity) => {
   const metadata = activity.metadata ?? {};
@@ -192,7 +194,7 @@ export const getActivityContent = (activity) => {
     case "task.status_changed":
       return {
         action: "changed the task status",
-        target: `"${metadata.from ?? "none"}" → "${metadata.to ?? "none"}"`,
+        target: `"${getStatusLabel(metadata.from) ?? "none"}" → "${getStatusLabel(metadata.to) ?? "none"}"`,
         to:
           metadata.projectId && metadata.taskId
             ? `/dashboard/workspaces/${activity.workspace}/projects/${metadata.projectId}/tasks/${metadata.taskId}`

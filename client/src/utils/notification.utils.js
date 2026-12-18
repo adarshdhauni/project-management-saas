@@ -96,12 +96,11 @@ export const getNotificationContent = (notification) => {
 const getWorkspaceId = (notification) => {
   const workspace = notification.workspace;
 
-  if (!workspace) return null;
+  if (!workspace || !workspace._id) {
+    return null;
+  }
 
-  const id =
-    typeof workspace === "object" && workspace?._id ? workspace._id : workspace;
-
-  return id?.toString() ?? null;
+  return workspace._id.toString();
 };
 
 export const getNotificationPath = (notification) => {
