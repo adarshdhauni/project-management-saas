@@ -130,7 +130,7 @@ const workspaceApi = apiSlice.injectEndpoints({
 
     uploadLogo: builder.mutation({
       query: ({ workspaceId, formData }) => ({
-        url: `/api/v1/workspace/${workspaceId}/logo`,
+        url: `/api/v1/workspaces/${workspaceId}/logo`,
         method: "PATCH",
         body: formData,
       }),
