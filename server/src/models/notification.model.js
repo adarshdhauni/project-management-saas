@@ -23,6 +23,8 @@ const notificationSchema = new mongoose.Schema(
       enum: [
         "task.assigned",
         "workspace.invited",
+        "workspace.logo_updated",
+        "workspace.logo_removed",
         "member.role_changed",
         "member.removed",
       ],

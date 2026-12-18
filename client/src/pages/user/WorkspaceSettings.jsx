@@ -1,5 +1,5 @@
 import { Crown, Save, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -24,11 +24,30 @@ import {
   useGetMyWorkspaceMembershipQuery,
   useGetWorkspaceByIdQuery,
   useUpdateWorkspaceMutation,
+  useUploadLogoMutation,
 } from "@/features/workspace/workspaceApi";
+import createCroppedImage from "@/utils/crop-image.utils";
+import LogoCropDialog from "@/features/workspace/components/LogoCropDialog";
+
+const MAX_FILE_SIZE = 2 * 1024 * 1024;
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const WorkspaceSettings = () => {
   const { workspaceId } = useParams();
   const navigate = useNavigate();
+
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [logo, setLogo] = useState("");
+  const [sourceImage, setSourceImage] = useState("");
+
+  const [isCropOpen, setIsCropOpen] = useState(false);
+  const [isRemoveLogoDialogOpen, setIsRemoveLogoDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false);
+  const [isTransferDialogOpen, setIsTransferDialogOpen] = useState(false);
+
+  const fileInputRef = useRef(null);
 
   const { data, isLoading, isFetching, isError } = useGetWorkspaceByIdQuery(
     workspaceId,
@@ -36,6 +55,8 @@ const WorkspaceSettings = () => {
       skip: !workspaceId,
     },
   );
+
+  const [uploadLogo, { isLoading: isUploadingLogo }] = useUploadLogoMutation();
 
   const [updateWorkspace, { isLoading: isUpdating }] =
     useUpdateWorkspaceMutation();
@@ -50,22 +71,83 @@ const WorkspaceSettings = () => {
 
   const isOwner = currentUserRole === "owner";
 
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [logo, setLogo] = useState("");
-
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false);
-  const [isTransferDialogOpen, setIsTransferDialogOpen] = useState(false);
-
   const workspace = data?.data;
+
+  const hasChanges =
+    name.trim() !== (workspace?.name ?? "") ||
+    description.trim() !== (workspace?.description ?? "");
 
   useEffect(() => {
     if (!workspace) return;
 
     setName(workspace.name ?? "");
     setDescription(workspace.description ?? "");
+    setLogo(workspace.logo ?? "");
   }, [workspace]);
+
+  useEffect(() => {
+    return () => {
+      if (sourceImage) {
+        URL.revokeObjectURL(sourceImage);
+      }
+    };
+  }, [sourceImage]);
+
+  const handleFileChange = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+
+    if (!file) return;
+
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      toast.add({
+        type: "error",
+        description: "Choose a JPEG, PNG, or WebP image.",
+        priority: "high",
+      });
+      return;
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      toast.add({
+        type: "error",
+        description: "The image must not exceed 2 MB.",
+        priority: "high",
+      });
+      return;
+    }
+
+    setSourceImage(URL.createObjectURL(file));
+    setIsCropOpen(true);
+  };
+
+  const handleCropDialogChange = (open) => {
+    setIsCropOpen(open);
+
+    if (!open) {
+      setSourceImage("");
+    }
+  };
+
+  const handleLogoSave = async (pixels) => {
+    if (!sourceImage || !pixels) return;
+
+    const croppedBlob = await createCroppedImage(sourceImage, pixels);
+
+    const formData = new FormData();
+    formData.append("logo", croppedBlob, "workspace-logo.jpg");
+
+    const response = await uploadLogo(formData).unwrap();
+    const updatedLogo = response.data?.logo;
+
+    if (!updatedLogo) {
+      throw new Error("The server did not return the updated workspace logo.");
+    }
+
+    setLogo(updatedLogo);
+    setIsCropOpen(false);
+    setSourceImage("");
+  };
 
   const handleUpdate = async (event) => {
     event.preventDefault();
@@ -97,7 +179,6 @@ const WorkspaceSettings = () => {
         description: "Workspace settings were updated successfully.",
       });
     } catch (error) {
-      console.log(error);
       toast.add({
         type: "error",
         title:
@@ -196,10 +277,6 @@ const WorkspaceSettings = () => {
     );
   }
 
-  const hasChanges =
-    name.trim() !== (workspace.name ?? "") ||
-    description.trim() !== (workspace.description ?? "");
-
   return (
     <>
       <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -226,10 +303,13 @@ const WorkspaceSettings = () => {
             </div>
 
             <div className="space-y-5 px-4 py-5 sm:px-5">
-              <Field data-disabled={!isOwner || isUpdating}>
+              <Field
+                htmlFor="image-upload"
+                data-disabled={!isOwner || isUpdating || isUploadingLogo}
+              >
                 <FieldLabel>Workspace logo</FieldLabel>
 
-                <div className="flex items-center gap-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                   <Avatar className="size-12 rounded-xl">
                     <AvatarImage
                       src={logo || undefined}
@@ -242,18 +322,46 @@ const WorkspaceSettings = () => {
 
                   {isOwner && (
                     <div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={isUpdating}
-                        className="cursor-pointer"
-                      >
-                        Upload logo
-                      </Button>
+                      <input
+                        id="image-upload"
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handleFileChange}
+                        className="hidden"
+                        aria-label="Choose workspace logo"
+                      />
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={isUploadingLogo || isUpdating}
+                          onClick={() => fileInputRef.current?.click()}
+                          className="cursor-pointer"
+                        >
+                          {isUploadingLogo ? (
+                            <>
+                              <Spinner className="mr-2 size-4" />
+                              Uploading...
+                            </>
+                          ) : (
+                            "Upload logo"
+                          )}
+                        </Button>
 
-                      <p className="mt-2 text-xs text-muted-foreground">
-                        Use a square image for the best result.
-                      </p>
+                        {logo && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={isUpdating}
+                            onClick={() => setIsRemoveLogoDialogOpen(true)}
+                            className="cursor-pointer text-destructive hover:text-destructive"
+                          >
+                            <Trash2 className="mr-2 size-4" />
+                            Remove logo
+                          </Button>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -347,7 +455,7 @@ const WorkspaceSettings = () => {
                 onClick={() => {
                   setIsTransferDialogOpen(true);
                 }}
-                className="cursor-pointer"
+                className="w-full cursor-pointer sm:w-auto"
               >
                 <Crown data-icon="inline-start" />
                 Transfer ownership
@@ -475,6 +583,12 @@ const WorkspaceSettings = () => {
         </DialogContent>
       </Dialog>
 
+      <LogoCropDialog
+        open={isCropOpen}
+        onOpenChange={handleCropDialogChange}
+        image={sourceImage}
+        onConfirm={handleLogoSave}
+      />
       <LeaveWorkspaceDialog
         isLeaveDialogOpen={isLeaveDialogOpen}
         setIsLeaveDialogOpen={setIsLeaveDialogOpen}

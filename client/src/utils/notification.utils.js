@@ -5,6 +5,18 @@ export const getNotificationContent = (notification) => {
   const role = notification.metadata?.role ?? "a member";
 
   switch (notification.type) {
+    case "workspace.logo_updated":
+      return {
+        title: "Workspace logo updated",
+        description: `${actorName} updated the logo for ${workspaceName}.`,
+      };
+
+    case "workspace.logo_removed":
+      return {
+        title: "Workspace logo removed",
+        description: `${actorName} removed the logo from ${workspaceName}.`,
+      };
+
     case "workspace.invited": {
       switch (notification.invitationStatus) {
         case "pending":
@@ -109,6 +121,9 @@ export const getNotificationPath = (notification) => {
         ? `/dashboard/workspaces/${workspaceId}/projects/${projectId}/tasks/${taskId}`
         : null;
     }
+    case "workspace.logo_updated":
+    case "workspace.logo_removed":
+      return workspaceId ? `/dashboard/workspaces/${workspaceId}` : null;
 
     case "member.role_changed":
       return workspaceId

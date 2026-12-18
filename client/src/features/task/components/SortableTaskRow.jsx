@@ -42,6 +42,7 @@ const SortableTaskRow = ({
     zIndex: isDragging ? 10 : undefined,
   };
 
+  const assignee = task.assignee?.user ?? task.assignee;
   const status = taskStatuses.find((item) => item.value === task.status);
 
   const StatusIcon = status?.icon ?? CircleDashed;
@@ -59,6 +60,7 @@ const SortableTaskRow = ({
       <button
         type="button"
         aria-label={`Drag ${task.title}`}
+        title="Drag to reorder"
         {...attributes}
         {...listeners}
         disabled={isDraggingDisabled}
@@ -78,12 +80,12 @@ const SortableTaskRow = ({
         <div className="flex items-center gap-3">
           <div
             className={`flex size-8 shrink-0 items-center justify-center rounded-full ${
-              task.status === "done"
-                ? "bg-green-500/10 text-green-600 dark:text-green-400"
-                : "bg-muted text-muted-foreground"
+              task.status === "done" ? "bg-green-500/10" : "bg-muted"
             }`}
           >
-            <StatusIcon className="size-4" />
+            <StatusIcon
+              className={`size-4 ${status?.className ?? "text-muted-foreground"}`}
+            />
           </div>
 
           <div className="min-w-0 flex-1">
@@ -93,14 +95,22 @@ const SortableTaskRow = ({
               <span className="inline-flex items-center gap-1">
                 <UserRound className="size-3.5" />
 
-                {task.assignee?.name ?? "Unassigned"}
+                {assignee?.name ?? assignee?.email ?? "Unassigned"}
               </span>
 
-              <span className="inline-flex items-center gap-1">
-                <CalendarDays className="size-3.5" />
+              {task.dueDate && (
+                <span className="inline-flex items-center gap-1">
+                  <CalendarDays className="size-3.5" />
+                  {formatDueDate(task.dueDate)}
+                </span>
+              )}
 
-                {formatDueDate(task.dueDate)}
-              </span>
+              <Badge
+                variant="secondary"
+                className={`inline-flex sm:hidden ${getPriorityBadgeClass(task.priority)}`}
+              >
+                {getPriorityLabel(task.priority)}
+              </Badge>
             </div>
           </div>
 
@@ -116,7 +126,7 @@ const SortableTaskRow = ({
 
             <Badge
               variant="secondary"
-              className={`hidden md:inline-flex ${getPriorityBadgeClass(
+              className={`hidden sm:inline-flex ${getPriorityBadgeClass(
                 task.priority,
               )}`}
             >

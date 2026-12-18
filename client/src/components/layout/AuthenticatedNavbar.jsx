@@ -49,13 +49,18 @@ const AuthenticatedNavbar = () => {
 
   const [logout, { isLoading: isLoggingOut }] = useLogoutMutation();
 
-  const workspaces = data?.data ?? [];
+  const workspaces = (data?.data ?? []).filter(
+    (workspace) =>
+      workspace?._id &&
+      typeof workspace.name === "string" &&
+      workspace.name.trim().length > 0,
+  );
 
   const workspaceId = location.pathname.match(
     /^\/dashboard\/workspaces\/([^/]+)/,
   )?.[1];
 
-  const currentWorkspace = workspaces.find(
+  const currentWorkspace = workspaces?.find(
     (workspace) => workspace._id === workspaceId,
   );
 

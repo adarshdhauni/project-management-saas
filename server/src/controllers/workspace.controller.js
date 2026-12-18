@@ -194,6 +194,33 @@ const transferWorkspaceOwnership = asyncHandler(async (req, res) => {
     .json(new ApiResponse({}, "Workspace ownership transferred successfully."));
 });
 
+const uploadWorkspaceLogo = asyncHandler(async (req, res) => {
+  const updatedWorkspace = await workspaceService.uploadWorkspaceLogo(
+    req.user._id,
+    req.params.workspaceId,
+    req.file?.buffer,
+  );
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(updatedWorkspace, "Workspace logo updated successfully."),
+    );
+});
+
+const removeWorkspaceLogo = asyncHandler(async (req, res) => {
+  const updatedWorkspace = await workspaceService.removeWorkspaceLogo(
+    req.user._id,
+    req.params.workspaceId,
+  );
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(updatedWorkspace, "Workspace logo removed successfully."),
+    );
+});
+
 const workspaceController = {
   createWorkspace,
   getUserWorkspaces,
@@ -210,7 +237,9 @@ const workspaceController = {
   leaveWorkspace,
   getWorkspaceOverview,
   getMyWorkspaceMembership,
-  transferWorkspaceOwnership
+  transferWorkspaceOwnership,
+  uploadWorkspaceLogo,
+  removeWorkspaceLogo,
 };
 
 export default workspaceController;

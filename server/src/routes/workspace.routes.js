@@ -201,4 +201,17 @@ router.get(
   taskController.getWorkspaceTasks,
 );
 
+router
+  .route("/:workspaceId/logo")
+  .patch(
+    protect,
+    validate({ params: workspaceIdSchema }),
+    upload.single("logo"),
+    workspaceController.uploadWorkspaceLogo,
+  )
+  .delete(
+    protect,
+    validate({ params: workspaceIdSchema }),
+    workspaceController.removeWorkspaceLogo,
+  );
 export default router;

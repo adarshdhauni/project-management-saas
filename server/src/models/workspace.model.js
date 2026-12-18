@@ -18,6 +18,10 @@ const workspaceSchema = new mongoose.Schema(
     },
     description: { type: String, trim: true, maxLength: 500 },
     logo: { type: String, trim: true },
+    logoPublicId: {
+      type: String,
+      default: null,
+    },
     owner: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

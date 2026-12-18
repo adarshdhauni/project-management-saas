@@ -142,9 +142,9 @@ const WorkspaceTaskFilters = ({
 
                     return (
                       <div
-                        className={`flex size-6 shrink-0 items-center justify-center rounded-md ${getProjectColorClass(selectedProject.color)}`}
+                        className={`flex size-6 shrink-0 items-center justify-center rounded-sm ${getProjectColorClass(selectedProject.color)}`}
                       >
-                        <Icon className="size-3.5" />
+                        <Icon className="size-4" />
                       </div>
                     );
                   })()

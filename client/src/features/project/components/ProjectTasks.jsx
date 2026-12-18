@@ -229,17 +229,31 @@ const ProjectTasks = ({
               className="flex items-center gap-3 px-4 py-3.5 sm:px-5"
             >
               <Skeleton className="size-7 shrink-0 rounded-md" />
-              <Skeleton className="size-8 shrink-0 rounded-full" />
-              <div className="min-w-0 flex-1 space-y-2">
-                <Skeleton className="h-4 w-40 max-w-full" />
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <Skeleton className="h-3 w-20" />
-                  <Skeleton className="h-3 w-24" />
+
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <Skeleton className="size-8 shrink-0 rounded-full" />
+
+                <div className="min-w-0 flex-1">
+                  <Skeleton className="h-4 w-2/3 max-w-64" />
+
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <div className="flex items-center gap-1">
+                      <Skeleton className="size-3.5 rounded-full" />
+                      <Skeleton className="h-3 w-20" />
+                    </div>
+
+                    <div className="flex items-center gap-1">
+                      <Skeleton className="size-3.5 rounded-sm" />
+                      <Skeleton className="h-3 w-20" />
+                    </div>
+                    <Skeleton className="h-6 w-16 rounded-md sm:hidden" />
+                  </div>
                 </div>
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <Skeleton className="hidden h-5 w-16 rounded-md sm:block" />
-                <Skeleton className="hidden h-5 w-16 rounded-md md:block" />
+
+                <div className="hidden shrink-0 items-center gap-2 sm:flex">
+                  <Skeleton className="h-6 w-16 rounded-md" />
+                  <Skeleton className="h-6 w-16 rounded-md" />
+                </div>
               </div>
             </div>
           ))}

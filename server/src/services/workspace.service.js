@@ -11,6 +11,8 @@ import workspaceMemberRepository from "../repositories/workspace-member.reposito
 import ApiError from "../utils/ApiError.js";
 import activityService from "./activity.service.js";
 import notificationService from "./notification.services.js";
+import cloudinaryService from "./cloudinary.service.js";
+import workspaceLogoImageService from "./logo-image.service.js";
 
 const createWorkspace = async (userId, workspaceData) => {
   const slug = slugify(workspaceData.name, {
@@ -79,9 +81,7 @@ const createWorkspace = async (userId, workspaceData) => {
 const getUserWorkspaces = async (userId) => {
   const memberships = await workspaceMemberRepository.findAllByUser(userId);
 
-  const workspaces = memberships.map((membership) => membership.workspace);
-
-  return workspaces;
+  return memberships.map((membership) => membership.workspace).filter(Boolean);
 };
 
 const getWorkspaceById = async (userId, workspaceId) => {
@@ -227,6 +227,11 @@ const deleteWorkspace = async (userId, workspaceId) => {
   try {
     session.startTransaction();
 
+    await workspaceInvitationRepository.deleteAllPendingByWorkspace(
+      workspaceId,
+      { session },
+    );
+
     await workspaceMemberRepository.deleteAllByWorkspace(workspaceId, {
       session,
     });
@@ -253,7 +258,6 @@ const deleteWorkspace = async (userId, workspaceId) => {
     return;
   } catch (error) {
     await session.abortTransaction();
-
     throw error;
   } finally {
     await session.endSession();
@@ -415,6 +419,14 @@ const acceptInvitation = async (userId, invitationId) => {
   try {
     session.startTransaction();
 
+    const workspace = await workspaceRepository.findById(invitation.workspace, {
+      session,
+    });
+
+    if (!workspace) {
+      throw new ApiError(404, "The workspace no longer exists.");
+    }
+
     const updatedInvitation =
       await workspaceInvitationRepository.updatePendingById(
         invitationId,
@@ -504,6 +516,14 @@ const rejectInvitation = async (userId, invitationId) => {
 
   try {
     session.startTransaction();
+
+    const workspace = await workspaceRepository.findById(invitation.workspace, {
+      session,
+    });
+
+    if (!workspace) {
+      throw new ApiError(404, "The workspace no longer exists.");
+    }
 
     const updatedInvitation =
       await workspaceInvitationRepository.updatePendingById(
@@ -1030,6 +1050,264 @@ const transferWorkspaceOwnership = async (userId, workspaceId, memberId) => {
   }
 };
 
+const uploadWorkspaceLogo = async (userId, workspaceId, fileBuffer) => {
+  const workspace = await workspaceRepository.findWorkspaceById(workspaceId);
+
+  if (!workspace) {
+    throw new ApiError(404, "Workspace does not exist.");
+  }
+
+  const requesterMembership =
+    await workspaceMemberRepository.findByWorkspaceAndUser(workspaceId, userId);
+
+  if (!requesterMembership) {
+    throw new ApiError(403, "You do not have access to this workspace.");
+  }
+
+  if (requesterMembership.role !== "owner") {
+    throw new ApiError(403, "Only the workspace owner can manage its logo.");
+  }
+
+  const processedImage =
+    await workspaceLogoImageService.processLogo(fileBuffer);
+
+  const uploadResult = await cloudinaryService.uploadImage(
+    processedImage.buffer,
+    { format: "webp" },
+  );
+
+  if (!uploadResult?.secure_url || !uploadResult?.public_id) {
+    if (uploadResult?.public_id) {
+      try {
+        await cloudinaryService.deleteImage(uploadResult.public_id);
+      } catch (cleanupError) {
+        console.error(
+          "Failed to clean up incomplete workspace logo upload:",
+          cleanupError,
+        );
+      }
+    }
+
+    throw new ApiError(502, "Workspace logo upload failed.");
+  }
+
+  const oldPublicId = workspace.logoPublicId;
+  const session = await mongoose.startSession();
+
+  let updatedWorkspace;
+
+  try {
+    session.startTransaction();
+
+    updatedWorkspace = await workspaceRepository.updateWorkspace(
+      workspaceId,
+      {
+        logo: uploadResult.secure_url,
+        logoPublicId: uploadResult.public_id,
+      },
+      { session },
+    );
+
+    if (!updatedWorkspace) {
+      throw new ApiError(404, "Workspace does not exist.");
+    }
+
+    await activityService.createActivity(
+      {
+        workspaceId,
+        userId,
+        action: "workspace.logo_updated",
+        entityType: "Workspace",
+        entityId: workspace._id,
+        metadata: {
+          workspaceId: workspace._id,
+          workspaceName: workspace.name,
+        },
+      },
+      { session },
+    );
+
+    const workspaceMembers =
+      await workspaceMemberRepository.findAllByWorkspaceId(workspaceId, {
+        session,
+      });
+
+    const recipients = workspaceMembers.filter(
+      (member) => !member.user.equals(userId),
+    );
+
+    await Promise.all(
+      recipients.map((member) =>
+        notificationService.createNotification(
+          {
+            recipient: member.user,
+            actor: userId,
+            workspace: workspaceId,
+            type: "workspace.logo_updated",
+            entityType: "Workspace",
+            entityId: workspace._id,
+            metadata: {
+              workspaceName: workspace.name,
+            },
+          },
+          { session },
+        ),
+      ),
+    );
+
+    await session.commitTransaction();
+  } catch (error) {
+    await session.abortTransaction();
+
+    try {
+      await cloudinaryService.deleteImage(uploadResult.public_id);
+    } catch (cleanupError) {
+      console.error(
+        "Failed to clean up workspace logo after transaction failure:",
+        cleanupError,
+      );
+    }
+
+    throw error;
+  } finally {
+    await session.endSession();
+  }
+
+  if (oldPublicId && oldPublicId !== uploadResult.public_id) {
+    try {
+      const deletionResult = await cloudinaryService.deleteImage(oldPublicId);
+
+      if (
+        deletionResult.result !== "ok" &&
+        deletionResult.result !== "not found"
+      ) {
+        console.error(
+          "Previous workspace logo cleanup was unsuccessful:",
+          deletionResult,
+        );
+      }
+    } catch (cleanupError) {
+      console.error("Failed to delete previous workspace logo:", cleanupError);
+    }
+  }
+
+  return updatedWorkspace;
+};
+
+const removeWorkspaceLogo = async (userId, workspaceId) => {
+  const workspace = await workspaceRepository.findWorkspaceById(workspaceId);
+
+  if (!workspace) {
+    throw new ApiError(404, "Workspace does not exist.");
+  }
+
+  const requesterMembership =
+    await workspaceMemberRepository.findByWorkspaceAndUser(workspaceId, userId);
+
+  if (!requesterMembership) {
+    throw new ApiError(403, "You do not have access to this workspace.");
+  }
+
+  if (requesterMembership.role !== "owner") {
+    throw new ApiError(403, "Only the workspace owner can manage its logo.");
+  }
+
+  if (!workspace.logo && !workspace.logoPublicId) {
+    return workspace;
+  }
+
+  const oldPublicId = workspace.logoPublicId;
+  const session = await mongoose.startSession();
+
+  let updatedWorkspace;
+
+  try {
+    session.startTransaction();
+
+    updatedWorkspace = await workspaceRepository.updateWorkspace(
+      workspaceId,
+      {
+        logo: null,
+        logoPublicId: null,
+      },
+      { session },
+    );
+
+    if (!updatedWorkspace) {
+      throw new ApiError(404, "Workspace does not exist.");
+    }
+
+    await activityService.createActivity(
+      {
+        workspaceId,
+        userId,
+        action: "workspace.logo_removed",
+        entityType: "Workspace",
+        entityId: workspace._id,
+        metadata: {
+          workspaceId: workspace._id,
+          workspaceName: workspace.name,
+        },
+      },
+      { session },
+    );
+
+    const workspaceMembers =
+      await workspaceMemberRepository.findAllByWorkspaceId(workspaceId, {
+        session,
+      });
+
+    const recipients = workspaceMembers.filter(
+      (member) => !member.user.equals(userId),
+    );
+
+    await Promise.all(
+      recipients.map((member) =>
+        notificationService.createNotification(
+          {
+            recipient: member.user,
+            actor: userId,
+            workspace: workspaceId,
+            type: "workspace.logo_removed",
+            entityType: "Workspace",
+            entityId: workspace._id,
+            metadata: {
+              workspaceName: workspace.name,
+            },
+          },
+          { session },
+        ),
+      ),
+    );
+    await session.commitTransaction();
+  } catch (error) {
+    await session.abortTransaction();
+    throw error;
+  } finally {
+    await session.endSession();
+  }
+
+  if (oldPublicId) {
+    try {
+      const deletionResult = await cloudinaryService.deleteImage(oldPublicId);
+
+      if (
+        deletionResult.result !== "ok" &&
+        deletionResult.result !== "not found"
+      ) {
+        console.error(
+          "Previous workspace logo cleanup was unsuccessful:",
+          deletionResult,
+        );
+      }
+    } catch (cleanupError) {
+      console.error("Failed to delete previous workspace logo:", cleanupError);
+    }
+  }
+
+  return updatedWorkspace;
+};
+
 const expireWorkspaceInvitations = async () => {
   const result = await workspaceInvitationRepository.updateMany(
     {
@@ -1062,6 +1340,8 @@ const workspaceService = {
   getMyWorkspaceMembership,
   transferWorkspaceOwnership,
   expireWorkspaceInvitations,
+  uploadWorkspaceLogo,
+  removeWorkspaceLogo,
 };
 
 export default workspaceService;

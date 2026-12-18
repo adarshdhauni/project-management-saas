@@ -42,6 +42,34 @@ export const getActivityContent = (activity) => {
       };
     }
 
+    case "workspace.deleted":
+      return {
+        action: "deleted the workspace",
+        target: metadata.name,
+        to: null,
+        icon: Settings,
+      };
+
+    case "workspace.logo_updated":
+      return {
+        action: "updated the workspace logo",
+        target: metadata.workspaceName,
+        to: metadata.workspaceId
+          ? `/dashboard/workspaces/${metadata.workspaceId}`
+          : null,
+        icon: Settings,
+      };
+
+    case "workspace.logo_removed":
+      return {
+        action: "removed the workspace logo",
+        target: metadata.workspaceName,
+        to: metadata.workspaceId
+          ? `/dashboard/workspaces/${metadata.workspaceId}`
+          : null,
+        icon: Settings,
+      };
+
     case "workspace.ownership_transferred":
       return {
         action: "transferred workspace ownership",
@@ -52,14 +80,6 @@ export const getActivityContent = (activity) => {
           ? `/dashboard/workspaces/${metadata.workspaceId}`
           : null,
         icon: Users,
-      };
-
-    case "workspace.deleted":
-      return {
-        action: "deleted the workspace",
-        target: metadata.name,
-        to: null,
-        icon: Settings,
       };
 
     case "project.created":

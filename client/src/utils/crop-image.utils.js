@@ -2,10 +2,19 @@ const createCroppedImage = (imageSrc, pixelCrop) => {
   return new Promise((resolve, reject) => {
     const image = new Image();
 
+    image.decoding = "async";
+
     image.onload = () => {
+      const { x, y, width, height } = pixelCrop;
+
+      if (width <= 0 || height <= 0) {
+        reject(new Error("Invalid crop dimensions."));
+        return;
+      }
+
       const canvas = document.createElement("canvas");
-      canvas.width = pixelCrop.width;
-      canvas.height = pixelCrop.height;
+      canvas.width = Math.round(width);
+      canvas.height = Math.round(height);
 
       const context = canvas.getContext("2d");
 
@@ -16,14 +25,14 @@ const createCroppedImage = (imageSrc, pixelCrop) => {
 
       context.drawImage(
         image,
-        pixelCrop.x,
-        pixelCrop.y,
-        pixelCrop.width,
-        pixelCrop.height,
+        x,
+        y,
+        width,
+        height,
         0,
         0,
-        pixelCrop.width,
-        pixelCrop.height,
+        canvas.width,
+        canvas.height,
       );
 
       canvas.toBlob(

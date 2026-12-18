@@ -111,20 +111,23 @@ const WorkspaceTasks = ({
       {isRefreshingTasks && tasks.length === 0 && !tasksLoadError ? (
         <div className="divide-y divide-border">
           {Array.from({ length: 5 }).map((_, index) => (
-            <div key={index} className="flex flex-col gap-3 px-4 py-4 sm:px-5">
+            <div key = {index} className="flex flex-col gap-3 px-4 py-4 sm:px-5">
               <div className="flex min-w-0 items-start justify-between gap-3">
-                <div className="min-w-0 flex-1 space-y-2">
-                  <Skeleton className="h-4 w-2/3" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <Skeleton className="size-4 shrink-0 rounded-full" />
+                    <Skeleton className="h-4 w-2/3 max-w-64" />
+                  </div>
 
-                  <div className="flex items-center gap-1.5">
-                    <Skeleton className="size-4 rounded-sm" />
+                  <div className="mt-1 flex items-center gap-1.5">
+                    <Skeleton className="size-4 shrink-0 rounded-sm" />
                     <Skeleton className="h-3 w-24" />
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="hidden shrink-0 items-center gap-2 sm:flex">
                   <Skeleton className="h-6 w-16 rounded-md" />
-                  <Skeleton className="hidden h-6 w-14 rounded-md sm:block" />
+                  <Skeleton className="h-6 w-16 rounded-md" />
                 </div>
               </div>
 
@@ -136,10 +139,10 @@ const WorkspaceTasks = ({
 
                 <div className="flex items-center gap-1.5">
                   <Skeleton className="size-3.5 rounded-sm" />
-                  <Skeleton className="h-3 w-16" />
+                  <Skeleton className="h-3 w-20" />
                 </div>
 
-                <Skeleton className="h-3 w-12 sm:hidden" />
+                <Skeleton className="h-6 w-16 rounded-md sm:hidden" />
               </div>
             </div>
           ))}

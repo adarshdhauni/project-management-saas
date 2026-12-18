@@ -58,6 +58,16 @@ const deleteById = (invitationId, options = {}) => {
   return WorkspaceInvitation.findByIdAndDelete(invitationId, options);
 };
 
+const deleteAllPendingByWorkspace = (workspaceId, options = {}) => {
+  return WorkspaceInvitation.deleteMany(
+    {
+      workspace: workspaceId,
+      status: "pending",
+    },
+    options,
+  );
+};
+
 const updateMany = (filter, updateData, options = {}) => {
   return WorkspaceInvitation.updateMany(filter, updateData, options);
 };
@@ -110,6 +120,7 @@ const workspaceInvitationRepository = {
   findAllByWorkspace,
   updateById,
   deleteById,
+  deleteAllPendingByWorkspace,
   updateMany,
   updatePendingById,
   expireIfPendingAndExpired,

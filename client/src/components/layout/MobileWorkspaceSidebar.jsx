@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Menu } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -12,9 +13,17 @@ import {
 import WorkspaceNavItems from "./WorkspaceNavItems";
 
 const MobileWorkspaceSidebar = () => {
+  const [open, setOpen] = useState(false);
+
+  const handleNavigation = (event) => {
+    if (event.target.closest("a")) {
+      setOpen(false);
+    }
+  };
+
   return (
-    <div className="border-b border-border sm:hidden ">
-      <Sheet>
+    <div className="border-b border-border sm:hidden">
+      <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger
           render={
             <Button
@@ -49,7 +58,7 @@ const MobileWorkspaceSidebar = () => {
               </p>
             </div>
 
-            <div className="px-4 py-6">
+            <div className="px-4 py-6" onClick={handleNavigation}>
               <p className="mb-3 px-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                 Navigate
               </p>

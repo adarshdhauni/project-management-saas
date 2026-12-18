@@ -128,6 +128,23 @@ const workspaceApi = apiSlice.injectEndpoints({
       providesTags: ["WorkspaceMember"],
     }),
 
+    uploadLogo: builder.mutation({
+      query: ({ workspaceId, formData }) => ({
+        url: `/api/v1/workspace/${workspaceId}/logo`,
+        method: "PATCH",
+        body: formData,
+      }),
+      invalidatesTags: ["Workspace"],
+    }),
+
+    removeLogo: builder.mutation({
+      query: (workspaceId) => ({
+        url: `/api/v1/workspace/${workspaceId}/logo`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Workspace"],
+    }),
+
     leaveWorkspace: builder.mutation({
       query: (workspaceId) => ({
         url: `/api/v1/workspaces/${workspaceId}/leave`,
@@ -162,6 +179,8 @@ export const {
   useUpdateMemberRoleMutation,
   useRemoveWorkspaceMemberMutation,
   useGetMyWorkspaceMembershipQuery,
+  useUploadLogoMutation,
+  useRemoveLogoMutation,
   useLeaveWorkspaceMutation,
   useTransferOwnershipMutation,
 } = workspaceApi;

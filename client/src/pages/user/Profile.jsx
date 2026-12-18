@@ -18,12 +18,13 @@ const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const Profile = () => {
   const user = useSelector((state) => state.auth.user);
   const dispatch = useDispatch();
-  const fileInputRef = useRef(null);
 
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const [isCropOpen, setIsCropOpen] = useState(false);
   const [sourceImage, setSourceImage] = useState("");
   const [isRemoveDialogOpen, setIsRemoveDialogOpen] = useState(false);
+
+  const fileInputRef = useRef(null);
 
   const [uploadAvatar, { isLoading }] = useUploadAvatarMutation();
 
@@ -148,7 +149,6 @@ const Profile = () => {
               className="hidden"
               aria-label="Choose avatar image"
             />
-
             <div
               className={`grid gap-2 ${
                 user?.avatar ? "grid-cols-2" : "grid-cols-1"

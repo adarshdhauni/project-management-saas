@@ -19,7 +19,12 @@ const Dashboard = () => {
 
   const { data, isLoading, isError, refetch } = useGetWorkspacesQuery();
 
-  const workspaces = data?.data ?? [];
+  const workspaces = (data?.data ?? []).filter(
+    (workspace) =>
+      workspace?._id &&
+      typeof workspace.name === "string" &&
+      workspace.name.trim().length > 0,
+  );
 
   const firstName = user?.name?.trim().split(/\s+/)[0] || "there";
 

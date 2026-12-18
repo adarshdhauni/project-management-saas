@@ -27,7 +27,7 @@ export const taskStatuses = [
     value: "in_review",
     label: "In review",
     icon: Eye,
-    className: "text-yellow-500",
+    className: "text-purple-500",
   },
   {
     value: "done",

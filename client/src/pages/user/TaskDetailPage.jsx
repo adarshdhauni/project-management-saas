@@ -227,12 +227,12 @@ const TaskDetailPage = () => {
                 <div className="flex items-center gap-2">
                   <div
                     className={`flex size-8 shrink-0 items-center justify-center rounded-full ${
-                      task.status === "done"
-                        ? "bg-green-500/10 text-green-600 dark:text-green-400"
-                        : "bg-muted text-muted-foreground"
+                      task.status === "done" ? "bg-green-500/10" : "bg-muted"
                     }`}
                   >
-                    <StatusIcon className="size-4" />
+                    <StatusIcon
+                      className={`size-4 ${status?.className ?? "text-muted-foreground"}`}
+                    />
                   </div>
 
                   <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">

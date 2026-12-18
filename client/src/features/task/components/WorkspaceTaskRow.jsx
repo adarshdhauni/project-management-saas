@@ -6,20 +6,14 @@ import {
   getProjectIcon,
 } from "@/constants/project-options.constants";
 import { taskPriorities, taskStatuses } from "@/constants/task.constants";
-
-const formatDueDate = (date) => {
-  if (!date) return null;
-
-  const parsedDate = new Date(date);
-
-  if (Number.isNaN(parsedDate.getTime())) return null;
-
-  return parsedDate.toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-};
+import {
+  formatDueDate,
+  getPriorityBadgeClass,
+  getPriorityLabel,
+  getStatusBadgeClass,
+  getStatusLabel,
+} from "@/utils/task.utils";
+import { Badge } from "@/components/ui/badge";
 
 const WorkspaceTaskRow = ({ task, workspaceId }) => {
   const project = task.project;
@@ -42,10 +36,20 @@ const WorkspaceTaskRow = ({ task, workspaceId }) => {
     >
       <div className="flex min-w-0 items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-sm font-medium text-foreground transition-colors group-hover:text-primary">
-            {task.title}
-          </h3>
-
+          <div className="flex items-center gap-1.5 min-w-0">
+            <div
+              className={`flex size-4 shrink-0 items-center justify-center rounded-full ${
+                task.status === "done" ? "bg-green-500/10" : "bg-muted"
+              }`}
+            >
+              <StatusIcon
+                className={`size-3.5 ${status?.className ?? "text-muted-foreground"}`}
+              />
+            </div>
+            <h3 className="truncate text-sm font-medium text-foreground transition-colors group-hover:text-primary">
+              {task.title}
+            </h3>
+          </div>
           <div className="mt-1 flex min-w-0 items-center gap-1.5">
             {project &&
               (() => {
@@ -67,20 +71,23 @@ const WorkspaceTaskRow = ({ task, workspaceId }) => {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          {status && (
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">
-              <StatusIcon className={`size-3.5 ${status.className}`} />
-              <span className="hidden sm:inline">{status.label}</span>
-            </span>
-          )}
+          <Badge
+            variant="secondary"
+            className={`hidden sm:inline-flex ${getStatusBadgeClass(
+              task.status,
+            )}`}
+          >
+            {getStatusLabel(task.status)}
+          </Badge>
 
-          {priority && (
-            <span
-              className={`hidden rounded-md bg-muted px-2 py-1 text-xs font-medium sm:inline-flex ${priority.className}`}
-            >
-              {priority.label}
-            </span>
-          )}
+          <Badge
+            variant="secondary"
+            className={`hidden sm:inline-flex ${getPriorityBadgeClass(
+              task.priority,
+            )}`}
+          >
+            {getPriorityLabel(task.priority)}
+          </Badge>
         </div>
       </div>
 
@@ -98,9 +105,12 @@ const WorkspaceTaskRow = ({ task, workspaceId }) => {
         )}
 
         {priority && (
-          <span className={`sm:hidden ${priority.className}`}>
-            {priority.label}
-          </span>
+          <Badge
+            variant="secondary"
+            className={`sm:hidden ${getPriorityBadgeClass(task.priority)}`}
+          >
+            {getPriorityLabel(task.priority)}
+          </Badge>
         )}
       </div>
     </Link>

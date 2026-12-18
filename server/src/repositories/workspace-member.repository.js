@@ -1,4 +1,4 @@
-import mongoose from "mongoose"
+import mongoose from "mongoose";
 
 import WorkspaceMember from "../models/workspace-member.model.js";
 
@@ -24,6 +24,10 @@ const findByWorkspaceAndUser = (workspaceId, userId, options = {}) => {
     null,
     options,
   );
+};
+
+const findAllByWorkspaceId = (workspaceId, options = {}) => {
+  return WorkspaceMember.find({ workspace: workspaceId }, "user", options);
 };
 
 const findAllByWorkspace = async (workspaceId, filters = {}, options = {}) => {
@@ -147,6 +151,7 @@ const countByWorkspace = (workspaceId, options = {}) => {
 const workspaceMemberRepository = {
   create,
   findById,
+  findAllByWorkspaceId,
   findByWorkspaceAndUser,
   findAllByWorkspace,
   findAllByUser,

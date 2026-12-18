@@ -6,6 +6,18 @@ const create = async (workspaceData, options = {}) => {
   );
 };
 
+const updateWorkspace = (workspaceId, updateData, options = {}) => {
+  return Workspace.findByIdAndUpdate(
+    workspaceId,
+    { $set: updateData },
+    {
+      returnDocument: "after",
+      runValidators: true,
+      ...options,
+    },
+  );
+};
+
 const findById = (workspaceId, options = {}) => {
   return Workspace.findById(workspaceId, null, options);
 };
@@ -32,6 +44,7 @@ const deleteById = (workspaceId, options = {}) => {
 
 const workspaceRepository = {
   create,
+  updateWorkspace,
   findById,
   findBySlug,
   findAllByOwner,
