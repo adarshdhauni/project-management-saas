@@ -1,4 +1,4 @@
-import imageProcessingService from "./image-processing.service";
+import imageProcessingService from "./image-processing.service.js";
 
 const processAvatar = (fileBuffer) =>
   imageProcessingService.processSquareImage(fileBuffer);
