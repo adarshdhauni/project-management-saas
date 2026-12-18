@@ -697,6 +697,7 @@ const updateMemberRole = async (userId, workspaceId, memberId, role) => {
         entityType: "WorkspaceMember",
         entityId: targetMember._id,
         metadata: {
+          workspaceName: workspace.name,
           previousRole,
           newRole: role,
         },

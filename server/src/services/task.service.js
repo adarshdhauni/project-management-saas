@@ -164,6 +164,12 @@ const updateTask = async (userId, taskId, taskData) => {
     throw new ApiError(404, "Project not found.");
   }
 
+  const workspace = await workspaceRepository.findById(project.workspace);
+
+  if (!workspace) {
+    throw new ApiError(404, "Workspace not found.");
+  }
+
   const membership = await workspaceMemberRepository.findByWorkspaceAndUser(
     project.workspace,
     userId,
@@ -266,6 +272,7 @@ const updateTask = async (userId, taskId, taskData) => {
             entityType: "Task",
             entityId: task._id,
             metadata: {
+              workspaceName: workspace.name,
               taskTitle: task.title,
               projectId: project._id,
             },
@@ -513,7 +520,7 @@ const taskService = {
   updateTask,
   deleteTask,
   moveTask,
-  getWorkspaceTasks
+  getWorkspaceTasks,
 };
 
 export default taskService;
