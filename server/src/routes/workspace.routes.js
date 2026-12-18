@@ -19,6 +19,7 @@ import workspaceIdSchema from "../validators/workspace/workspace-id.schema.js";
 import workspaceMemberParamsSchema from "../validators/workspace/workspace-member-params.schema.js";
 import getWorkspaceTasksSchema from "../validators/task/get-workspace-tasks.schema.js";
 import taskController from "../controllers/task.controller.js";
+import upload from "../middlewares/upload.middleware.js";
 
 const router = express.Router();
 
