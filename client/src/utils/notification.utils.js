@@ -8,45 +8,45 @@ export const getNotificationContent = (notification) => {
     case "workspace.logo_updated":
       return {
         title: "Workspace logo updated",
-        description: `${actorName} updated the logo for ${workspaceName}.`,
+        description: `${actorName} updated the logo for "${workspaceName}".`,
       };
 
     case "workspace.logo_removed":
       return {
         title: "Workspace logo removed",
-        description: `${actorName} removed the logo from ${workspaceName}.`,
+        description: `${actorName} removed the logo from "${workspaceName}".`,
       };
 
     case "workspace.invited": {
       switch (notification.invitationStatus) {
         case "pending":
           return {
-            title: `You were invited to ${workspaceName}`,
+            title: `You were invited to "${workspaceName}"`,
             description: `${actorName} invited you as ${role}.`,
           };
 
         case "accepted":
           return {
             title: "Invitation accepted",
-            description: `You accepted the invitation to ${workspaceName} as ${role}.`,
+            description: `You accepted the invitation to "${workspaceName}" as ${role}.`,
           };
 
         case "rejected":
           return {
             title: "Invitation declined",
-            description: `You declined the invitation to ${workspaceName}.`,
+            description: `You declined the invitation to "${workspaceName}".`,
           };
 
         case "expired":
           return {
             title: "Invitation expired",
-            description: `Your invitation to ${workspaceName} has expired.`,
+            description: `Your invitation to "${workspaceName}" has expired.`,
           };
 
         default:
           return {
             title: "Invitation unavailable",
-            description: `The invitation to ${workspaceName} is no longer available.`,
+            description: `The invitation to "${workspaceName}" is no longer available.`,
           };
       }
     }
@@ -72,7 +72,7 @@ export const getNotificationContent = (notification) => {
           : "Your workspace role was changed",
 
         description: isOwnershipTransfer
-          ? `${actorName} transferred workspace ownership to another member. You are now an admin.`
+          ? `${actorName} transferred workspace ownership to another member. Your role is now admin.`
           : `${actorName} changed your role from ${
               previousRole ?? "unknown"
             } to ${newRole ?? "unknown"}.`,
@@ -81,7 +81,7 @@ export const getNotificationContent = (notification) => {
 
     case "member.removed":
       return {
-        title: `You were removed from ${workspaceName}`,
+        title: `You were removed from "${workspaceName}"`,
         description: `${actorName} removed you from the workspace.`,
       };
 

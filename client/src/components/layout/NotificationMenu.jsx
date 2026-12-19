@@ -15,16 +15,11 @@ import NotificationItem from "@/features/notification/components/NotificationIte
 import {
   useGetNotificationsQuery,
   useMarkAllNotificationsAsReadMutation,
-  useMarkNotificationAsReadMutation,
 } from "@/features/notification/notificationApi";
-import {
-  useAcceptInvitationMutation,
-  useDeclineInvitationMutation,
-} from "@/features/workspace/workspaceApi";
-import { getNotificationPath } from "@/utils/notification.utils";
 
 import NotificationItemSkeleton from "../feedback/loading/NotificationItemSkeleton";
 import { toast } from "../ui/toast";
+import { useNotificationActions } from "@/hooks/useNotificationActions";
 
 const NotificationMenu = () => {
   const navigate = useNavigate();
@@ -43,35 +38,26 @@ const NotificationMenu = () => {
     limit: 5,
   });
 
-  const [markNotificationAsRead] = useMarkNotificationAsReadMutation();
-
   const [markAllNotificationsAsRead, { isLoading: isMarkingAllRead }] =
     useMarkAllNotificationsAsReadMutation();
 
-  const [acceptInvitation] = useAcceptInvitationMutation();
-
-  const [declineInvitation] = useDeclineInvitationMutation();
+  const {
+    handleRetryNotifications,
+    handleNotificationClick,
+    handleAcceptInvitation,
+    handleDeclineInvitation,
+  } = useNotificationActions({
+    toast,
+    refetch,
+    setIsRetryingNotifications,
+    setAcceptingNotificationId,
+    setDecliningNotificationId,
+  });
 
   const notifications = data?.data?.notifications ?? [];
   const unreadCount = data?.data?.unreadCount ?? 0;
 
   const isNotificationsPage = location.pathname === "/dashboard/notifications";
-
-  const handleRetryNotifications = async () => {
-    setIsRetryingNotifications(true);
-
-    try {
-      await refetch().unwrap();
-    } catch {
-      toast.add({
-        type: "error",
-        title: "Failed to load notifications.",
-        priority: "high",
-      });
-    } finally {
-      setIsRetryingNotifications(false);
-    }
-  };
 
   const handleMarkAllAsRead = async () => {
     try {
@@ -88,159 +74,6 @@ const NotificationMenu = () => {
         title: error?.data?.message || "Failed to mark notifications as read.",
         priority: "high",
       });
-    }
-  };
-
-  const markAsReadSafely = async (notification) => {
-    if (notification.read) return true;
-
-    try {
-      await markNotificationAsRead(notification._id).unwrap();
-      return true;
-    } catch {
-      toast.add({
-        type: "error",
-        title:
-          "Action completed, but notification could not be marked as read.",
-        priority: "high",
-      });
-
-      return false;
-    }
-  };
-
-  const handleNotificationClick = async (notification) => {
-    await markAsReadSafely(notification);
-
-    if (notification.type === "workspace.invited") {
-      switch (notification.invitationStatus) {
-        case "pending":
-          toast.add({
-            type: "info",
-            title: "Workspace invitation",
-            description: "Use Accept or Decline to respond to this invitation.",
-          });
-          return;
-
-        case "accepted":
-          break;
-
-        case "rejected":
-          toast.add({
-            type: "info",
-            title: "Invitation declined",
-            description: "You declined this workspace invitation.",
-          });
-          return;
-
-        case "expired":
-          toast.add({
-            type: "info",
-            title: "Invitation expired",
-            description: "This workspace invitation has expired.",
-          });
-          return;
-
-        default:
-          toast.add({
-            type: "info",
-            title: "Invitation unavailable",
-            description: "This invitation is no longer available.",
-          });
-          return;
-      }
-    }
-
-    const path = getNotificationPath(notification);
-
-    if (path) {
-      setOpen(false);
-      navigate(path);
-    } else {
-      toast.add({
-        type: "info",
-        title: "No destination available",
-        description: "There is no page to open for this notification.",
-      });
-    }
-  };
-
-  const handleAcceptInvitation = async (notification) => {
-    const notificationId = notification._id;
-    const invitationId = notification.metadata?.invitationId;
-
-    if (!invitationId) {
-      toast.add({
-        type: "error",
-        title: "Invitation information is missing.",
-        priority: "high",
-      });
-      return;
-    }
-
-    setAcceptingNotificationId(notificationId);
-
-    try {
-      await acceptInvitation(invitationId).unwrap();
-
-      toast.add({
-        type: "success",
-        title: "Invitation accepted.",
-        priority: "high",
-      });
-
-      await markAsReadSafely(notification);
-
-      const path = `/dashboard/workspaces/${notification.workspace?._id ?? notification.workspace}`;
-
-      setOpen(false);
-      navigate(path);
-    } catch (error) {
-      toast.add({
-        type: "error",
-        title: error?.data?.message || "Failed to accept invitation.",
-        priority: "high",
-      });
-    } finally {
-      setAcceptingNotificationId(null);
-    }
-  };
-
-  const handleDeclineInvitation = async (notification) => {
-    const notificationId = notification._id;
-    const invitationId = notification.metadata?.invitationId;
-
-    if (!invitationId) {
-      toast.add({
-        type: "error",
-        title: "Invitation information is missing.",
-        priority: "high",
-      });
-      return;
-    }
-
-    setDecliningNotificationId(notificationId);
-
-    try {
-      await declineInvitation(invitationId).unwrap();
-
-      setOpen(false);
-
-      toast.add({
-        type: "success",
-        title: "Invitation declined.",
-        priority: "high",
-      });
-
-      await markAsReadSafely(notification);
-    } catch (error) {
-      toast.add({
-        type: "error",
-        title: error?.data?.message || "Failed to decline invitation.",
-        priority: "high",
-      });
-    } finally {
-      setDecliningNotificationId(null);
     }
   };
 

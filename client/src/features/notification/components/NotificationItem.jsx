@@ -205,7 +205,7 @@ const NotificationItem = ({
         </div>
 
         {!isCompact && onDelete && (
-          <div className="pointer-events-none relative -mr-1 -mt-1 shrink-0">
+          <div className="pointer-events-none relative -mr-1 -mt-1 shrink-0 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
             <Button
               type="button"
               variant="ghost"
@@ -214,7 +214,7 @@ const NotificationItem = ({
               title="Delete notification"
               disabled={isBusy}
               onClick={() => onDelete(notification)}
-              className="h-8 w-8 cursor-pointer text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 pointer-events-auto"
+              className="pointer-events-auto h-8 w-8 cursor-pointer text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:bg-destructive/10 focus-visible:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
             >
               {isDeleting ? (
                 <Spinner className="h-4 w-4" />

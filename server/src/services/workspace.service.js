@@ -1052,10 +1052,10 @@ const transferWorkspaceOwnership = async (userId, workspaceId, memberId) => {
 };
 
 const uploadWorkspaceLogo = async (userId, workspaceId, fileBuffer) => {
-  const workspace = await workspaceRepository.findWorkspaceById(workspaceId);
+  const workspace = await workspaceRepository.findById(workspaceId);
 
   if (!workspace) {
-    throw new ApiError(404, "Workspace does not exist.");
+    throw new ApiError(404, "Workspace not found.");
   }
 
   const requesterMembership =
@@ -1196,10 +1196,10 @@ const uploadWorkspaceLogo = async (userId, workspaceId, fileBuffer) => {
 };
 
 const removeWorkspaceLogo = async (userId, workspaceId) => {
-  const workspace = await workspaceRepository.findWorkspaceById(workspaceId);
+  const workspace = await workspaceRepository.findById(workspaceId);
 
   if (!workspace) {
-    throw new ApiError(404, "Workspace does not exist.");
+    throw new ApiError(404, "Workspace not found.");
   }
 
   const requesterMembership =

@@ -56,7 +56,9 @@ const WorkspaceSettings = () => {
     },
   );
 
-  const [uploadLogo, { isLoading: isUploadingLogo }] = useUploadLogoMutation();
+  const [uploadLogo, { isLoading: isUploadingLogo, error }] =
+    useUploadLogoMutation();
+  console.log(error);
 
   const [updateWorkspace, { isLoading: isUpdating }] =
     useUpdateWorkspaceMutation();
@@ -137,7 +139,7 @@ const WorkspaceSettings = () => {
     const formData = new FormData();
     formData.append("logo", croppedBlob, "workspace-logo.jpg");
 
-    const response = await uploadLogo(formData).unwrap();
+    const response = await uploadLogo({ workspaceId, formData }).unwrap();
     const updatedLogo = response.data?.logo;
 
     if (!updatedLogo) {

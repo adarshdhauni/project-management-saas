@@ -139,7 +139,7 @@ const workspaceApi = apiSlice.injectEndpoints({
 
     removeLogo: builder.mutation({
       query: (workspaceId) => ({
-        url: `/api/v1/workspace/${workspaceId}/logo`,
+        url: `/api/v1/workspaces/${workspaceId}/logo`,
         method: "DELETE",
       }),
       invalidatesTags: ["Workspace"],
