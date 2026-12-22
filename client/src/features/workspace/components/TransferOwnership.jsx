@@ -1,5 +1,5 @@
 import { Crown, Search, Users } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -13,14 +13,6 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
@@ -29,25 +21,32 @@ import {
   useGetWorkspaceMembersQuery,
   useTransferOwnershipMutation,
 } from "../workspaceApi";
+import getUserInitials from "@/utils/user-initials.utils";
+import ErrorState from "@/components/feedback/error/ErrorState";
+import DialogMembersPagination from "./DialogMembersPagination";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const TransferOwnership = ({ open, onOpenChange, workspace }) => {
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [selectedMember, setSelectedMember] = useState(null);
+  const [selectedMemberId, setSelectedMemberId] = useState(null);
+  const [isRetryingMembers, setIsRetryingMembers] = useState(false);
 
-  const limit = 20;
+  const memberListRef = useRef(null);
 
-  const { data, isLoading, isError, isFetching } = useGetWorkspaceMembersQuery(
-    {
-      workspaceId: workspace?._id,
-      page,
-      limit,
-      search: search.trim(),
-    },
-    {
-      skip: !open || !workspace?._id,
-    },
-  );
+  const { data, isLoading, isError, error, isFetching, refetch } =
+    useGetWorkspaceMembersQuery(
+      {
+        workspaceId: workspace?._id,
+        page,
+        limit: 20,
+        search: debouncedSearch,
+      },
+      {
+        skip: !open || !workspace?._id,
+      },
+    );
 
   const [transferOwnership, { isLoading: isTransferring }] =
     useTransferOwnershipMutation();
@@ -55,35 +54,54 @@ const TransferOwnership = ({ open, onOpenChange, workspace }) => {
   const members = data?.data?.members ?? [];
   const pagination = data?.data?.pagination;
 
-  // The owner should never appear as a selectable target.
+  const isSearchPending = search.trim() !== debouncedSearch;
+
   const transferableMembers = members.filter(
     (member) => member.role !== "owner",
   );
 
+  const selectedMember = transferableMembers.find(
+    (member) => member._id === selectedMemberId,
+  );
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 400);
+
+    return () => clearTimeout(timeout);
+  }, [search]);
+
   useEffect(() => {
     if (!open) {
       setSearch("");
+      setDebouncedSearch("");
       setPage(1);
-      setSelectedMember(null);
+      setSelectedMemberId(null);
     }
   }, [open]);
 
   useEffect(() => {
-    setPage(1);
-    setSelectedMember(null);
-  }, [search]);
+    memberListRef.current?.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  }, [page, debouncedSearch]);
+
+  const handleRetryMembers = async () => {
+    setIsRetryingMembers(true);
+    try {
+      await refetch().unwrap();
+    } catch {
+    } finally {
+      setIsRetryingMembers(false);
+    }
+  };
 
   const handleSearchChange = (event) => {
     setSearch(event.target.value);
-  };
-
-  const handlePageChange = (event, pageNumber) => {
-    event.preventDefault();
-
-    if (page === pageNumber || isFetching) return;
-
-    setPage(pageNumber);
-    setSelectedMember(null);
+    setPage(1);
+    setSelectedMemberId(null);
   };
 
   const handlePreviousPage = (event) => {
@@ -92,7 +110,7 @@ const TransferOwnership = ({ open, onOpenChange, workspace }) => {
     if (!pagination?.hasPreviousPage || isFetching) return;
 
     setPage((currentPage) => currentPage - 1);
-    setSelectedMember(null);
+    setSelectedMemberId(null);
   };
 
   const handleNextPage = (event) => {
@@ -101,11 +119,13 @@ const TransferOwnership = ({ open, onOpenChange, workspace }) => {
     if (!pagination?.hasNextPage || isFetching) return;
 
     setPage((currentPage) => currentPage + 1);
-    setSelectedMember(null);
+    setSelectedMemberId(null);
   };
 
   const handleTransferOwnership = async () => {
-    if (!workspace?._id || !selectedMember?._id) return;
+    if (isTransferring || !workspace?._id || !selectedMember?._id) {
+      return;
+    }
 
     try {
       await transferOwnership({
@@ -125,16 +145,25 @@ const TransferOwnership = ({ open, onOpenChange, workspace }) => {
     } catch (error) {
       toast.add({
         type: "error",
-        title:
-          error?.data?.message || "Something went wrong. Please try again.",
+        title: "Failed to transfer ownership",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (isTransferring) {
+          return;
+        }
+
+        onOpenChange(nextOpen);
+      }}
+    >
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Transfer ownership?</DialogTitle>
 
@@ -155,7 +184,6 @@ const TransferOwnership = ({ open, onOpenChange, workspace }) => {
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
 
               <Input
-                type="search"
                 placeholder="Search members..."
                 value={search}
                 onChange={handleSearchChange}
@@ -169,69 +197,94 @@ const TransferOwnership = ({ open, onOpenChange, workspace }) => {
             </FieldDescription>
           </Field>
 
-          <div className="rounded-xl border border-border">
-            {isLoading ? (
+          <div className="overflow-hidden rounded-xl border border-border">
+            {isLoading && !isRetryingMembers ? (
               <div className="divide-y divide-border">
-                {[1, 2, 3, 4, 5].map((item) => (
+                {Array.from({ length: 5 }).map((_, index) => (
                   <div
-                    key={item}
+                    key={index}
                     className="flex items-center gap-3 px-3 py-3 sm:px-4"
                   >
-                    <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
+                    <Skeleton className="size-9 shrink-0 rounded-full" />
 
                     <div className="min-w-0 flex-1 space-y-2">
-                      <Skeleton className="h-3.5 w-32 rounded-md" />
-                      <Skeleton className="h-3 w-40 rounded-md" />
+                      <Skeleton className="h-3.5 w-32 max-w-full rounded-md" />
+                      <Skeleton className="h-3 w-40 max-w-full rounded-md" />
                     </div>
 
-                    <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+                    <Skeleton className="size-5 shrink-0 rounded-full" />
                   </div>
                 ))}
               </div>
-            ) : isError ? (
-              <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
-                  <Users className="h-5 w-5 text-muted-foreground" />
-                </div>
-
-                <p className="mt-4 text-sm font-medium">
-                  Couldn't load members
-                </p>
-
-                <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-                  We couldn't load the workspace members. Please close the
-                  dialog and try again.
-                </p>
+            ) : isError || isRetryingMembers ? (
+              <ErrorState
+                title="Unable to load members"
+                description={
+                  error?.data?.message ||
+                  "We couldn't load workspace members. Please try again."
+                }
+                onRetry={handleRetryMembers}
+                isRetrying={isRetryingMembers}
+              />
+            ) : isSearchPending || isFetching ? (
+              <div className="flex items-center justify-center gap-2 px-3 py-12">
+                <Spinner className="size-4" />
+                <span className="text-xs text-muted-foreground">
+                  Updating members...
+                </span>
               </div>
-            ) : transferableMembers.length === 0 && !isFetching ? (
+            ) : transferableMembers.length === 0 ? (
               <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
-                  <Users className="h-5 w-5 text-muted-foreground" />
+                <div className="flex size-10 items-center justify-center rounded-full bg-muted">
+                  <Users className="size-5 text-muted-foreground" />
                 </div>
 
-                <p className="mt-4 text-sm font-medium">
-                  {search.trim() ? "No members found" : "No other members"}
-                </p>
+                {debouncedSearch ? (
+                  <>
+                    <p className="mt-4 text-sm font-medium">No members found</p>
 
-                <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-                  {search.trim()
-                    ? `No members match "${search.trim()}".`
-                    : "Invite another member before transferring ownership."}
-                </p>
+                    <p className="mt-1 max-w-sm text-xs text-muted-foreground">
+                      No members match "{debouncedSearch}". Try a different
+                      search.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="mt-4 text-sm font-medium">No other members</p>
+
+                    <p className="mt-1 max-w-sm text-xs text-muted-foreground">
+                      Invite another member before transferring ownership.
+                    </p>
+                  </>
+                )}
+
+                {search.trim() && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setSearch("");
+                      setPage(1);
+                      setSelectedMemberId(null);
+                    }}
+                    disabled={isTransferring}
+                    className="mt-4 cursor-pointer"
+                  >
+                    Clear search
+                  </Button>
+                )}
               </div>
             ) : (
               <>
-                <div className="divide-y divide-border">
+                <div
+                  ref={memberListRef}
+                  className="max-h-[min(55vh,28rem)] overflow-y-auto divide-y divide-border"
+                >
                   {transferableMembers.map((member) => {
                     const user = member.user;
 
-                    const initials =
-                      user?.name
-                        ?.split(" ")
-                        .map((part) => part[0])
-                        .join("")
-                        .slice(0, 2)
-                        .toUpperCase() ?? "?";
+                    const initials = getUserInitials(user?.name);
 
                     const isSelected = selectedMember?._id === member._id;
 
@@ -239,9 +292,14 @@ const TransferOwnership = ({ open, onOpenChange, workspace }) => {
                       <button
                         key={member._id}
                         type="button"
-                        onClick={() => setSelectedMember(member)}
+                        aria-pressed={isSelected}
+                        onClick={() =>
+                          setSelectedMemberId((currentId) =>
+                            currentId === member._id ? null : member._id,
+                          )
+                        }
                         disabled={isTransferring || isFetching}
-                        className={`flex w-full items-center gap-3 px-3 py-3 text-left transition-colors sm:px-4 ${
+                        className={`flex w-full items-center gap-3 px-3 py-3 text-left transition-colors outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-4 ${
                           isSelected ? "bg-muted" : "hover:bg-muted/60"
                         } ${
                           isTransferring || isFetching
@@ -250,10 +308,7 @@ const TransferOwnership = ({ open, onOpenChange, workspace }) => {
                         }`}
                       >
                         <Avatar className="h-9 w-9 shrink-0">
-                          <AvatarImage
-                            src={user?.avatar ?? undefined}
-                            alt={user?.name ?? "Member"}
-                          />
+                          <AvatarImage src={user?.avatar ?? undefined} alt="" />
 
                           <AvatarFallback>{initials}</AvatarFallback>
                         </Avatar>
@@ -285,61 +340,13 @@ const TransferOwnership = ({ open, onOpenChange, workspace }) => {
                 </div>
 
                 {pagination?.totalPages > 1 && (
-                  <div className="flex flex-col gap-4 border-t border-border px-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-4">
-                    <p className="text-xs text-muted-foreground">
-                      Page {pagination.page} of {pagination.totalPages}
-                    </p>
-
-                    <Pagination className="mx-0 w-auto sm:justify-end">
-                      <PaginationContent>
-                        <PaginationItem>
-                          <PaginationPrevious
-                            href="#"
-                            onClick={handlePreviousPage}
-                            className={
-                              !pagination.hasPreviousPage || isFetching
-                                ? "pointer-events-none opacity-50"
-                                : "cursor-pointer"
-                            }
-                          />
-                        </PaginationItem>
-
-                        {Array.from(
-                          { length: pagination.totalPages },
-                          (_, index) => index + 1,
-                        ).map((pageNumber) => (
-                          <PaginationItem key={pageNumber}>
-                            <PaginationLink
-                              href="#"
-                              isActive={page === pageNumber}
-                              onClick={(event) =>
-                                handlePageChange(event, pageNumber)
-                              }
-                              className={
-                                isFetching
-                                  ? "pointer-events-none cursor-default opacity-60"
-                                  : "cursor-pointer"
-                              }
-                            >
-                              {pageNumber}
-                            </PaginationLink>
-                          </PaginationItem>
-                        ))}
-
-                        <PaginationItem>
-                          <PaginationNext
-                            href="#"
-                            onClick={handleNextPage}
-                            className={
-                              !pagination.hasNextPage || isFetching
-                                ? "pointer-events-none opacity-50"
-                                : "cursor-pointer"
-                            }
-                          />
-                        </PaginationItem>
-                      </PaginationContent>
-                    </Pagination>
-                  </div>
+                  <DialogMembersPagination
+                    page={page}
+                    pagination={pagination}
+                    handlePreviousPage={handlePreviousPage}
+                    handleNextPage={handleNextPage}
+                    isFetching={isFetching}
+                  />
                 )}
               </>
             )}

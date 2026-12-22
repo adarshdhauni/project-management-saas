@@ -251,7 +251,7 @@ const CommentSection = ({
                 </div>
               ))}
             </div>
-          ) : isCommentsError && !isRetryingComments ? (
+          ) : isCommentsError || isRetryingComments ? (
             <ErrorState
               title="Unable to load comments"
               description={

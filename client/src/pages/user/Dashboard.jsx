@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import CreateWorkspaceDialog from "@/features/workspace/components/CreateWorkspaceDialog";
 import { useGetWorkspacesQuery } from "@/features/workspace/workspaceApi";
-import getWorkspaceInitials from "@/utils/workspace-initials.utils";
+import WorkspaceIcon from "@/features/workspace/components/WorkspaceIcon";
 
 const Dashboard = () => {
   const { user } = useSelector((state) => state.auth);
@@ -130,8 +130,6 @@ const Dashboard = () => {
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {workspaces.map((workspace) => {
-                  const initials = getWorkspaceInitials(workspace.name);
-
                   return (
                     <Link
                       key={workspace._id}
@@ -139,10 +137,10 @@ const Dashboard = () => {
                       className="group flex min-h-55 cursor-pointer flex-col rounded-xl border border-border bg-card p-5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <div className="flex items-start justify-between">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-muted text-sm font-semibold text-foreground/70">
-                          {initials}
-                        </div>
-
+                        <WorkspaceIcon
+                          workspace={workspace}
+                          className="h-11 w-11 rounded-xl text-sm font-semibold"
+                        />
                         <ArrowRight
                           aria-hidden="true"
                           className="h-4 w-4 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100"

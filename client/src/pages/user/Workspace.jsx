@@ -100,11 +100,6 @@ const Workspace = () => {
     try {
       await refetch().unwrap();
     } catch {
-      toast.add({
-        type: "error",
-        title: "Failed to load workspace overview.",
-        priority: "high",
-      });
     } finally {
       setIsRetryingOverview(false);
     }

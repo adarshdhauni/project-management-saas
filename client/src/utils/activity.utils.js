@@ -1,15 +1,15 @@
-import { taskStatuses } from "@/constants/task.constants";
 import {
   Activity,
   CheckSquare,
   CircleUserRound,
   FolderKanban,
+  Image,
   MessageSquare,
   Settings,
   UserPlus,
   Users,
 } from "lucide-react";
-import { getPriorityLabel, getStatusLabel } from "./task.utils";
+import { getStatusLabel } from "./task.utils";
 
 export const getActivityContent = (activity) => {
   const metadata = activity.metadata ?? {};
@@ -53,23 +53,17 @@ export const getActivityContent = (activity) => {
       };
 
     case "workspace.logo_updated":
-      return {
-        action: "updated the workspace logo",
-        target: metadata.workspaceName,
-        to: metadata.workspaceId
-          ? `/dashboard/workspaces/${metadata.workspaceId}`
-          : null,
-        icon: Settings,
-      };
-
     case "workspace.logo_removed":
       return {
-        action: "removed the workspace logo",
+        action:
+          activity.action === "workspace.logo_updated"
+            ? "updated the workspace logo for"
+            : "removed the workspace logo for",
         target: metadata.workspaceName,
         to: metadata.workspaceId
           ? `/dashboard/workspaces/${metadata.workspaceId}`
           : null,
-        icon: Settings,
+        icon: Image,
       };
 
     case "workspace.ownership_transferred":

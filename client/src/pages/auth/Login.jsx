@@ -11,6 +11,7 @@ import { toast } from "@/components/ui/toast";
 import { useLoginUserMutation } from "@/features/auth/authApi";
 import { setCredentials } from "@/features/auth/authSlice";
 import focusField from "@/utils/focus-field.utils";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -25,11 +26,11 @@ const Login = () => {
 
   const [loginUser, { isLoading: isSigningIn }] = useLoginUserMutation();
 
+  const isEmailValid = /\S+@\S+\.\S+/.test(userData.email);
+
   const handleChange = (e) => {
     setUserData((prev) => ({ ...prev, [e.target.id]: e.target.value }));
   };
-
-  const isEmailValid = /\S+@\S+\.\S+/.test(userData.email);
 
   const validateForm = () => {
     const { email, password } = userData;
@@ -39,7 +40,7 @@ const Login = () => {
       return "Enter your email";
     }
 
-    if (!/\S+@\S+\.\S+/.test(email)) {
+    if (!isEmailValid) {
       focusField("email");
       return "Invalid email format";
     }
@@ -67,7 +68,10 @@ const Login = () => {
     }
 
     try {
-      const res = await loginUser(userData).unwrap();
+      const res = await loginUser({
+        ...userData,
+        email: userData.email.trim(),
+      }).unwrap();
 
       dispatch(setCredentials(res.data.user));
 
@@ -80,12 +84,14 @@ const Login = () => {
         email: "",
         password: "",
       });
+      setShowPassword(false);
 
       navigate("/dashboard", { replace: true });
     } catch (error) {
       toast.add({
         type: "error",
-        title: error.data?.message || "Login failed",
+        title: "Failed to login",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }
@@ -101,7 +107,7 @@ const Login = () => {
         <p className="text-sm text-muted-foreground">Welcome back</p>
       </div>
 
-      <form onSubmit={handleLogin} className="space-y-10">
+      <form onSubmit={handleLogin} noValidate className="space-y-10">
         <Field
           data-disabled={isSigningIn}
           data-invalid={!isEmailValid && userData.email.trim() !== ""}
@@ -119,14 +125,21 @@ const Login = () => {
             onChange={handleChange}
             disabled={isSigningIn}
             aria-invalid={!isEmailValid && userData.email.trim() !== ""}
+            aria-describedby={
+              !isEmailValid && userData.email.trim() !== ""
+                ? "email-error"
+                : "email-description"
+            }
             required
           />
 
           {userData.email.trim() !== "" && !isEmailValid && (
-            <p className="text-xs text-destructive">Invalid email</p>
+            <p id="email-error" className="text-xs text-destructive">
+              Invalid email
+            </p>
           )}
 
-          <FieldDescription>
+          <FieldDescription id="email-description">
             Enter the email associated with your account.
           </FieldDescription>
         </Field>
@@ -150,8 +163,11 @@ const Login = () => {
 
               <button
                 type="button"
-                onClick={() => setShowPassword((p) => !p)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                onClick={() => setShowPassword((prev) => !prev)}
+                disabled={isSigningIn}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-md p-1 text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -161,6 +177,7 @@ const Login = () => {
               <FieldDescription>Enter your account password.</FieldDescription>
 
               <Button
+                disabled={isSigningIn}
                 type="button"
                 variant="link"
                 onClick={() => navigate("/auth/forgot-password")}
@@ -174,8 +191,8 @@ const Login = () => {
 
         <div className="space-y-4 pt-4">
           <Button
-            type="submit"
             disabled={isSigningIn}
+            type="submit"
             className="w-full cursor-pointer"
           >
             {isSigningIn ? (
@@ -189,6 +206,7 @@ const Login = () => {
           </Button>
 
           <Button
+            disabled={isSigningIn}
             variant="secondary"
             type="button"
             onClick={() => navigate("/")}
@@ -202,6 +220,7 @@ const Login = () => {
       <p className="text-center text-sm text-muted-foreground">
         Don't have an account?{" "}
         <Button
+          type="button"
           onClick={() => navigate("/auth/register")}
           variant="link"
           className="cursor-pointer"

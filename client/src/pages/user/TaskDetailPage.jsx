@@ -91,7 +91,7 @@ const TaskDetailPage = () => {
     }
   };
 
-  if (isLoading && !task) {
+  if (isLoading && !task && !isRetryingTask) {
     return (
       <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
         <Skeleton className="h-5 w-32" />
@@ -194,7 +194,7 @@ const TaskDetailPage = () => {
     );
   }
 
-  if (isError && !task) {
+  if (isError && !task && isRetryingTask) {
     return (
       <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
         <ErrorState

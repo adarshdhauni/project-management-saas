@@ -11,6 +11,7 @@ import { useResetPasswordMutation } from "@/features/auth/authApi";
 import PasswordRequirements from "@/features/auth/components/PasswordRequirements";
 import PasswordStrength from "@/features/auth/components/PasswordStrength";
 import focusField from "@/utils/focus-field.utils";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 import { getPasswordValidation } from "@/validations/password.validation";
 
 const ResetPassword = () => {
@@ -32,12 +33,15 @@ const ResetPassword = () => {
     values.password,
   );
 
-  const handleChange = (e) => {
-    setValues((prev) => ({ ...prev, [e.target.id]: e.target.value }));
-  };
-
   const isPasswordMatch =
-    values.password && values.password === values.confirmPassword;
+    Boolean(values.password) && values.password === values.confirmPassword;
+
+  const handleChange = (e) => {
+    setValues((prev) => ({
+      ...prev,
+      [e.target.id]: e.target.value,
+    }));
+  };
 
   const validateForm = () => {
     const { password, confirmPassword } = values;
@@ -52,7 +56,7 @@ const ResetPassword = () => {
       return "Confirm your password";
     }
 
-    if (password !== confirmPassword) {
+    if (!isPasswordMatch) {
       focusField("confirmPassword");
       return "Passwords do not match";
     }
@@ -107,12 +111,12 @@ const ResetPassword = () => {
     try {
       await resetPassword({
         token,
-        password: values.password.trim(),
+        password: values.password,
       }).unwrap();
 
       toast.add({
         type: "success",
-        title: "Password reset successful 🎉",
+        title: "Password reset successful",
       });
 
       setValues({
@@ -120,11 +124,15 @@ const ResetPassword = () => {
         confirmPassword: "",
       });
 
+      setShowPassword(false);
+      setShowConfirm(false);
+
       navigate("/auth/login", { replace: true });
     } catch (error) {
       toast.add({
         type: "error",
-        title: error?.data?.message || "Password reset failed",
+        title: "Password reset failed",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }
@@ -140,7 +148,8 @@ const ResetPassword = () => {
         <p className="text-sm text-muted-foreground">Enter your new password</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-10">
+      <form onSubmit={handleSubmit} noValidate className="space-y-10">
+        {/* Password */}
         <div className="space-y-6">
           <Field data-disabled={isResetting}>
             <FieldLabel htmlFor="password">
@@ -152,6 +161,7 @@ const ResetPassword = () => {
                 id="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your new password"
+                autoComplete="new-password"
                 value={values.password}
                 onChange={handleChange}
                 disabled={isResetting}
@@ -160,8 +170,11 @@ const ResetPassword = () => {
 
               <button
                 type="button"
-                onClick={() => setShowPassword((p) => !p)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                onClick={() => setShowPassword((prev) => !prev)}
+                disabled={isResetting}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-md p-1 text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -180,6 +193,7 @@ const ResetPassword = () => {
           />
         </div>
 
+        {/* Confirm Password */}
         <Field
           data-disabled={isResetting}
           data-invalid={
@@ -195,33 +209,49 @@ const ResetPassword = () => {
               id="confirmPassword"
               type={showConfirm ? "text" : "password"}
               placeholder="Re-enter your new password"
+              autoComplete="new-password"
               value={values.confirmPassword}
               onChange={handleChange}
               disabled={isResetting}
               aria-invalid={
                 values.confirmPassword.trim() !== "" && !isPasswordMatch
               }
+              aria-describedby={
+                values.confirmPassword.trim() !== "" && !isPasswordMatch
+                  ? "confirm-password-error"
+                  : "confirm-password-description"
+              }
               required
             />
 
             <button
               type="button"
-              onClick={() => setShowConfirm((p) => !p)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-muted-foreground transition-colors duration-150 hover:text-foreground"
+              onClick={() => setShowConfirm((prev) => !prev)}
+              disabled={isResetting}
+              aria-label={
+                showConfirm
+                  ? "Hide confirmation password"
+                  : "Show confirmation password"
+              }
+              aria-pressed={showConfirm}
+              className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-md p-1 text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
             >
               {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
 
           {values.confirmPassword.trim() !== "" && !isPasswordMatch && (
-            <p className="text-xs text-destructive">Passwords do not match</p>
+            <p id="confirm-password-error" className="text-xs text-destructive">
+              Passwords do not match
+            </p>
           )}
 
-          <FieldDescription>
+          <FieldDescription id="confirm-password-description">
             Re-enter your password to confirm.
           </FieldDescription>
         </Field>
 
+        {/* Actions */}
         <div className="space-y-4 pt-4">
           <Button
             type="submit"
@@ -242,6 +272,7 @@ const ResetPassword = () => {
             variant="secondary"
             type="button"
             onClick={() => navigate("/auth/login", { replace: true })}
+            disabled={isResetting}
             className="w-full cursor-pointer"
           >
             Cancel

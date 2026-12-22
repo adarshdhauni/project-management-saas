@@ -14,6 +14,7 @@ import PasswordRequirements from "@/features/auth/components/PasswordRequirement
 import PasswordStrength from "@/features/auth/components/PasswordStrength";
 import focusField from "@/utils/focus-field.utils";
 import { getPasswordValidation } from "@/validations/password.validation";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -36,14 +37,15 @@ const Register = () => {
     userData.password,
   );
 
-  const handleChange = (e) => {
-    setUserData((prev) => ({ ...prev, [e.target.id]: e.target.value }));
-  };
-
   const isEmailValid = /\S+@\S+\.\S+/.test(userData.email);
 
   const isPasswordMatch =
-    userData.password && userData.password === userData.confirmPassword;
+    Boolean(userData.password) &&
+    userData.password === userData.confirmPassword;
+
+  const handleChange = (e) => {
+    setUserData((prev) => ({ ...prev, [e.target.id]: e.target.value }));
+  };
 
   const validateForm = () => {
     const { name, email, password, confirmPassword } = userData;
@@ -70,7 +72,7 @@ const Register = () => {
       return "Enter your email";
     }
 
-    if (!/\S+@\S+\.\S+/.test(email)) {
+    if (!isEmailValid) {
       focusField("email");
       return "Invalid email format";
     }
@@ -85,7 +87,7 @@ const Register = () => {
       return "Confirm your password";
     }
 
-    if (password !== confirmPassword) {
+    if (!isPasswordMatch) {
       focusField("confirmPassword");
       return "Passwords do not match";
     }
@@ -139,8 +141,8 @@ const Register = () => {
 
     try {
       const res = await registerUser({
-        name: userData.name,
-        email: userData.email,
+        name: userData.name.trim(),
+        email: userData.email.trim(),
         password: userData.password,
       }).unwrap();
 
@@ -148,7 +150,7 @@ const Register = () => {
 
       toast.add({
         type: "success",
-        title: "Account created successfully 🎉",
+        title: "Account created successfully",
       });
 
       setUserData({
@@ -158,11 +160,15 @@ const Register = () => {
         confirmPassword: "",
       });
 
+      setShowPassword(false);
+      setShowConfirm(false);
+
       navigate("/dashboard", { replace: true });
     } catch (error) {
       toast.add({
         type: "error",
-        title: error?.data?.message || "Signup failed",
+        title: "Failed to create account",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }
@@ -180,7 +186,7 @@ const Register = () => {
         </p>
       </div>
 
-      <form onSubmit={handleRegister} className="space-y-10">
+      <form onSubmit={handleRegister} noValidate className="space-y-10">
         <Field data-disabled={isRegistering}>
           <FieldLabel htmlFor="name">
             Name <span className="text-destructive">*</span>
@@ -219,14 +225,21 @@ const Register = () => {
             onChange={handleChange}
             disabled={isRegistering}
             aria-invalid={!isEmailValid && userData.email.trim() !== ""}
+            aria-describedby={
+              !isEmailValid && userData.email.trim() !== ""
+                ? "email-error"
+                : "email-description"
+            }
             required
           />
 
           {userData.email.trim() !== "" && !isEmailValid && (
-            <p className="text-xs text-destructive">Invalid email</p>
+            <p id="email-error" className="text-xs text-destructive">
+              Invalid email
+            </p>
           )}
 
-          <FieldDescription>
+          <FieldDescription id="email-description">
             We'll use this email to manage your account.
           </FieldDescription>
         </Field>
@@ -242,6 +255,7 @@ const Register = () => {
                 id="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
+                autoComplete="new-password"
                 value={userData.password}
                 onChange={handleChange}
                 disabled={isRegistering}
@@ -250,8 +264,11 @@ const Register = () => {
 
               <button
                 type="button"
-                onClick={() => setShowPassword((p) => !p)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                onClick={() => setShowPassword((prev) => !prev)}
+                disabled={isRegistering}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-md p-1 text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -285,29 +302,44 @@ const Register = () => {
               id="confirmPassword"
               type={showConfirm ? "text" : "password"}
               placeholder="Re-enter your password"
+              autoComplete="new-password"
               value={userData.confirmPassword}
               onChange={handleChange}
               disabled={isRegistering}
               aria-invalid={
                 userData.confirmPassword.trim() !== "" && !isPasswordMatch
               }
+              aria-describedby={
+                userData.confirmPassword.trim() !== "" && !isPasswordMatch
+                  ? "confirm-password-error"
+                  : "confirm-password-description"
+              }
               required
             />
 
             <button
               type="button"
-              onClick={() => setShowConfirm((p) => !p)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-muted-foreground transition-colors duration-150 hover:text-foreground"
+              onClick={() => setShowConfirm((prev) => !prev)}
+              disabled={isRegistering}
+              aria-label={
+                showConfirm
+                  ? "Hide confirmation password"
+                  : "Show confirmation password"
+              }
+              aria-pressed={showConfirm}
+              className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-md p-1 text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
             >
               {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
 
           {userData.confirmPassword.trim() !== "" && !isPasswordMatch && (
-            <p className="text-xs text-destructive">Passwords do not match</p>
+            <p id="confirm-password-error" className="text-xs text-destructive">
+              Passwords do not match
+            </p>
           )}
 
-          <FieldDescription>
+          <FieldDescription id="confirm-password-description">
             Re-enter your password to confirm.
           </FieldDescription>
         </Field>
@@ -332,6 +364,7 @@ const Register = () => {
             variant="secondary"
             type="button"
             onClick={() => navigate("/")}
+            disabled={isRegistering}
             className="w-full cursor-pointer"
           >
             Cancel
@@ -342,7 +375,9 @@ const Register = () => {
       <p className="text-center text-sm text-muted-foreground">
         Already have an account?{" "}
         <Button
+          type="button"
           onClick={() => navigate("/auth/login")}
+          disabled={isRegistering}
           variant="link"
           className="cursor-pointer"
         >

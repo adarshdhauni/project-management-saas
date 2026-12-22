@@ -8,6 +8,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useForgotPasswordMutation } from "@/features/auth/authApi";
 import focusField from "@/utils/focus-field.utils";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const ForgotPassword = () => {
   const navigate = useNavigate();
@@ -19,11 +20,14 @@ const ForgotPassword = () => {
   const [forgotPassword, { isLoading: isSending }] =
     useForgotPasswordMutation();
 
-  const handleChange = (e) => {
-    setUserData((prev) => ({ ...prev, [e.target.id]: e.target.value }));
-  };
-
   const isEmailValid = /\S+@\S+\.\S+/.test(userData.email);
+
+  const handleChange = (e) => {
+    setUserData((prev) => ({
+      ...prev,
+      [e.target.id]: e.target.value,
+    }));
+  };
 
   const validateForm = () => {
     const { email } = userData;
@@ -33,7 +37,7 @@ const ForgotPassword = () => {
       return "Enter your email";
     }
 
-    if (!/\S+@\S+\.\S+/.test(email)) {
+    if (!isEmailValid) {
       focusField("email");
       return "Invalid email format";
     }
@@ -56,20 +60,23 @@ const ForgotPassword = () => {
     }
 
     try {
-      await forgotPassword(userData).unwrap();
+      await forgotPassword({
+        email: userData.email.trim(),
+      }).unwrap();
 
       toast.add({
         type: "success",
-        title: "Reset link sent to your email 🎉",
+        title: "Reset link sent to your email",
       });
 
       setUserData({
         email: "",
       });
-    } catch (err) {
+    } catch (error) {
       toast.add({
         type: "error",
-        title: err?.data?.message || "Something went wrong",
+        title: "Unable to send reset link",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }
@@ -87,7 +94,7 @@ const ForgotPassword = () => {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-10">
+      <form onSubmit={handleSubmit} noValidate className="space-y-10">
         <Field
           data-disabled={isSending}
           data-invalid={!isEmailValid && userData.email.trim() !== ""}
@@ -105,14 +112,21 @@ const ForgotPassword = () => {
             onChange={handleChange}
             disabled={isSending}
             aria-invalid={!isEmailValid && userData.email.trim() !== ""}
+            aria-describedby={
+              !isEmailValid && userData.email.trim() !== ""
+                ? "email-error"
+                : "email-description"
+            }
             required
           />
 
           {userData.email.trim() !== "" && !isEmailValid && (
-            <p className="text-xs text-destructive">Invalid email</p>
+            <p id="email-error" className="text-xs text-destructive">
+              Invalid email
+            </p>
           )}
 
-          <FieldDescription>
+          <FieldDescription id="email-description">
             Enter the email associated with your account.
           </FieldDescription>
         </Field>
@@ -137,6 +151,7 @@ const ForgotPassword = () => {
             variant="secondary"
             type="button"
             onClick={() => navigate("/auth/login")}
+            disabled={isSending}
             className="w-full cursor-pointer"
           >
             Cancel

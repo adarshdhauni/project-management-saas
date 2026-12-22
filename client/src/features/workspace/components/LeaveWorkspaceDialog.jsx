@@ -15,6 +15,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 
 import { useLeaveWorkspaceMutation } from "../workspaceApi";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const LeaveWorkspaceDialog = ({
   isLeaveDialogOpen,
@@ -44,15 +45,24 @@ const LeaveWorkspaceDialog = ({
     } catch (error) {
       toast.add({
         type: "error",
-        title:
-          error?.data?.message || "Something went wrong. Please try again.",
+        title: "Failed to leave workspace",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }
   };
 
   return (
-    <Dialog open={isLeaveDialogOpen} onOpenChange={setIsLeaveDialogOpen}>
+    <Dialog
+      open={isLeaveDialogOpen}
+      onOpenChange={(nextOpen) => {
+        if (isLeaving) {
+          return;
+        }
+
+        setIsLeaveDialogOpen(nextOpen);
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Leave workspace?</DialogTitle>

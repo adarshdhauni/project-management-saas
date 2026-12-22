@@ -3,14 +3,16 @@ import React from "react";
 
 import { Button } from "@/components/ui/button";
 import getWorkspaceInitials from "@/utils/workspace-initials.utils";
+import WorkspaceIcon from "./WorkspaceIcon";
 
 const WorkspaceHeader = ({ workspace, handleCreateProject }) => {
   return (
     <section className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex min-w-0 items-center gap-4">
-        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-base font-semibold text-primary-foreground">
-          {getWorkspaceInitials(workspace.name)}
-        </div>
+        <WorkspaceIcon
+          workspace={workspace}
+          className="size-12 rounded-xl text-base font-semibold bg-primary text-primary-foreground"
+        />
 
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">

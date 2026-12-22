@@ -26,13 +26,13 @@ import { clearCredentials } from "@/features/auth/authSlice";
 import CreateWorkspaceDialog from "@/features/workspace/components/CreateWorkspaceDialog";
 import { useGetWorkspacesQuery } from "@/features/workspace/workspaceApi";
 import getUserInitials from "@/utils/user-initials.utils";
-import getWorkspaceInitials from "@/utils/workspace-initials.utils";
 
 import ThemeToggle from "../common/ThemeToggle";
 import { Skeleton } from "../ui/skeleton";
 import { Spinner } from "../ui/spinner";
 import { toast } from "../ui/toast";
 import NotificationMenu from "./NotificationMenu";
+import WorkspaceIcon from "@/features/workspace/components/WorkspaceIcon";
 
 const AuthenticatedNavbar = () => {
   const location = useLocation();
@@ -183,13 +183,10 @@ const AuthenticatedNavbar = () => {
                   />
                 }
               >
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-foreground/70">
-                  {currentWorkspace ? (
-                    getWorkspaceInitials(currentWorkspace.name)
-                  ) : (
-                    <Building2 className="h-3.5 w-3.5" />
-                  )}
-                </div>
+                <WorkspaceIcon
+                  workspace={currentWorkspace}
+                  className="h-6 w-6 rounded-md text-[10px] font-semibold"
+                />
 
                 <span className="hidden truncate sm:block">
                   {currentWorkspace?.name ?? "Select workspace"}
@@ -214,9 +211,10 @@ const AuthenticatedNavbar = () => {
                         onClick={() => handleWorkspaceSelect(workspace._id)}
                         className="cursor-pointer gap-2 rounded-lg px-2.5 py-2"
                       >
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted text-[11px] font-semibold text-foreground/70">
-                          {getWorkspaceInitials(workspace.name)}
-                        </div>
+                        <WorkspaceIcon
+                          workspace={workspace}
+                          className="h-7 w-7 rounded-md text-[11px] font-semibold"
+                        />
 
                         <span className="min-w-0 flex-1 truncate">
                           {workspace.name}

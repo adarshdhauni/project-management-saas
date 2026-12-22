@@ -334,11 +334,11 @@ const ProjectDetailPage = () => {
     setIsTaskDialogOpen(true);
   };
 
-  if (isProjectLoading && !project) {
+  if (isProjectLoading && !project && !isRetryingProject) {
     return <ProjectDetailSkeleton />;
   }
 
-  if (!project) {
+  if (!project || isRetryingProject) {
     return (
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <ErrorState
