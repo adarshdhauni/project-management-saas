@@ -7,7 +7,7 @@ import {
   Trash2,
   UserRound,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Link,
   useNavigate,
@@ -106,18 +106,21 @@ const TaskDetailPage = () => {
     }
   };
 
-  const handleTargetCommentResolved = (page) => {
-    if (page !== commentPage) {
-      isTargetCommentNavigation.current = true;
-    }
+  const handleTargetCommentResolved = useCallback(
+    (page) => {
+      if (page !== commentPage) {
+        isTargetCommentNavigation.current = true;
+      }
 
-    setCommentPage(page);
+      setCommentPage(page);
 
-    const nextSearchParams = new URLSearchParams(searchParams);
-    nextSearchParams.delete("commentId");
+      const nextSearchParams = new URLSearchParams(searchParams);
+      nextSearchParams.delete("commentId");
 
-    setSearchParams(nextSearchParams, { replace: true });
-  };
+      setSearchParams(nextSearchParams, { replace: true });
+    },
+    [commentPage, searchParams, setSearchParams],
+  );
 
   if (isLoading && !task && !isRetryingTask) {
     return (

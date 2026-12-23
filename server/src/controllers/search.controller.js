@@ -3,7 +3,7 @@ import ApiResponse from "../utils/ApiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
 const globalSearch = asyncHandler(async (req, res) => {
-  const results = await searchService.globalSearch(req.user._id, req.query.q);
+  const results = await searchService.globalSearch(req.user._id, req.validatedQuery.q);
 
   return res
     .status(200)
