@@ -224,6 +224,36 @@ const findAllByWorkspace = async (workspaceId, filters = {}, options = {}) => {
   };
 };
 
+const searchByTitleOrDescription = (query, workspaceIds, limit = 5) => {
+  const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  return Project.distinct("_id", {
+    workspace: { $in: workspaceIds },
+  }).then((projectIds) => {
+    if (!projectIds.length) return [];
+
+    return Task.find({
+      project: { $in: projectIds },
+      $or: [
+        { title: { $regex: escapedQuery, $options: "i" } },
+        { description: { $regex: escapedQuery, $options: "i" } },
+      ],
+    })
+      .select("title description status priority project dueDate")
+      .populate({
+        path: "project",
+        select: "name workspace",
+        populate: {
+          path: "workspace",
+          select: "name",
+        },
+      })
+      .sort({ updatedAt: -1 })
+      .limit(limit)
+      .lean();
+  });
+};
+
 const taskRepository = {
   create,
   findById,
@@ -234,6 +264,7 @@ const taskRepository = {
   deleteById,
   countByWorkspace,
   findAllByWorkspace,
+  searchByTitleOrDescription
 };
 
 export default taskRepository;

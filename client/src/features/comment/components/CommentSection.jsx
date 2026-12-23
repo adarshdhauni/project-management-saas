@@ -5,7 +5,7 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 
 import ErrorState from "@/components/feedback/error/ErrorState";
@@ -39,6 +39,8 @@ const CommentSection = ({
   workspaceId,
   commentPage,
   setCommentPage,
+  targetCommentId,
+  onTargetCommentResolved,
 }) => {
   const currentUser = useSelector((state) => state.auth.user);
 
@@ -48,6 +50,11 @@ const CommentSection = ({
   const [editingCommentId, setEditingCommentId] = useState(null);
   const [editingContent, setEditingContent] = useState("");
   const [isRetryingComments, setIsRetryingComments] = useState(false);
+
+  const targetCommentRef = useRef(null);
+  const handledTargetCommentRef = useRef(null);
+
+  const [highlightedCommentId, setHighlightedCommentId] = useState(null);
 
   const { data: membershipData } = useGetMyWorkspaceMembershipQuery(
     workspaceId,
@@ -68,10 +75,9 @@ const CommentSection = ({
       taskId,
       page: commentPage,
       limit: 20,
+      commentId: targetCommentId || undefined,
     },
-    {
-      skip: !taskId,
-    },
+    { skip: !taskId },
   );
 
   const [createComment, { isLoading: isCreatingComment }] =
@@ -84,6 +90,56 @@ const CommentSection = ({
   const currentUserRole = membershipData?.data?.role;
   const comments = commentsData?.data?.comments ?? [];
   const commentPagination = commentsData?.data?.pagination;
+
+  useEffect(() => {
+    if (!targetCommentId) return;
+
+    if (
+      isCommentsLoading ||
+      isCommentsFetching ||
+      isCommentsError ||
+      !commentPagination
+    ) {
+      return;
+    }
+
+    const targetComment = comments.find(
+      (comment) => comment._id === targetCommentId,
+    );
+
+    if (!targetComment) return;
+
+    if (handledTargetCommentRef.current === targetCommentId) return;
+
+    handledTargetCommentRef.current = targetCommentId;
+
+    setHighlightedCommentId(targetCommentId);
+
+    targetCommentRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+
+    onTargetCommentResolved?.(commentPagination.page);
+  }, [
+    targetCommentId,
+    comments,
+    commentPagination,
+    isCommentsLoading,
+    isCommentsFetching,
+    isCommentsError,
+    onTargetCommentResolved,
+  ]);
+
+  useEffect(() => {
+    if (!highlightedCommentId) return;
+
+    const timeout = setTimeout(() => {
+      setHighlightedCommentId(null);
+    }, 3000);
+
+    return () => clearTimeout(timeout);
+  }, [highlightedCommentId]);
 
   const handleCommentsRetry = async () => {
     if (!taskId) return;
@@ -279,7 +335,17 @@ const CommentSection = ({
                 const isEditing = editingCommentId === comment._id;
 
                 return (
-                  <div key={comment._id} className="flex gap-3">
+                  <div
+                    key={comment._id}
+                    ref={
+                      comment._id === targetCommentId ? targetCommentRef : null
+                    }
+                    className={`flex gap-3 rounded-lg transition-colors duration-300 ${
+                      highlightedCommentId === comment._id
+                        ? "bg-primary/5 ring-2 ring-primary/40"
+                        : ""
+                    }`}
+                  >
                     <Avatar className="size-9 shrink-0">
                       <AvatarImage
                         src={comment.user?.avatar ?? undefined}

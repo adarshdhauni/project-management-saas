@@ -8,7 +8,12 @@ import {
   UserRound,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 
 import ErrorState from "@/components/feedback/error/ErrorState";
 import { Badge } from "@/components/ui/badge";
@@ -32,6 +37,9 @@ const TaskDetailPage = () => {
   const { workspaceId, projectId, taskId } = useParams();
   const navigate = useNavigate();
 
+  const [searchParams, setSearchParams] = useSearchParams();
+  const targetCommentId = searchParams.get("commentId");
+
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isRetryingTask, setIsRetryingTask] = useState(false);
@@ -39,6 +47,8 @@ const TaskDetailPage = () => {
 
   const commentsRef = useRef(null);
   const previousCommentPage = useRef(commentPage);
+
+  const isTargetCommentNavigation = useRef(false);
 
   const { data, isLoading, isFetching, isError, error, refetch } =
     useGetTaskByIdQuery(taskId, {
@@ -49,6 +59,11 @@ const TaskDetailPage = () => {
     if (previousCommentPage.current === commentPage) return;
 
     previousCommentPage.current = commentPage;
+
+    if (isTargetCommentNavigation.current) {
+      isTargetCommentNavigation.current = false;
+      return;
+    }
 
     commentsRef.current?.scrollIntoView({
       behavior: "smooth",
@@ -89,6 +104,19 @@ const TaskDetailPage = () => {
     } finally {
       setIsRetryingTask(false);
     }
+  };
+
+  const handleTargetCommentResolved = (page) => {
+    if (page !== commentPage) {
+      isTargetCommentNavigation.current = true;
+    }
+
+    setCommentPage(page);
+
+    const nextSearchParams = new URLSearchParams(searchParams);
+    nextSearchParams.delete("commentId");
+
+    setSearchParams(nextSearchParams, { replace: true });
   };
 
   if (isLoading && !task && !isRetryingTask) {
@@ -313,6 +341,8 @@ const TaskDetailPage = () => {
             workspaceId={workspaceId}
             commentPage={commentPage}
             setCommentPage={setCommentPage}
+            targetCommentId={targetCommentId}
+            onTargetCommentResolved={handleTargetCommentResolved}
           />
         </div>
       </div>

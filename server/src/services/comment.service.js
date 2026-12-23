@@ -94,9 +94,26 @@ const getComments = async (userId, taskId, filters = {}) => {
     throw new ApiError(403, "You do not have access to this workspace.");
   }
 
-  const result = await commentRepository.findAllByTask(taskId, filters);
+  const { page = 1, limit = 20, commentId } = filters;
 
-  return result;
+  let targetPage = page;
+
+  if (commentId) {
+    targetPage = await commentRepository.findPageForComment(
+      taskId,
+      commentId,
+      limit,
+    );
+
+    if (targetPage === null) {
+      throw new ApiError(404, "Comment not found.");
+    }
+  }
+
+  return commentRepository.findAllByTask(taskId, {
+    page: targetPage,
+    limit,
+  });
 };
 
 const getCommentById = async (userId, commentId) => {

@@ -12,11 +12,12 @@ const commentApi = apiSlice.injectEndpoints({
     }),
 
     getTaskComments: builder.query({
-      query: ({ taskId, page = 1, limit = 20 }) => ({
+      query: ({ taskId, page = 1, limit = 20, commentId }) => ({
         url: `/api/v1/tasks/${taskId}/comments`,
         params: {
           page,
           limit,
+          ...(commentId ? { commentId } : {}),
         },
       }),
       providesTags: ["Comment"],

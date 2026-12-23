@@ -1,5 +1,4 @@
 import {
-  Building2,
   Check,
   ChevronDown,
   LayoutDashboard,
@@ -10,7 +9,7 @@ import {
   Settings,
   User,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -33,6 +32,7 @@ import { Spinner } from "../ui/spinner";
 import { toast } from "../ui/toast";
 import NotificationMenu from "./NotificationMenu";
 import WorkspaceIcon from "@/features/workspace/components/WorkspaceIcon";
+import GlobalSearchDialog from "./GlobalSearchDialog";
 
 const AuthenticatedNavbar = () => {
   const location = useLocation();
@@ -42,6 +42,7 @@ const AuthenticatedNavbar = () => {
   const user = useSelector((state) => state.auth.user);
 
   const [isCreateWorkspaceOpen, setIsCreateWorkspaceOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   const [isRetryingWorkspaces, setIsRetryingWorkspaces] = useState(false);
 
@@ -66,6 +67,25 @@ const AuthenticatedNavbar = () => {
 
   const isDashboardHome = location.pathname === "/dashboard";
 
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.key.toLowerCase() === "k" &&
+        !e.repeat
+      ) {
+        e.preventDefault();
+        setIsSearchOpen(true);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
   const handleRetryWorkspaces = async () => {
     setIsRetryingWorkspaces(true);
 
@@ -74,6 +94,44 @@ const AuthenticatedNavbar = () => {
     } catch {
     } finally {
       setIsRetryingWorkspaces(false);
+    }
+  };
+
+  const handleSearchResult = (type, item, membership) => {
+    switch (type) {
+      case "workspace": {
+        navigate(`/dashboard/workspaces/${item._id}`);
+        break;
+      }
+
+      case "project": {
+        navigate(
+          `/dashboard/workspaces/${item.workspace._id}/projects/${item._id}`,
+        );
+        break;
+      }
+
+      case "task": {
+        navigate(
+          `/dashboard/workspaces/${item.project.workspace._id}/projects/${item.project._id}/tasks/${item._id}`,
+        );
+        break;
+      }
+
+      case "member": {
+        navigate(`/dashboard/workspaces/${membership.workspaceId}/members`);
+        break;
+      }
+
+      case "comment": {
+        navigate(
+          `/dashboard/workspaces/${item.workspace._id}/projects/${item.project._id}/tasks/${item.task._id}?commentId=${item._id}`,
+        );
+        break;
+      }
+
+      default:
+        break;
     }
   };
 
@@ -251,6 +309,9 @@ const AuthenticatedNavbar = () => {
           <button
             type="button"
             aria-label="Search"
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Control+K Meta+K"
+            onClick={() => setIsSearchOpen(true)}
             className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:h-9 sm:w-auto sm:gap-2 sm:border sm:border-border sm:bg-muted/40 sm:px-3"
           >
             <Search className="h-4 w-4" />
@@ -258,7 +319,7 @@ const AuthenticatedNavbar = () => {
             <span className="hidden text-sm sm:inline">Search</span>
 
             <kbd className="ml-2 hidden rounded border border-border bg-card px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground lg:inline">
-              ⌘ K
+              Ctrl K
             </kbd>
           </button>
 
@@ -341,6 +402,12 @@ const AuthenticatedNavbar = () => {
       <CreateWorkspaceDialog
         open={isCreateWorkspaceOpen}
         onOpenChange={setIsCreateWorkspaceOpen}
+      />
+
+      <GlobalSearchDialog
+        open={isSearchOpen}
+        onOpenChange={setIsSearchOpen}
+        onSelectResult={handleSearchResult}
       />
     </header>
   );

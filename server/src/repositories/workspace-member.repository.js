@@ -113,9 +113,9 @@ const findAllByWorkspace = async (workspaceId, filters = {}, options = {}) => {
 };
 
 const findAllByUser = (userId, options = {}) => {
-  return WorkspaceMember.find({ user: userId }, null, options).populate(
-    "workspace",
-  );
+  return WorkspaceMember.find({ user: userId }, "workspace role", options)
+    .populate("workspace", "name")
+    .lean();
 };
 
 const updateById = (memberId, updateData, options = {}) => {
@@ -148,6 +148,78 @@ const countByWorkspace = (workspaceId, options = {}) => {
   );
 };
 
+const searchMembers = (query, workspaceIds, limit = 5) => {
+  const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  const pipeline = [
+    {
+      $match: {
+        workspace: { $in: workspaceIds },
+      },
+    },
+    {
+      $lookup: {
+        from: "users",
+        localField: "user",
+        foreignField: "_id",
+        as: "user",
+      },
+    },
+    { $unwind: "$user" },
+    {
+      $match: {
+        $or: [
+          { "user.name": { $regex: escapedQuery, $options: "i" } },
+          { "user.email": { $regex: escapedQuery, $options: "i" } },
+        ],
+      },
+    },
+    {
+      $lookup: {
+        from: "workspaces",
+        localField: "workspace",
+        foreignField: "_id",
+        as: "workspace",
+      },
+    },
+    { $unwind: "$workspace" },
+    {
+      $sort: {
+        "user.name": 1,
+        "workspace.name": 1,
+      },
+    },
+    {
+      $group: {
+        _id: "$user._id",
+        name: { $first: "$user.name" },
+        email: { $first: "$user.email" },
+        avatar: { $first: "$user.avatar" },
+        memberships: {
+          $push: {
+            workspaceId: "$workspace._id",
+            workspaceName: "$workspace.name",
+            role: "$role",
+          },
+        },
+      },
+    },
+    { $sort: { name: 1 } },
+    { $limit: limit },
+    {
+      $project: {
+        _id: 1,
+        name: 1,
+        email: 1,
+        avatar: 1,
+        memberships: 1,
+      },
+    },
+  ];
+
+  return WorkspaceMember.aggregate(pipeline);
+};
+
 const workspaceMemberRepository = {
   create,
   findById,
@@ -159,6 +231,7 @@ const workspaceMemberRepository = {
   deleteById,
   deleteAllByWorkspace,
   countByWorkspace,
+  searchMembers
 };
 
 export default workspaceMemberRepository;

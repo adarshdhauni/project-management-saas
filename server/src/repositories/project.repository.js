@@ -151,6 +151,23 @@ const restoreById = (projectId, options = {}) => {
   );
 };
 
+const searchByNameOrDescription = (query, workspaceIds, limit = 5) => {
+  const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  return Project.find({
+    workspace: { $in: workspaceIds },
+    $or: [
+      { name: { $regex: escapedQuery, $options: "i" } },
+      { description: { $regex: escapedQuery, $options: "i" } },
+    ],
+  })
+    .select("name description workspace")
+    .populate("workspace", "name")
+    .sort({ updatedAt: -1 })
+    .limit(limit)
+    .lean();
+};
+
 const projectRepository = {
   create,
   findById,
@@ -163,6 +180,7 @@ const projectRepository = {
   findRecentByWorkspace,
   archiveById,
   restoreById,
+  searchByNameOrDescription
 };
 
 export default projectRepository;
