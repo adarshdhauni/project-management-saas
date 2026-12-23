@@ -7,6 +7,7 @@ import WorkspaceIcon from "@/features/workspace/components/WorkspaceIcon";
 
 import { useUpdateWorkspaceMutation } from "@/features/workspace/workspaceApi";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
