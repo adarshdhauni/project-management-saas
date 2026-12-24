@@ -83,10 +83,41 @@ const deleteById = (commentId, options = {}) => {
 const searchByContent = (query, workspaceIds, limit = 5) => {
   const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-  const pipeline = [
+  return Comment.aggregate([
     {
       $match: {
         content: { $regex: escapedQuery, $options: "i" },
+      },
+    },
+    {
+      $addFields: {
+        relevanceScore: {
+          $switch: {
+            branches: [
+              {
+                case: {
+                  $regexMatch: {
+                    input: "$content",
+                    regex: `^${escapedQuery}$`,
+                    options: "i",
+                  },
+                },
+                then: 3,
+              },
+              {
+                case: {
+                  $regexMatch: {
+                    input: "$content",
+                    regex: `^${escapedQuery}`,
+                    options: "i",
+                  },
+                },
+                then: 2,
+              },
+            ],
+            default: 1,
+          },
+        },
       },
     },
     {
@@ -130,11 +161,16 @@ const searchByContent = (query, workspaceIds, limit = 5) => {
       },
     },
     { $unwind: "$user" },
-    { $sort: { createdAt: -1 } },
+    {
+      $sort: {
+        relevanceScore: -1,
+        createdAt: -1,
+        _id: 1,
+      },
+    },
     { $limit: limit },
     {
       $project: {
-        _id: 1,
         content: 1,
         createdAt: 1,
         user: {
@@ -156,9 +192,7 @@ const searchByContent = (query, workspaceIds, limit = 5) => {
         },
       },
     },
-  ];
-
-  return Comment.aggregate(pipeline);
+  ]);
 };
 
 const commentRepository = {

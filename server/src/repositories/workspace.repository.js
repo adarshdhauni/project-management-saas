@@ -42,16 +42,63 @@ const deleteById = (workspaceId, options = {}) => {
   return Workspace.findByIdAndDelete(workspaceId, options);
 };
 
+
 const searchByName = (query, workspaceIds, limit = 5) => {
   const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-  return Workspace.find({
-    _id: { $in: workspaceIds },
-    name: { $regex: escapedQuery, $options: "i" },
-  })
-    .select("name slug logo")
-    .limit(limit)
-    .lean();
+  return Workspace.aggregate([
+    {
+      $match: {
+        _id: { $in: workspaceIds },
+        name: { $regex: escapedQuery, $options: "i" },
+      },
+    },
+    {
+      $addFields: {
+        relevanceScore: {
+          $switch: {
+            branches: [
+              {
+                case: {
+                  $regexMatch: {
+                    input: "$name",
+                    regex: `^${escapedQuery}$`,
+                    options: "i",
+                  },
+                },
+                then: 3,
+              },
+              {
+                case: {
+                  $regexMatch: {
+                    input: "$name",
+                    regex: `^${escapedQuery}`,
+                    options: "i",
+                  },
+                },
+                then: 2,
+              },
+            ],
+            default: 1,
+          },
+        },
+      },
+    },
+    {
+      $sort: {
+        relevanceScore: -1,
+        name: 1,
+      },
+    },
+    { $limit: limit },
+    {
+      $project: {
+        name: 1,
+        slug: 1,
+        logo: 1,
+      },
+    },
+  ]);
 };
 
 const workspaceRepository = {
@@ -62,7 +109,7 @@ const workspaceRepository = {
   findAllByOwner,
   updateById,
   deleteById,
-  searchByName
+  searchByName,
 };
 
 export default workspaceRepository;

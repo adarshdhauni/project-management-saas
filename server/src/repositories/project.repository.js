@@ -154,18 +154,93 @@ const restoreById = (projectId, options = {}) => {
 const searchByNameOrDescription = (query, workspaceIds, limit = 5) => {
   const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-  return Project.find({
-    workspace: { $in: workspaceIds },
-    $or: [
-      { name: { $regex: escapedQuery, $options: "i" } },
-      { description: { $regex: escapedQuery, $options: "i" } },
-    ],
-  })
-    .select("name description workspace")
-    .populate("workspace", "name")
-    .sort({ updatedAt: -1 })
-    .limit(limit)
-    .lean();
+  return Project.aggregate([
+    {
+      $match: {
+        workspace: { $in: workspaceIds },
+        $or: [
+          { name: { $regex: escapedQuery, $options: "i" } },
+          { description: { $regex: escapedQuery, $options: "i" } },
+        ],
+      },
+    },
+    {
+      $addFields: {
+        relevanceScore: {
+          $switch: {
+            branches: [
+              {
+                case: {
+                  $regexMatch: {
+                    input: "$name",
+                    regex: `^${escapedQuery}$`,
+                    options: "i",
+                  },
+                },
+                then: 5,
+              },
+              {
+                case: {
+                  $regexMatch: {
+                    input: "$name",
+                    regex: `^${escapedQuery}`,
+                    options: "i",
+                  },
+                },
+                then: 4,
+              },
+              {
+                case: {
+                  $regexMatch: {
+                    input: "$name",
+                    regex: escapedQuery,
+                    options: "i",
+                  },
+                },
+                then: 3,
+              },
+              {
+                case: {
+                  $regexMatch: {
+                    input: { $ifNull: ["$description", ""] },
+                    regex: `^${escapedQuery}`,
+                    options: "i",
+                  },
+                },
+                then: 2,
+              },
+            ],
+            default: 1,
+          },
+        },
+      },
+    },
+    {
+      $sort: {
+        relevanceScore: -1,
+        updatedAt: -1,
+        _id: 1,
+      },
+    },
+    {
+      $project: {
+        name: 1,
+        description: 1,
+        workspace: 1,
+      },
+    },
+    {
+      $lookup: {
+        from: "workspaces",
+        localField: "workspace",
+        foreignField: "_id",
+        pipeline: [{ $project: { name: 1 } }],
+        as: "workspace",
+      },
+    },
+    { $unwind: "$workspace" },
+    { $limit: limit },
+  ]);
 };
 
 const projectRepository = {
@@ -180,7 +255,7 @@ const projectRepository = {
   findRecentByWorkspace,
   archiveById,
   restoreById,
-  searchByNameOrDescription
+  searchByNameOrDescription,
 };
 
 export default projectRepository;

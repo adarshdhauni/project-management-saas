@@ -151,7 +151,7 @@ const countByWorkspace = (workspaceId, options = {}) => {
 const searchMembers = (query, workspaceIds, limit = 5) => {
   const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-  const pipeline = [
+  return WorkspaceMember.aggregate([
     {
       $match: {
         workspace: { $in: workspaceIds },
@@ -175,6 +175,67 @@ const searchMembers = (query, workspaceIds, limit = 5) => {
       },
     },
     {
+      $addFields: {
+        relevanceScore: {
+          $switch: {
+            branches: [
+              {
+                case: {
+                  $regexMatch: {
+                    input: { $ifNull: ["$user.name", ""] },
+                    regex: `^${escapedQuery}$`,
+                    options: "i",
+                  },
+                },
+                then: 5,
+              },
+              {
+                case: {
+                  $regexMatch: {
+                    input: { $ifNull: ["$user.name", ""] },
+                    regex: `^${escapedQuery}`,
+                    options: "i",
+                  },
+                },
+                then: 4,
+              },
+              {
+                case: {
+                  $regexMatch: {
+                    input: { $ifNull: ["$user.name", ""] },
+                    regex: escapedQuery,
+                    options: "i",
+                  },
+                },
+                then: 3,
+              },
+              {
+                case: {
+                  $regexMatch: {
+                    input: { $ifNull: ["$user.email", ""] },
+                    regex: `^${escapedQuery}$`,
+                    options: "i",
+                  },
+                },
+                then: 2,
+              },
+              {
+                case: {
+                  $regexMatch: {
+                    input: { $ifNull: ["$user.email", ""] },
+                    regex: `^${escapedQuery}`,
+                    options: "i",
+                  },
+                },
+                then: 1,
+              },
+            ],
+            default: 0,
+          },
+        },
+      },
+    },
+    {
       $lookup: {
         from: "workspaces",
         localField: "workspace",
@@ -185,7 +246,6 @@ const searchMembers = (query, workspaceIds, limit = 5) => {
     { $unwind: "$workspace" },
     {
       $sort: {
-        "user.name": 1,
         "workspace.name": 1,
       },
     },
@@ -195,6 +255,7 @@ const searchMembers = (query, workspaceIds, limit = 5) => {
         name: { $first: "$user.name" },
         email: { $first: "$user.email" },
         avatar: { $first: "$user.avatar" },
+        relevanceScore: { $max: "$relevanceScore" },
         memberships: {
           $push: {
             workspaceId: "$workspace._id",
@@ -204,20 +265,23 @@ const searchMembers = (query, workspaceIds, limit = 5) => {
         },
       },
     },
-    { $sort: { name: 1 } },
+    {
+      $sort: {
+        relevanceScore: -1,
+        name: 1,
+        _id: 1,
+      },
+    },
     { $limit: limit },
     {
       $project: {
-        _id: 1,
         name: 1,
         email: 1,
         avatar: 1,
         memberships: 1,
       },
     },
-  ];
-
-  return WorkspaceMember.aggregate(pipeline);
+  ]);
 };
 
 const workspaceMemberRepository = {
@@ -231,7 +295,7 @@ const workspaceMemberRepository = {
   deleteById,
   deleteAllByWorkspace,
   countByWorkspace,
-  searchMembers
+  searchMembers,
 };
 
 export default workspaceMemberRepository;

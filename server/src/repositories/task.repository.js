@@ -224,34 +224,135 @@ const findAllByWorkspace = async (workspaceId, filters = {}, options = {}) => {
   };
 };
 
-const searchByTitleOrDescription = (query, workspaceIds, limit = 5) => {
+const searchByTitleOrDescription = async (query, workspaceIds, limit = 5) => {
   const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-  return Project.distinct("_id", {
+  const projectIds = await Project.distinct("_id", {
     workspace: { $in: workspaceIds },
-  }).then((projectIds) => {
-    if (!projectIds.length) return [];
-
-    return Task.find({
-      project: { $in: projectIds },
-      $or: [
-        { title: { $regex: escapedQuery, $options: "i" } },
-        { description: { $regex: escapedQuery, $options: "i" } },
-      ],
-    })
-      .select("title description status priority project dueDate")
-      .populate({
-        path: "project",
-        select: "name workspace",
-        populate: {
-          path: "workspace",
-          select: "name",
-        },
-      })
-      .sort({ updatedAt: -1 })
-      .limit(limit)
-      .lean();
   });
+
+  if (!projectIds.length) return [];
+
+  return Task.aggregate([
+    {
+      $match: {
+        project: { $in: projectIds },
+        $or: [
+          { title: { $regex: escapedQuery, $options: "i" } },
+          { description: { $regex: escapedQuery, $options: "i" } },
+        ],
+      },
+    },
+    {
+      $addFields: {
+        relevanceScore: {
+          $switch: {
+            branches: [
+              {
+                case: {
+                  $regexMatch: {
+                    input: "$title",
+                    regex: `^${escapedQuery}$`,
+                    options: "i",
+                  },
+                },
+                then: 5,
+              },
+              {
+                case: {
+                  $regexMatch: {
+                    input: "$title",
+                    regex: `^${escapedQuery}`,
+                    options: "i",
+                  },
+                },
+                then: 4,
+              },
+              {
+                case: {
+                  $regexMatch: {
+                    input: "$title",
+                    regex: escapedQuery,
+                    options: "i",
+                  },
+                },
+                then: 3,
+              },
+              {
+                case: {
+                  $regexMatch: {
+                    input: { $ifNull: ["$description", ""] },
+                    regex: `^${escapedQuery}`,
+                    options: "i",
+                  },
+                },
+                then: 2,
+              },
+            ],
+            default: 1,
+          },
+        },
+      },
+    },
+    {
+      $sort: {
+        relevanceScore: -1,
+        updatedAt: -1,
+        _id: 1,
+      },
+    },
+    {
+      $lookup: {
+        from: "projects",
+        localField: "project",
+        foreignField: "_id",
+        pipeline: [
+          {
+            $project: {
+              name: 1,
+              workspace: 1,
+            },
+          },
+          {
+            $lookup: {
+              from: "workspaces",
+              localField: "workspace",
+              foreignField: "_id",
+              pipeline: [
+                {
+                  $project: {
+                    name: 1,
+                  },
+                },
+              ],
+              as: "workspace",
+            },
+          },
+          { $unwind: "$workspace" },
+        ],
+        as: "project",
+      },
+    },
+    { $unwind: "$project" },
+    { $limit: limit },
+    {
+      $project: {
+        title: 1,
+        description: 1,
+        status: 1,
+        priority: 1,
+        dueDate: 1,
+        project: {
+          _id: "$project._id",
+          name: "$project.name",
+          workspace: {
+            _id: "$project.workspace._id",
+            name: "$project.workspace.name",
+          },
+        },
+      },
+    },
+  ]);
 };
 
 const taskRepository = {
@@ -264,7 +365,7 @@ const taskRepository = {
   deleteById,
   countByWorkspace,
   findAllByWorkspace,
-  searchByTitleOrDescription
+  searchByTitleOrDescription,
 };
 
 export default taskRepository;

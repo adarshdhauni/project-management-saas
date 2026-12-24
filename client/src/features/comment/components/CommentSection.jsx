@@ -340,10 +340,10 @@ const CommentSection = ({
                     ref={
                       comment._id === targetCommentId ? targetCommentRef : null
                     }
-                    className={`flex gap-3 rounded-lg transition-colors duration-300 ${
+                    className={`flex gap-3 rounded-xl border transition-all duration-300 ${
                       highlightedCommentId === comment._id
-                        ? "bg-primary/5 ring-2 ring-primary/40"
-                        : ""
+                        ? "border-primary/30 bg-primary/6 shadow-sm ring-2 ring-primary/15"
+                        : "border-transparent"
                     }`}
                   >
                     <Avatar className="size-9 shrink-0">
