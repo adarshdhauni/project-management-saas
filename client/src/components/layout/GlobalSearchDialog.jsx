@@ -4,7 +4,6 @@ import {
   FolderKanban,
   MessageSquare,
   Search,
-  Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -22,45 +21,12 @@ import { Skeleton } from "../ui/skeleton";
 import ErrorState from "../feedback/error/ErrorState";
 import { Button } from "../ui/button";
 import { useGlobalSearchQuery } from "@/features/search/searchApi";
-
-const EMPTY_RESULTS = {
-  workspaces: [],
-  projects: [],
-  tasks: [],
-  members: [],
-  comments: [],
-};
-
-const MIN_SEARCH_LENGTH = 2;
-const MAX_SEARCH_LENGTH = 100;
-
-const SEARCH_GROUPS = [
-  {
-    key: "workspaces",
-    label: "Workspaces",
-    icon: Building2,
-  },
-  {
-    key: "projects",
-    label: "Projects",
-    icon: FolderKanban,
-  },
-  {
-    key: "tasks",
-    label: "Tasks",
-    icon: CheckSquare,
-  },
-  {
-    key: "members",
-    label: "Members",
-    icon: Users,
-  },
-  {
-    key: "comments",
-    label: "Comments",
-    icon: MessageSquare,
-  },
-];
+import {
+  EMPTY_RESULTS,
+  MAX_SEARCH_LENGTH,
+  MIN_SEARCH_LENGTH,
+  SEARCH_GROUPS,
+} from "@/constants/search.constants";
 
 function SearchSection({ label, count, children }) {
   if (!count) return null;
@@ -131,7 +97,7 @@ function SearchEmptyState({ icon: Icon, title, description, children }) {
   );
 }
 
- function GlobalSearchDialog({ open, onOpenChange, onSelectResult }) {
+function GlobalSearchDialog({ open, onOpenChange, onSelectResult }) {
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [isRetrying, setIsRetrying] = useState(false);
@@ -160,7 +126,7 @@ function SearchEmptyState({ icon: Icon, title, description, children }) {
     trimmedQuery.length <= MAX_SEARCH_LENGTH;
 
   const isDebouncing = trimmedQuery !== normalizedDebouncedQuery;
-  const isSearching = isDebouncing || isLoading || isFetching;
+  const isSearching = isQueryValid && (isDebouncing || isLoading || isFetching);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -259,7 +225,7 @@ function SearchEmptyState({ icon: Icon, title, description, children }) {
                   variant="outline"
                   size="sm"
                   onClick={handleClearSearch}
-                  className="mt-4"
+                  className="mt-4 cursor-pointer"
                 >
                   Clear search
                 </Button>
@@ -463,4 +429,4 @@ function SearchEmptyState({ icon: Icon, title, description, children }) {
   );
 }
 
-export default GlobalSearchDialog
+export default GlobalSearchDialog;

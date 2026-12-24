@@ -1,23 +1,10 @@
-import {
-  Loader2,
-  MessageCircle,
-  MoreHorizontal,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+import { Loader2, MessageCircle } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 
 import ErrorState from "@/components/feedback/error/ErrorState";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
@@ -33,6 +20,7 @@ import getUserInitials from "@/utils/user-initials.utils";
 
 import CommentPagination from "./CommentPagination";
 import DeleteCommentDialog from "./DeleteCommentDialog";
+import CommentDropdown from "./CommentDropdown";
 
 const CommentSection = ({
   taskId,
@@ -44,18 +32,17 @@ const CommentSection = ({
 }) => {
   const currentUser = useSelector((state) => state.auth.user);
 
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [editingCommentId, setEditingCommentId] = useState(null);
   const [deletingCommentId, setDeletingCommentId] = useState(null);
   const [commentContent, setCommentContent] = useState("");
-  const [editingCommentId, setEditingCommentId] = useState(null);
   const [editingContent, setEditingContent] = useState("");
   const [isRetryingComments, setIsRetryingComments] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const targetCommentRef = useRef(null);
   const handledTargetCommentRef = useRef(null);
 
   const [highlightedCommentId, setHighlightedCommentId] = useState(null);
-
   const { data: membershipData } = useGetMyWorkspaceMembershipQuery(
     workspaceId,
     {
@@ -82,7 +69,6 @@ const CommentSection = ({
 
   const [createComment, { isLoading: isCreatingComment }] =
     useCreateCommentMutation();
-
   const [updateComment, { isLoading: isUpdatingComment }] =
     useUpdateCommentMutation();
 
@@ -277,7 +263,6 @@ const CommentSection = ({
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <Skeleton className="h-4 w-28 max-w-full" />
-
                         <Skeleton className="mt-1.5 h-3 w-20 max-w-full" />
                       </div>
 
@@ -294,7 +279,6 @@ const CommentSection = ({
                               : "w-4/5"
                         }`}
                       />
-
                       {index % 3 !== 2 && (
                         <Skeleton
                           className={`h-4 max-w-full ${
@@ -374,51 +358,14 @@ const CommentSection = ({
                         </div>
 
                         {(isAuthor || canDelete) && !isEditing && (
-                          <DropdownMenu>
-                            <DropdownMenuTrigger
-                              render={
-                                <button
-                                  type="button"
-                                  aria-label={`Actions for ${comment.user?.name ?? "user"}'s comment`}
-                                  className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                                />
-                              }
-                            >
-                              <MoreHorizontal className="size-4" />
-                            </DropdownMenuTrigger>
-
-                            <DropdownMenuContent
-                              align="end"
-                              className="w-44 rounded-xl p-1.5"
-                            >
-                              {isAuthor && (
-                                <DropdownMenuItem
-                                  onClick={() => handleStartEditing(comment)}
-                                  className="cursor-pointer gap-2 rounded-lg px-2.5 py-2"
-                                >
-                                  <Pencil className="size-4" />
-                                  <span>Edit comment</span>
-                                </DropdownMenuItem>
-                              )}
-
-                              {isAuthor && canDelete && (
-                                <DropdownMenuSeparator className="my-1.5" />
-                              )}
-
-                              {canDelete && (
-                                <DropdownMenuItem
-                                  onClick={() => {
-                                    setDeletingCommentId(comment._id);
-                                    setIsDeleteDialogOpen(true);
-                                  }}
-                                  className="cursor-pointer gap-2 rounded-lg px-2.5 py-2 text-destructive focus:text-destructive"
-                                >
-                                  <Trash2 className="size-4" />
-                                  <span>Delete comment</span>
-                                </DropdownMenuItem>
-                              )}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                          <CommentDropdown
+                            comment={comment}
+                            handleStartEditing={handleStartEditing}
+                            isAuthor={isAuthor}
+                            canDelete={canDelete}
+                            setDeletingCommentId={setDeletingCommentId}
+                            setIsDeleteDialogOpen={setIsDeleteDialogOpen}
+                          />
                         )}
                       </div>
 
