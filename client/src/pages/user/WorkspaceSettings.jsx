@@ -139,6 +139,8 @@ const WorkspaceSettings = () => {
         <GeneralSection
           workspaceId={workspaceId}
           logo={logo}
+          setSourceImage={setSourceImage}
+          setIsCropOpen={setIsCropOpen}
           name={name}
           setName={setName}
           description={description}

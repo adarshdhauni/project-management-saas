@@ -114,7 +114,7 @@ const findAllByWorkspace = async (workspaceId, filters = {}, options = {}) => {
 
 const findAllByUser = (userId, options = {}) => {
   return WorkspaceMember.find({ user: userId }, "workspace role", options)
-    .populate("workspace", "name")
+    .populate("workspace", "name description logo")
     .lean();
 };
 

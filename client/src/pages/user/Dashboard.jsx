@@ -152,8 +152,8 @@ const Dashboard = () => {
                           {workspace.name}
                         </h3>
 
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          Workspace
+                        <p className="mt-1 line-clamp-2 min-h-10 text-sm text-muted-foreground">
+                          {workspace.description || "No description provided."}
                         </p>
                       </div>
 

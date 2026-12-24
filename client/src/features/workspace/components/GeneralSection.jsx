@@ -15,6 +15,8 @@ const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const GeneralSection = ({
   workspaceId,
   logo,
+  setSourceImage,
+  setIsCropOpen,
   name,
   setName,
   description,
