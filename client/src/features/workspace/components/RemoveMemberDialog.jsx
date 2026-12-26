@@ -37,7 +37,7 @@ const RemoveMemberDialog = ({
       toast.add({
         type: "success",
         title: "Member removed",
-        description: `"${selectedMember.user?.name}" was removed from the workspace successfully.`,
+        description: `"${selectedMember.user?.name}" was removed from the workspace successfully`,
       });
 
       setIsRemoveDialogOpen(false);

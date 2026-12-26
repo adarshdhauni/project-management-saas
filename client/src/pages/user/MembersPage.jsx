@@ -1,34 +1,33 @@
+import { Search, UserPlus, Users } from "lucide-react";
 import {
-  MoreHorizontal,
-  Pencil,
-  Search,
-  Trash2,
-  UserPlus,
-  Users,
-} from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 
 import ErrorState from "@/components/feedback/error/ErrorState";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import InviteMemberDialog from "@/features/workspace/components/InviteMemberDialog";
 import MembersPagination from "@/features/workspace/components/MembersPagination";
-import RemoveMemberDialog from "@/features/workspace/components/RemoveMemberDialog";
-import UpdateMemberRoleDialog from "@/features/workspace/components/UpdateMemberRoleDialog";
 import { useGetWorkspaceMembersQuery } from "@/features/workspace/workspaceApi";
-import { formatRelativeTime } from "@/utils/date.utils";
-import getUserInitials from "@/utils/user-initials.utils";
+import MemberListItem from "@/features/workspace/components/MemberListItem";
+
+const InviteMemberDialog = lazy(
+  () => import("@/features/workspace/components/InviteMemberDialog"),
+);
+
+const RemoveMemberDialog = lazy(
+  () => import("@/features/workspace/components/RemoveMemberDialog"),
+);
+
+const UpdateMemberRoleDialog = lazy(
+  () => import("@/features/workspace/components/UpdateMemberRoleDialog"),
+);
 
 const MembersPage = () => {
   const { workspaceId } = useParams();
@@ -196,6 +195,16 @@ const MembersPage = () => {
     );
   };
 
+  const handleChangeMemberRole = useCallback((member) => {
+    setSelectedMember(member);
+    setIsUpdateMemberRoleDialogOpen(true);
+  }, []);
+
+  const handleRemoveMember = useCallback((member) => {
+    setSelectedMember(member);
+    setIsRemoveDialogOpen(true);
+  }, []);
+
   return (
     <div
       ref={membersRef}
@@ -306,107 +315,15 @@ const MembersPage = () => {
         ) : (
           <>
             <div className="divide-y divide-border">
-              {members.map((member) => {
-                const canChangeRole =
-                  currentUserRole === "owner" && member.role !== "owner";
-
-                const canRemoveMember =
-                  currentUserRole === "owner"
-                    ? member.role !== "owner"
-                    : currentUserRole === "admin"
-                      ? member.role === "member"
-                      : false;
-
-                const canManageMember = canChangeRole || canRemoveMember;
-                const user = member.user;
-                const initials = getUserInitials(user?.name);
-
-                return (
-                  <div
-                    key={member._id}
-                    className="flex items-center gap-3 px-3 py-4 sm:px-4"
-                  >
-                    <Avatar className="size-9  shrink-0">
-                      <AvatarImage
-                        src={user?.avatar ?? undefined}
-                        alt={user?.name ?? "Member"}
-                      />
-                      <AvatarFallback>{initials}</AvatarFallback>
-                    </Avatar>
-
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">
-                        {user?.name ?? "Unknown user"}
-                      </p>
-
-                      <p className="truncate text-xs text-muted-foreground">
-                        {user?.email ?? "No email"}
-                      </p>
-                    </div>
-
-                    <div className="hidden sm:block">
-                      <Badge variant="secondary" className="capitalize">
-                        {member.role}
-                      </Badge>
-                    </div>
-
-                    <p className="hidden w-24 text-right text-xs text-muted-foreground md:block">
-                      {formatRelativeTime(member.createdAt)}
-                    </p>
-
-                    {canManageMember && (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger
-                          render={
-                            <button
-                              type="button"
-                              aria-label={`Actions for ${user?.name ?? "member"}`}
-                              className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                            />
-                          }
-                        >
-                          <MoreHorizontal className="size-4" />
-                        </DropdownMenuTrigger>
-
-                        <DropdownMenuContent
-                          align="end"
-                          className="w-44 rounded-xl p-1.5"
-                        >
-                          {canChangeRole && (
-                            <DropdownMenuItem
-                              onClick={() => {
-                                setSelectedMember(member);
-                                setIsUpdateMemberRoleDialogOpen(true);
-                              }}
-                              className="cursor-pointer gap-2 rounded-lg px-2.5 py-2"
-                            >
-                              <Pencil className="size-4" />
-                              <span>Change role</span>
-                            </DropdownMenuItem>
-                          )}
-
-                          {canChangeRole && canRemoveMember && (
-                            <DropdownMenuSeparator className="my-1.5" />
-                          )}
-
-                          {canRemoveMember && (
-                            <DropdownMenuItem
-                              onClick={() => {
-                                setSelectedMember(member);
-                                setIsRemoveDialogOpen(true);
-                              }}
-                              className="cursor-pointer gap-2 rounded-lg px-2.5 py-2 text-destructive focus:text-destructive"
-                            >
-                              <Trash2 className="size-4" />
-                              <span>Remove member</span>
-                            </DropdownMenuItem>
-                          )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
-                  </div>
-                );
-              })}
+              {members.map((member) => (
+                <MemberListItem
+                  key={member._id}
+                  member={member}
+                  currentUserRole={currentUserRole}
+                  onChangeRole={handleChangeMemberRole}
+                  onRemove={handleRemoveMember}
+                />
+              ))}
             </div>
             {pagination?.totalPages > 1 && (
               <MembersPagination
@@ -422,25 +339,37 @@ const MembersPage = () => {
         )}
       </section>
 
-      <InviteMemberDialog
-        open={isInviteDialogOpen}
-        onOpenChange={setIsInviteDialogOpen}
-        workspaceId={workspaceId}
-      />
+      {isInviteDialogOpen && (
+        <Suspense fallback={null}>
+          <InviteMemberDialog
+            open={isInviteDialogOpen}
+            onOpenChange={setIsInviteDialogOpen}
+            workspaceId={workspaceId}
+          />
+        </Suspense>
+      )}
 
-      <UpdateMemberRoleDialog
-        open={isUpdateMemberRoleDialogOpen}
-        onOpenChange={setIsUpdateMemberRoleDialogOpen}
-        workspaceId={workspaceId}
-        member={selectedMember}
-      />
+      {isUpdateMemberRoleDialogOpen && (
+        <Suspense fallback={null}>
+          <UpdateMemberRoleDialog
+            open={isUpdateMemberRoleDialogOpen}
+            onOpenChange={setIsUpdateMemberRoleDialogOpen}
+            workspaceId={workspaceId}
+            member={selectedMember}
+          />
+        </Suspense>
+      )}
 
-      <RemoveMemberDialog
-        isRemoveDialogOpen={isRemoveDialogOpen}
-        setIsRemoveDialogOpen={setIsRemoveDialogOpen}
-        selectedMember={selectedMember}
-        workspaceId={workspaceId}
-      />
+      {isRemoveDialogOpen && (
+        <Suspense fallback={null}>
+          <RemoveMemberDialog
+            isRemoveDialogOpen={isRemoveDialogOpen}
+            setIsRemoveDialogOpen={setIsRemoveDialogOpen}
+            selectedMember={selectedMember}
+            workspaceId={workspaceId}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

@@ -67,6 +67,21 @@ const updateById = (projectId, updateData, options = {}) => {
   });
 };
 
+const updateActiveProjectById = (projectId, projectData, options = {}) => {
+  return Project.findOneAndUpdate(
+    {
+      _id: projectId,
+      archivedAt: null,
+    },
+    projectData,
+    {
+      new: true,
+      runValidators: true,
+      ...options,
+    },
+  );
+};
+
 const deleteById = (projectId, options = {}) => {
   return Project.findByIdAndDelete(projectId, options);
 };
@@ -248,6 +263,7 @@ const projectRepository = {
   findById,
   findAllByWorkspace,
   updateById,
+  updateActiveProjectById,
   deleteById,
   findByWorkspaceAndName,
   findByWorkspaceAndId,

@@ -149,7 +149,6 @@ const ResetPassword = () => {
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-10">
-        {/* Password */}
         <div className="space-y-6">
           <Field data-disabled={isResetting}>
             <FieldLabel htmlFor="password">
@@ -193,7 +192,6 @@ const ResetPassword = () => {
           />
         </div>
 
-        {/* Confirm Password */}
         <Field
           data-disabled={isResetting}
           data-invalid={
@@ -251,7 +249,6 @@ const ResetPassword = () => {
           </FieldDescription>
         </Field>
 
-        {/* Actions */}
         <div className="space-y-4 pt-4">
           <Button
             type="submit"

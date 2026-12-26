@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { formatRelativeTime } from "@/utils/date.utils";
 import { getNotificationContent } from "@/utils/notification.utils";
+import { memo } from "react";
 
 const invitationStatuses = {
   pending: {
@@ -229,4 +230,4 @@ const NotificationItem = ({
   );
 };
 
-export default NotificationItem;
+export default memo(NotificationItem);

@@ -16,6 +16,10 @@ const createTask = async (userId, projectId, taskData) => {
     throw new ApiError(404, "Project not found.");
   }
 
+  if (project.archivedAt) {
+    throw new ApiError(403, "Cannot create tasks in an archived project.");
+  }
+
   const membership = await workspaceMemberRepository.findByWorkspaceAndUser(
     project.workspace,
     userId,
@@ -37,14 +41,16 @@ const createTask = async (userId, projectId, taskData) => {
     }
   }
 
-  const lastTask = await taskRepository.findLastByProject(projectId);
-
-  const position = lastTask ? lastTask.position + 1000 : 1000;
-
   const session = await mongoose.startSession();
 
   try {
     session.startTransaction();
+
+    const lastTask = await taskRepository.findLastByProject(projectId, {
+      session,
+    });
+
+    const position = lastTask ? lastTask.position + 1000 : 1000;
 
     const task = await taskRepository.create(
       {
@@ -164,6 +170,10 @@ const updateTask = async (userId, taskId, taskData) => {
     throw new ApiError(404, "Project not found.");
   }
 
+  if (project.archivedAt) {
+    throw new ApiError(403, "Cannot update tasks in an archived project.");
+  }
+
   const workspace = await workspaceRepository.findById(project.workspace);
 
   if (!workspace) {
@@ -217,6 +227,10 @@ const updateTask = async (userId, taskId, taskData) => {
       session,
     });
 
+    if (!updatedTask) {
+      throw new ApiError(404, "Task not found.");
+    }
+
     if (changes.status) {
       await activityService.createActivity(
         {
@@ -262,7 +276,10 @@ const updateTask = async (userId, taskId, taskData) => {
         { session },
       );
 
-      if (taskData.assignee) {
+      if (
+        taskData.assignee &&
+        taskData.assignee.toString() !== userId.toString()
+      ) {
         await notificationService.createNotification(
           {
             recipient: taskData.assignee,
@@ -330,6 +347,10 @@ const deleteTask = async (userId, taskId) => {
     throw new ApiError(404, "Project not found.");
   }
 
+  if (project.archivedAt) {
+    throw new ApiError(403, "Cannot delete tasks in an archived project.");
+  }
+
   const membership = await workspaceMemberRepository.findByWorkspaceAndUser(
     project.workspace,
     userId,
@@ -344,7 +365,11 @@ const deleteTask = async (userId, taskId) => {
   try {
     session.startTransaction();
 
-    await taskRepository.deleteById(taskId, { session });
+    const deletedTask = await taskRepository.deleteById(taskId, { session });
+
+    if (!deletedTask) {
+      throw new ApiError(404, "Task not found.");
+    }
 
     await activityService.createActivity(
       {
@@ -385,6 +410,10 @@ const moveTask = async (userId, taskId, beforeTaskId = null) => {
 
   if (!project) {
     throw new ApiError(404, "Project not found.");
+  }
+
+  if (project.archivedAt) {
+    throw new ApiError(403, "Cannot move tasks in an archived project.");
   }
 
   const membership = await workspaceMemberRepository.findByWorkspaceAndUser(
@@ -452,6 +481,10 @@ const moveTask = async (userId, taskId, beforeTaskId = null) => {
       },
       { session },
     );
+
+    if (!updatedTask) {
+      throw new ApiError(404, "Task not found.");
+    }
 
     await activityService.createActivity(
       {

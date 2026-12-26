@@ -36,7 +36,7 @@ const DeleteWorkspaceDialog = ({
       toast.add({
         type: "success",
         title: "Workspace deleted",
-        description: `"${workspace.name}" was deleted successfully.`,
+        description: `"${workspace.name}" was deleted successfully`,
       });
 
       setIsDeleteDialogOpen(false);

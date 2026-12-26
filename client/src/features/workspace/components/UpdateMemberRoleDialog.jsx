@@ -21,6 +21,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useUpdateMemberRoleMutation } from "@/features/workspace/workspaceApi";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const UpdateMemberRoleDialog = ({
   open,
@@ -51,7 +52,7 @@ const UpdateMemberRoleDialog = ({
     if (role === member.role) {
       toast.add({
         type: "error",
-        description: "Select a different role.",
+        description: "Select a different role",
         priority: "high",
       });
 
@@ -74,7 +75,8 @@ const UpdateMemberRoleDialog = ({
     } catch (error) {
       toast.add({
         type: "error",
-        title: error?.data?.message || "Something went wrong",
+        title: "Failed to update member role",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }

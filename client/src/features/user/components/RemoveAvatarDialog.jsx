@@ -15,6 +15,7 @@ import { toast } from "@/components/ui/toast";
 import { setCredentials } from "@/features/auth/authSlice";
 
 import { useRemoveAvatarMutation } from "../userApi";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const RemoveAvatarDialog = ({ isRemoveDialogOpen, setIsRemoveDialogOpen }) => {
   const dispatch = useDispatch();
@@ -27,7 +28,7 @@ const RemoveAvatarDialog = ({ isRemoveDialogOpen, setIsRemoveDialogOpen }) => {
       const updatedUser = response.data;
 
       if (!updatedUser) {
-        throw new Error("The server did not return the updated user.");
+        throw new Error("The server did not return the updated user");
       }
 
       dispatch(setCredentials(updatedUser));
@@ -35,17 +36,15 @@ const RemoveAvatarDialog = ({ isRemoveDialogOpen, setIsRemoveDialogOpen }) => {
       toast.add({
         type: "success",
         title: "Profile photo removed",
-        description: "Your profile photo was removed successfully.",
+        description: "Your profile photo was removed successfully",
       });
 
       setIsRemoveDialogOpen(false);
     } catch (error) {
       toast.add({
         type: "error",
-        title:
-          error?.data?.message ||
-          error?.message ||
-          "Something went wrong. Please try again.",
+        title: "Failed to remove the profile photo",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }

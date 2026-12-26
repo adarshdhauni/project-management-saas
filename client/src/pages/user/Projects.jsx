@@ -1,38 +1,37 @@
-import {
-  Archive,
-  ArchiveRestore,
-  Clock3,
-  MoreHorizontal,
-  Pencil,
-  Trash2,
-} from "lucide-react";
-import React, { useEffect, useRef, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import React, {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { useParams, useSearchParams } from "react-router-dom";
 
 import ProjectsNotFound from "@/components/feedback/empty/ProjectsNotFound";
 import ErrorState from "@/components/feedback/error/ErrorState";
 import ProjectListSkeleton from "@/components/feedback/loading/ProjectListSkeleton";
-import { Badge } from "@/components/ui/badge";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  getProjectColorClass,
-  getProjectIcon,
-} from "@/constants/project-options.constants";
-import ArchiveProjectDialog from "@/features/project/components/ArchiveProjectDialog";
-import DeleteDialog from "@/features/project/components/DeleteDialog";
-import ProjectDialog from "@/features/project/components/ProjectDialog";
 import ProjectsHeader from "@/features/project/components/ProjectsHeader";
 import ProjectsPagination from "@/features/project/components/ProjectsPagination";
-import RestoreProjectDialog from "@/features/project/components/RestoreProjectDialog";
 import { useGetWorkspaceProjectsQuery } from "@/features/project/projectApi";
 import { useGetMyWorkspaceMembershipQuery } from "@/features/workspace/workspaceApi";
-import { formatRelativeTime } from "@/utils/date.utils";
+import ProjectListItem from "@/features/project/components/ProjectListItem";
+
+const ArchiveProjectDialog = lazy(
+  () => import("@/features/project/components/ArchiveProjectDialog"),
+);
+
+const DeleteDialog = lazy(
+  () => import("@/features/project/components/DeleteDialog"),
+);
+
+const ProjectDialog = lazy(
+  () => import("@/features/project/components/ProjectDialog"),
+);
+
+const RestoreProjectDialog = lazy(
+  () => import("@/features/project/components/RestoreProjectDialog"),
+);
 
 const ProjectsPage = () => {
   const { workspaceId } = useParams();
@@ -196,29 +195,30 @@ const ProjectsPage = () => {
     });
   };
 
-  const handleCreateProject = () => {
+  const handleCreateProject = useCallback(() => {
     setSelectedProject(null);
     setIsProjectDialogOpen(true);
-  };
+  }, []);
 
-  const handleEditProject = (project) => {
+  const handleEditProject = useCallback((project) => {
     setSelectedProject(project);
     setIsProjectDialogOpen(true);
-  };
+  }, []);
 
-  const handleDeleteProject = (project) => {
+  const handleDeleteProject = useCallback((project) => {
     setSelectedProject(project);
     setIsDeleteDialogOpen(true);
-  };
+  }, []);
 
-  const handleArchiveProject = (project) => {
+  const handleArchiveProject = useCallback((project) => {
     setSelectedProject(project);
+
     if (project.archivedAt) {
       setIsRestoreDialogOpen(true);
     } else {
       setIsArchiveDialogOpen(true);
     }
-  };
+  }, []);
 
   const handleClearFilters = () => {
     setSearch("");
@@ -284,105 +284,17 @@ const ProjectsPage = () => {
           ) : (
             <>
               <div className="divide-y divide-border">
-                {projects.map((project) => {
-                  const Icon = getProjectIcon(project.icon);
-                  return (
-                    <div
-                      key={project._id}
-                      className="group px-5 py-4 transition-colors hover:bg-muted/40 sm:px-6"
-                    >
-                      <div className="flex items-start justify-between gap-4">
-                        <Link
-                          to={`/dashboard/workspaces/${workspaceId}/projects/${project._id}`}
-                          className="min-w-0 flex-1"
-                        >
-                          <div className="flex min-w-0 items-start gap-3">
-                            <div
-                              className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${getProjectColorClass(
-                                project.color,
-                              )}`}
-                            >
-                              <Icon className="size-4" />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex min-w-0 items-center gap-2">
-                                <h3 className="truncate text-sm font-medium">
-                                  {project.name}
-                                </h3>
-                                {project.isArchived && (
-                                  <Badge
-                                    variant="secondary"
-                                    className="shrink-0"
-                                  >
-                                    Archived
-                                  </Badge>
-                                )}
-                              </div>
-                              <p className="mt-1 truncate text-xs text-muted-foreground">
-                                {project.description || "No description"}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="mt-3 flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                            <Clock3 className="size-3.5" />
-                            Updated {formatRelativeTime(project.updatedAt)}
-                          </div>
-                        </Link>
-                        {canManageProjects && (
-                          <DropdownMenu>
-                            <DropdownMenuTrigger
-                              render={
-                                <button
-                                  type="button"
-                                  aria-label={`Actions for ${project.name}`}
-                                  className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                                />
-                              }
-                            >
-                              <MoreHorizontal className="size-4" />
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                              align="end"
-                              className="w-44 rounded-xl p-1.5"
-                            >
-                              <DropdownMenuItem
-                                onClick={() => handleEditProject(project)}
-                                className="cursor-pointer gap-2 rounded-lg px-2.5 py-2"
-                              >
-                                <Pencil className="size-4" />
-                                <span>Edit project</span>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={() => handleArchiveProject(project)}
-                                className="cursor-pointer gap-2 rounded-lg px-2.5 py-2"
-                              >
-                                {project.archivedAt ? (
-                                  <>
-                                    <ArchiveRestore className="size-4" />
-                                    <span>Restore project</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Archive className="size-4" />
-                                    <span>Archive project</span>
-                                  </>
-                                )}
-                              </DropdownMenuItem>
-                              <DropdownMenuSeparator className="my-1.5" />
-                              <DropdownMenuItem
-                                onClick={() => handleDeleteProject(project)}
-                                className="cursor-pointer gap-2 rounded-lg px-2.5 py-2 text-destructive focus:text-destructive"
-                              >
-                                <Trash2 className="size-4" />
-                                <span>Delete project</span>
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
+                {projects.map((project) => (
+                  <ProjectListItem
+                    key={project._id}
+                    project={project}
+                    workspaceId={workspaceId}
+                    canManageProjects={canManageProjects}
+                    onEdit={handleEditProject}
+                    onArchive={handleArchiveProject}
+                    onDelete={handleDeleteProject}
+                  />
+                ))}
               </div>
               {pagination && pagination.totalPages > 1 && (
                 <ProjectsPagination
@@ -396,30 +308,49 @@ const ProjectsPage = () => {
           )}
         </section>
       </div>
-      <ProjectDialog
-        open={isProjectDialogOpen}
-        onOpenChange={setIsProjectDialogOpen}
-        workspaceId={workspaceId}
-        project={selectedProject}
-      />
-      <ArchiveProjectDialog
-        isArchiveDialogOpen={isArchiveDialogOpen}
-        setIsArchiveDialogOpen={setIsArchiveDialogOpen}
-        selectedProject={selectedProject}
-        setSelectedProject={setSelectedProject}
-      />
-      <RestoreProjectDialog
-        isRestoreDialogOpen={isRestoreDialogOpen}
-        setIsRestoreDialogOpen={setIsRestoreDialogOpen}
-        selectedProject={selectedProject}
-        setSelectedProject={setSelectedProject}
-      />
-      <DeleteDialog
-        isDeleteDialogOpen={isDeleteDialogOpen}
-        setIsDeleteDialogOpen={setIsDeleteDialogOpen}
-        selectedProject={selectedProject}
-        setSelectedProject={setSelectedProject}
-      />
+      {isProjectDialogOpen && (
+        <Suspense fallback={null}>
+          <ProjectDialog
+            open={isProjectDialogOpen}
+            onOpenChange={setIsProjectDialogOpen}
+            workspaceId={workspaceId}
+            project={selectedProject}
+          />
+        </Suspense>
+      )}
+
+      {isArchiveDialogOpen && (
+        <Suspense fallback={null}>
+          <ArchiveProjectDialog
+            isArchiveDialogOpen={isArchiveDialogOpen}
+            setIsArchiveDialogOpen={setIsArchiveDialogOpen}
+            selectedProject={selectedProject}
+            setSelectedProject={setSelectedProject}
+          />
+        </Suspense>
+      )}
+
+      {isRestoreDialogOpen && (
+        <Suspense fallback={null}>
+          <RestoreProjectDialog
+            isRestoreDialogOpen={isRestoreDialogOpen}
+            setIsRestoreDialogOpen={setIsRestoreDialogOpen}
+            selectedProject={selectedProject}
+            setSelectedProject={setSelectedProject}
+          />
+        </Suspense>
+      )}
+
+      {isDeleteDialogOpen && (
+        <Suspense fallback={null}>
+          <DeleteDialog
+            isDeleteDialogOpen={isDeleteDialogOpen}
+            setIsDeleteDialogOpen={setIsDeleteDialogOpen}
+            selectedProject={selectedProject}
+            setSelectedProject={setSelectedProject}
+          />
+        </Suspense>
+      )}
     </>
   );
 };

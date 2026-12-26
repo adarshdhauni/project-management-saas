@@ -239,7 +239,7 @@ const WorkspaceTasksPage = () => {
     ],
   );
 
-  const handleTasksRetry = async () => {
+  const handleTasksRetry = useCallback(async () => {
     if (!workspaceId) return;
 
     const generation = ++requestGeneration.current;
@@ -257,7 +257,7 @@ const WorkspaceTasksPage = () => {
         setIsRetryingTasks(false);
       }
     }
-  };
+  }, [workspaceId, loadTasks]);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">

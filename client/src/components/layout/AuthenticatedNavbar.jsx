@@ -9,7 +9,7 @@ import {
   Settings,
   User,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -22,7 +22,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useLogoutMutation } from "@/features/auth/authApi";
 import { clearCredentials } from "@/features/auth/authSlice";
-import CreateWorkspaceDialog from "@/features/workspace/components/CreateWorkspaceDialog";
 import { useGetWorkspacesQuery } from "@/features/workspace/workspaceApi";
 import getUserInitials from "@/utils/user-initials.utils";
 
@@ -32,7 +31,13 @@ import { Spinner } from "../ui/spinner";
 import { toast } from "../ui/toast";
 import NotificationMenu from "./NotificationMenu";
 import WorkspaceIcon from "@/features/workspace/components/WorkspaceIcon";
-import GlobalSearchDialog from "./GlobalSearchDialog";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
+
+const CreateWorkspaceDialog = lazy(
+  () => import("@/features/workspace/components/CreateWorkspaceDialog"),
+);
+
+const GlobalSearchDialog = lazy(() => import("./GlobalSearchDialog"));
 
 const AuthenticatedNavbar = () => {
   const location = useLocation();
@@ -149,7 +154,8 @@ const AuthenticatedNavbar = () => {
     } catch (error) {
       toast.add({
         type: "error",
-        title: error?.data?.message || "Failed to log out. Please try again.",
+        title: "Failed to log out. Please try again",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }
@@ -399,16 +405,24 @@ const AuthenticatedNavbar = () => {
         </div>
       </div>
 
-      <CreateWorkspaceDialog
-        open={isCreateWorkspaceOpen}
-        onOpenChange={setIsCreateWorkspaceOpen}
-      />
+      {isCreateWorkspaceOpen && (
+        <Suspense fallback={null}>
+          <CreateWorkspaceDialog
+            open={isCreateWorkspaceOpen}
+            onOpenChange={setIsCreateWorkspaceOpen}
+          />
+        </Suspense>
+      )}
 
-      <GlobalSearchDialog
-        open={isSearchOpen}
-        onOpenChange={setIsSearchOpen}
-        onSelectResult={handleSearchResult}
-      />
+      {isSearchOpen && (
+        <Suspense fallback={null}>
+          <GlobalSearchDialog
+            open={isSearchOpen}
+            onOpenChange={setIsSearchOpen}
+            onSelectResult={handleSearchResult}
+          />
+        </Suspense>
+      )}
     </header>
   );
 };

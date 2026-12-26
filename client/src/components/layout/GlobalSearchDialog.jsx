@@ -147,7 +147,8 @@ function GlobalSearchDialog({ open, onOpenChange, onSelectResult }) {
     setIsRetrying(true);
 
     try {
-      await refetch();
+      await refetch().unwrap();
+    } catch {
     } finally {
       setIsRetrying(false);
     }

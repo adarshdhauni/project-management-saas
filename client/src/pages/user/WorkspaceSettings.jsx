@@ -1,21 +1,36 @@
 import { Crown, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import LeaveWorkspaceDialog from "@/features/workspace/components/LeaveWorkspaceDialog";
-import TransferOwnership from "@/features/workspace/components/TransferOwnership";
 import {
   useGetMyWorkspaceMembershipQuery,
   useGetWorkspaceByIdQuery,
   useUploadLogoMutation,
 } from "@/features/workspace/workspaceApi";
 import createCroppedImage from "@/utils/crop-image.utils";
-import LogoCropDialog from "@/features/workspace/components/LogoCropDialog";
-import RemoveLogoDialog from "@/features/workspace/components/RemoveLogoDialog";
 import GeneralSection from "@/features/workspace/components/GeneralSection";
-import DeleteWorkspaceDialog from "@/features/workspace/components/DeleteWorkspaceDialog";
 import WorkspaceSettingsSkeleton from "@/components/feedback/loading/WorkspaceSettingsSkeleton";
 import ErrorState from "@/components/feedback/error/ErrorState";
+
+const LeaveWorkspaceDialog = lazy(
+  () => import("@/features/workspace/components/LeaveWorkspaceDialog"),
+);
+
+const TransferOwnership = lazy(
+  () => import("@/features/workspace/components/TransferOwnership"),
+);
+
+const LogoCropDialog = lazy(
+  () => import("@/features/workspace/components/LogoCropDialog"),
+);
+
+const RemoveLogoDialog = lazy(
+  () => import("@/features/workspace/components/RemoveLogoDialog"),
+);
+
+const DeleteWorkspaceDialog = lazy(
+  () => import("@/features/workspace/components/DeleteWorkspaceDialog"),
+);
 
 const WorkspaceSettings = () => {
   const { workspaceId } = useParams();
@@ -99,7 +114,7 @@ const WorkspaceSettings = () => {
     const updatedLogo = response.data?.logo;
 
     if (!updatedLogo) {
-      throw new Error("The server did not return the updated workspace logo.");
+      throw new Error("The server did not return the updated workspace logo");
     }
 
     setLogo(updatedLogo);
@@ -256,37 +271,57 @@ const WorkspaceSettings = () => {
         )}
       </div>
 
-      <LogoCropDialog
-        open={isCropOpen}
-        onOpenChange={handleCropDialogChange}
-        image={sourceImage}
-        onConfirm={handleLogoSave}
-      />
+      {isCropOpen && (
+        <Suspense fallback={null}>
+          <LogoCropDialog
+            open={isCropOpen}
+            onOpenChange={handleCropDialogChange}
+            image={sourceImage}
+            onConfirm={handleLogoSave}
+          />
+        </Suspense>
+      )}
 
-      <RemoveLogoDialog
-        workspaceId={workspaceId}
-        isRemoveDialogOpen={isRemoveDialogOpen}
-        setIsRemoveDialogOpen={setIsRemoveDialogOpen}
-        setLogo={setLogo}
-      />
+      {isRemoveDialogOpen && (
+        <Suspense fallback={null}>
+          <RemoveLogoDialog
+            workspaceId={workspaceId}
+            isRemoveDialogOpen={isRemoveDialogOpen}
+            setIsRemoveDialogOpen={setIsRemoveDialogOpen}
+            setLogo={setLogo}
+          />
+        </Suspense>
+      )}
 
-      <TransferOwnership
-        open={isTransferDialogOpen}
-        onOpenChange={setIsTransferDialogOpen}
-        workspace={workspace}
-      />
+      {isTransferDialogOpen && (
+        <Suspense fallback={null}>
+          <TransferOwnership
+            open={isTransferDialogOpen}
+            onOpenChange={setIsTransferDialogOpen}
+            workspace={workspace}
+          />
+        </Suspense>
+      )}
 
-      <LeaveWorkspaceDialog
-        isLeaveDialogOpen={isLeaveDialogOpen}
-        setIsLeaveDialogOpen={setIsLeaveDialogOpen}
-        workspace={workspace}
-      />
+      {isLeaveDialogOpen && (
+        <Suspense fallback={null}>
+          <LeaveWorkspaceDialog
+            isLeaveDialogOpen={isLeaveDialogOpen}
+            setIsLeaveDialogOpen={setIsLeaveDialogOpen}
+            workspace={workspace}
+          />
+        </Suspense>
+      )}
 
-      <DeleteWorkspaceDialog
-        isDeleteDialogOpen={isDeleteDialogOpen}
-        setIsDeleteDialogOpen={setIsDeleteDialogOpen}
-        workspace={workspace}
-      />
+      {isDeleteDialogOpen && (
+        <Suspense fallback={null}>
+          <DeleteWorkspaceDialog
+            isDeleteDialogOpen={isDeleteDialogOpen}
+            setIsDeleteDialogOpen={setIsDeleteDialogOpen}
+            workspace={workspace}
+          />
+        </Suspense>
+      )}
     </>
   );
 };

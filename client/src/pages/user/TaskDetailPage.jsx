@@ -7,7 +7,14 @@ import {
   Trash2,
   UserRound,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   Link,
   useNavigate,
@@ -20,9 +27,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { taskStatuses } from "@/constants/task.constants";
-import CommentSection from "@/features/comment/components/CommentSection";
-import DeleteTaskDialog from "@/features/task/components/DeleteTaskDialog";
-import TaskDialog from "@/features/task/components/TaskDialog";
 import { useGetTaskByIdQuery } from "@/features/task/taskApi";
 import { formatRelativeTime } from "@/utils/date.utils";
 import {
@@ -32,6 +36,14 @@ import {
   getStatusBadgeClass,
   getStatusLabel,
 } from "@/utils/task.utils";
+
+const CommentSection = lazy(
+  () => import("@/features/comment/components/CommentSection"),
+);
+const DeleteTaskDialog = lazy(
+  () => import("@/features/task/components/DeleteTaskDialog"),
+);
+const TaskDialog = lazy(() => import("@/features/task/components/TaskDialog"));
 
 const TaskDetailPage = () => {
   const { workspaceId, projectId, taskId } = useParams();
@@ -339,31 +351,41 @@ const TaskDetailPage = () => {
         </section>
 
         <div ref={commentsRef} className="scroll-mt-20">
-          <CommentSection
-            taskId={taskId}
-            workspaceId={workspaceId}
-            commentPage={commentPage}
-            setCommentPage={setCommentPage}
-            targetCommentId={targetCommentId}
-            onTargetCommentResolved={handleTargetCommentResolved}
-          />
+          <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+            <CommentSection
+              taskId={taskId}
+              workspaceId={workspaceId}
+              commentPage={commentPage}
+              setCommentPage={setCommentPage}
+              targetCommentId={targetCommentId}
+              onTargetCommentResolved={handleTargetCommentResolved}
+            />
+          </Suspense>
         </div>
       </div>
 
-      <TaskDialog
-        open={isEditOpen}
-        onOpenChange={setIsEditOpen}
-        projectId={projectId}
-        workspaceId={workspaceId}
-        task={task}
-      />
+      {isEditOpen && (
+        <Suspense fallback={null}>
+          <TaskDialog
+            open={isEditOpen}
+            onOpenChange={setIsEditOpen}
+            projectId={projectId}
+            workspaceId={workspaceId}
+            task={task}
+          />
+        </Suspense>
+      )}
 
-      <DeleteTaskDialog
-        open={isDeleteOpen}
-        onOpenChange={setIsDeleteOpen}
-        task={task}
-        taskId={taskId}
-      />
+      {isDeleteOpen && (
+        <Suspense fallback={null}>
+          <DeleteTaskDialog
+            open={isDeleteOpen}
+            onOpenChange={setIsDeleteOpen}
+            task={task}
+            taskId={taskId}
+          />
+        </Suspense>
+      )}
     </>
   );
 };

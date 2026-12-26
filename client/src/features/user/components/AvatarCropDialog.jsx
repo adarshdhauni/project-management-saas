@@ -84,7 +84,7 @@ const AvatarCropDialog = ({ open, onOpenChange, image, onConfirm }) => {
       setError(
         err?.data?.message ||
           err?.message ||
-          "Unable to save your profile photo. Please try again.",
+          "Failed to save your profile photo. Please try again",
       );
     } finally {
       setIsSaving(false);

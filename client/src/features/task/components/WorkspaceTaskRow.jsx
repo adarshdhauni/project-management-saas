@@ -1,4 +1,9 @@
-import { CalendarDays, CircleDashed, UserRound } from "lucide-react";
+import {
+  CalendarDays,
+  CircleDashed,
+  UserRound,
+  UserRoundX,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 
 import {
@@ -14,6 +19,7 @@ import {
   getStatusLabel,
 } from "@/utils/task.utils";
 import { Badge } from "@/components/ui/badge";
+import { memo } from "react";
 
 const WorkspaceTaskRow = ({ task, workspaceId }) => {
   const project = task.project;
@@ -36,7 +42,7 @@ const WorkspaceTaskRow = ({ task, workspaceId }) => {
     >
       <div className="flex min-w-0 items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 min-w-0">
+          <div className="flex items-center gap-1 min-w-0">
             <div
               className={`flex size-4 shrink-0 items-center justify-center rounded-full ${
                 task.status === "done" ? "bg-green-500/10" : "bg-muted"
@@ -50,7 +56,7 @@ const WorkspaceTaskRow = ({ task, workspaceId }) => {
               {task.title}
             </h3>
           </div>
-          <div className="mt-1 flex min-w-0 items-center gap-1.5">
+          <div className="mt-1 flex min-w-0 items-center gap-1">
             {project &&
               (() => {
                 const ProjectIcon = getProjectIcon(project.icon);
@@ -92,13 +98,18 @@ const WorkspaceTaskRow = ({ task, workspaceId }) => {
       </div>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-1.5">
-          <UserRound className="size-3.5" />
+        <span className="inline-flex items-center gap-1">
+          {assignee ? (
+            <UserRound className="size-3.5" />
+          ) : (
+            <UserRoundX className="size-3.5" />
+          )}
+
           {assignee?.name ?? assignee?.email ?? "Unassigned"}
         </span>
 
         {dueDate && (
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1">
             <CalendarDays className="size-3.5" />
             {dueDate}
           </span>
@@ -117,4 +128,4 @@ const WorkspaceTaskRow = ({ task, workspaceId }) => {
   );
 };
 
-export default WorkspaceTaskRow;
+export default memo(WorkspaceTaskRow);

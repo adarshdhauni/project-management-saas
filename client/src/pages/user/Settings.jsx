@@ -1,6 +1,6 @@
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -10,7 +10,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import ChangePasswordDialog from "@/features/user/components/ChangePasswordDialog";
+
+const ChangePasswordDialog = lazy(
+  () => import("@/features/user/components/ChangePasswordDialog"),
+);
 
 const Settings = () => {
   const { theme, setTheme } = useTheme();
@@ -126,10 +129,14 @@ const Settings = () => {
         </div>
       </section>
 
-      <ChangePasswordDialog
-        open={isChangePasswordOpen}
-        onOpenChange={setisChangePasswordOpen}
-      />
+      {isChangePasswordOpen && (
+        <Suspense fallback={null}>
+          <ChangePasswordDialog
+            open={isChangePasswordOpen}
+            onOpenChange={setisChangePasswordOpen}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

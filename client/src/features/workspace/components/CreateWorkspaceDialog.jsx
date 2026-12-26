@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { useCreateWorkspaceMutation } from "@/features/workspace/workspaceApi";
 import focusField from "@/utils/focus-field.utils";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const CreateWorkspaceDialog = ({ open, onOpenChange }) => {
   const navigate = useNavigate();
@@ -107,7 +108,8 @@ const CreateWorkspaceDialog = ({ open, onOpenChange }) => {
     } catch (error) {
       toast.add({
         type: "error",
-        title: error?.data?.message || "Something went wrong",
+        title: "Failed to create workspace",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }

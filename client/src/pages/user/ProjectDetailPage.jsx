@@ -1,5 +1,5 @@
 import { ArrowLeft } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   Link,
   useNavigate,
@@ -9,15 +9,29 @@ import {
 
 import ErrorState from "@/components/feedback/error/ErrorState";
 import ProjectDetailSkeleton from "@/components/feedback/loading/ProjectDetailSkeleton";
-import ArchiveProjectDialog from "@/features/project/components/ArchiveProjectDialog";
-import DeleteDialog from "@/features/project/components/DeleteDialog";
 import ProjectDetailHeader from "@/features/project/components/ProjectDetailHeader";
-import ProjectDialog from "@/features/project/components/ProjectDialog";
 import ProjectTasks from "@/features/project/components/ProjectTasks";
-import RestoreProjectDialog from "@/features/project/components/RestoreProjectDialog";
 import { useGetProjectByIdQuery } from "@/features/project/projectApi";
-import TaskDialog from "@/features/task/components/TaskDialog";
 import { useLazyGetProjectTasksQuery } from "@/features/task/taskApi";
+import useProjectTaskActions from "@/hooks/useProjectTaskActions";
+
+const ArchiveProjectDialog = lazy(
+  () => import("@/features/project/components/ArchiveProjectDialog"),
+);
+
+const DeleteDialog = lazy(
+  () => import("@/features/project/components/DeleteDialog"),
+);
+
+const ProjectDialog = lazy(
+  () => import("@/features/project/components/ProjectDialog"),
+);
+
+const RestoreProjectDialog = lazy(
+  () => import("@/features/project/components/RestoreProjectDialog"),
+);
+
+const TaskDialog = lazy(() => import("@/features/task/components/TaskDialog"));
 
 const TASKS_PER_LOAD = 50;
 
@@ -221,114 +235,26 @@ const ProjectDetailPage = () => {
     sortOrderParam,
   ]);
 
-  const handleProjectRetry = async () => {
-    if (!projectId) return;
-
-    const generation = ++requestGeneration.current;
-
-    setIsRetryingProject(true);
-
-    try {
-      await refetchProject().unwrap();
-
-      if (generation !== requestGeneration.current) return;
-
-      await loadTasks(1, true, generation);
-    } catch {
-    } finally {
-      if (generation === requestGeneration.current) {
-        setIsRetryingProject(false);
-      }
-    }
-  };
-
-  const handleTasksRetry = async () => {
-    if (!projectId) return;
-
-    const generation = ++requestGeneration.current;
-
-    setIsRetryingTasks(true);
-
-    try {
-      await loadTasks(1, true, generation);
-    } catch (error) {
-      if (generation === requestGeneration.current) {
-        setTasksLoadError(error);
-      }
-    } finally {
-      if (generation === requestGeneration.current) {
-        setIsRetryingTasks(false);
-      }
-    }
-  };
-
-  const loadTasks = useCallback(
-    async (page, replace = false, generation) => {
-      if (!projectId) return;
-
-      const requestId =
-        generation ??
-        (replace ? ++requestGeneration.current : requestGeneration.current);
-
-      try {
-        const result = await fetchProjectTasks({
-          projectId,
-          page,
-          limit: TASKS_PER_LOAD,
-          status: statusParam || undefined,
-          priority: priorityParam || undefined,
-          assignee: assigneeParam || undefined,
-          search: searchParam || undefined,
-          sortBy: sortByParam,
-          sortOrder: sortOrderParam,
-        }).unwrap();
-
-        if (requestId !== requestGeneration.current) return;
-
-        setTasksLoadError(null);
-
-        const incomingTasks = result?.data?.tasks ?? [];
-        const pagination = result?.data?.pagination;
-
-        setTasks((previous) => {
-          if (replace) {
-            return incomingTasks;
-          }
-
-          const existingIds = new Set(previous.map((task) => task._id));
-
-          const uniqueIncoming = incomingTasks.filter(
-            (task) => !existingIds.has(task._id),
-          );
-
-          return [...previous, ...uniqueIncoming];
-        });
-
-        setLoadedPages(page);
-        setHasMore(Boolean(pagination?.hasNextPage));
-      } catch (error) {
-        if (requestId !== requestGeneration.current) return;
-
-        if (replace) {
-          setTasks([]);
-          setLoadedPages(0);
-          setHasMore(false);
-          setTasksLoadError(error);
-        }
-        throw error;
-      }
-    },
-    [
+  const { loadTasks, handleProjectRetry, handleTasksRetry } =
+    useProjectTaskActions({
       projectId,
+      refetchProject,
+      fetchProjectTasks,
+      requestGeneration,
       statusParam,
       priorityParam,
       assigneeParam,
       searchParam,
       sortByParam,
       sortOrderParam,
-      fetchProjectTasks,
-    ],
-  );
+      setTasks,
+      setLoadedPages,
+      setHasMore,
+      setTasksLoadError,
+      setIsRetryingProject,
+      setIsRetryingTasks,
+    });
+
   const openCreateTask = () => {
     setSelectedTask(null);
     setIsTaskDialogOpen(true);
@@ -406,40 +332,60 @@ const ProjectDetailPage = () => {
         </div>
       </div>
 
-      <ProjectDialog
-        open={isProjectDialogOpen}
-        onOpenChange={setIsProjectDialogOpen}
-        workspaceId={workspaceId}
-        project={project}
-      />
+      {isProjectDialogOpen && (
+        <Suspense fallback={null}>
+          <ProjectDialog
+            open={isProjectDialogOpen}
+            onOpenChange={setIsProjectDialogOpen}
+            workspaceId={workspaceId}
+            project={project}
+          />
+        </Suspense>
+      )}
 
-      <ArchiveProjectDialog
-        isArchiveDialogOpen={isArchiveDialogOpen}
-        setIsArchiveDialogOpen={setIsArchiveDialogOpen}
-        selectedProject={project}
-      />
+      {isArchiveDialogOpen && (
+        <Suspense fallback={null}>
+          <ArchiveProjectDialog
+            isArchiveDialogOpen={isArchiveDialogOpen}
+            setIsArchiveDialogOpen={setIsArchiveDialogOpen}
+            selectedProject={project}
+          />
+        </Suspense>
+      )}
 
-      <RestoreProjectDialog
-        isRestoreDialogOpen={isRestoreDialogOpen}
-        setIsRestoreDialogOpen={setIsRestoreDialogOpen}
-        selectedProject={project}
-      />
+      {isRestoreDialogOpen && (
+        <Suspense fallback={null}>
+          <RestoreProjectDialog
+            isRestoreDialogOpen={isRestoreDialogOpen}
+            setIsRestoreDialogOpen={setIsRestoreDialogOpen}
+            selectedProject={project}
+          />
+        </Suspense>
+      )}
 
-      <DeleteDialog
-        isDeleteDialogOpen={isDeleteDialogOpen}
-        setIsDeleteDialogOpen={setIsDeleteDialogOpen}
-        selectedProject={project}
-      />
+      {isDeleteDialogOpen && (
+        <Suspense fallback={null}>
+          <DeleteDialog
+            isDeleteDialogOpen={isDeleteDialogOpen}
+            setIsDeleteDialogOpen={setIsDeleteDialogOpen}
+            selectedProject={project}
+          />
+        </Suspense>
+      )}
 
-      <TaskDialog
-        open={isTaskDialogOpen}
-        onOpenChange={setIsTaskDialogOpen}
-        projectId={projectId}
-        workspaceId={workspaceId}
-        task={selectedTask}
-        openCreateTask={openCreateTask}
-        onTaskCreated={() => loadTasks(1, true)}
-      />
+      {isTaskDialogOpen && (
+        <Suspense fallback={null}>
+          <TaskDialog
+            open={isTaskDialogOpen}
+            onOpenChange={setIsTaskDialogOpen}
+            projectId={projectId}
+            workspaceId={workspaceId}
+            task={selectedTask}
+            openCreateTask={openCreateTask}
+            onTaskCreated={() => loadTasks(1, true)}
+          />
+        </Suspense>
+      )}
     </>
   );
 };

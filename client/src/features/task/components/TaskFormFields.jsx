@@ -107,11 +107,12 @@ const TaskFormFields = ({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field data-disabled={isLoading}>
-          <FieldLabel>
+          <FieldLabel htmlFor="task-status">
             Status <span className="text-muted-foreground">(optional)</span>
           </FieldLabel>
 
           <Select
+            id="task-status"
             value={form.status}
             onValueChange={(value) => handleChange("status", value)}
             disabled={isLoading}
@@ -176,11 +177,12 @@ const TaskFormFields = ({
         </Field>
 
         <Field data-disabled={isLoading}>
-          <FieldLabel>
+          <FieldLabel htmlFor="task-priority">
             Priority <span className="text-muted-foreground">(optional)</span>
           </FieldLabel>
 
           <Select
+            id="task-priority"
             value={form.priority}
             onValueChange={(value) => handleChange("priority", value)}
             disabled={isLoading}
@@ -245,11 +247,12 @@ const TaskFormFields = ({
       </div>
 
       <Field data-disabled={isLoading || isMembersLoading}>
-        <FieldLabel>
+        <FieldLabel htmlFor="task-assignee">
           Assignee <span className="text-muted-foreground">(optional)</span>
         </FieldLabel>
 
         <Select
+          id="task-assignee"
           value={form.assignee || "unassigned"}
           onValueChange={(value) =>
             handleChange("assignee", value === "unassigned" ? "" : value)
@@ -337,7 +340,7 @@ const TaskFormFields = ({
       </Field>
 
       <Field data-disabled={isLoading}>
-        <FieldLabel>
+        <FieldLabel htmlFor="task-dueDate">
           Due date <span className="text-muted-foreground">(optional)</span>
         </FieldLabel>
 
@@ -349,6 +352,7 @@ const TaskFormFields = ({
             disabled={isLoading}
             render={
               <Button
+                id="task-dueDate"
                 type="button"
                 variant="outline"
                 className="w-full justify-start text-left font-normal cursor-pointer"

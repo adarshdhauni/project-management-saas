@@ -35,7 +35,9 @@ const findAllByProject = async (projectId, filters = {}, options = {}) => {
     query.priority = priority;
   }
 
-  if (assignee) {
+  if (assignee === "unassigned") {
+    query.assignee = null;
+  } else if (assignee) {
     query.assignee = assignee;
   }
 
@@ -63,7 +65,11 @@ const findAllByProject = async (projectId, filters = {}, options = {}) => {
   };
 
   const [tasks, total] = await Promise.all([
-    Task.find(query, null, options).sort(sort).skip(skip).limit(limit),
+    Task.find(query, null, options)
+      .populate("assignee", "name email")
+      .sort(sort)
+      .skip(skip)
+      .limit(limit),
 
     Task.countDocuments(query),
   ]);
@@ -114,6 +120,13 @@ const findLastByProject = (projectId, excludeTaskId = null, options = {}) => {
   });
 };
 
+const findIdsByProject = (projectId, options = {}) => {
+  return Task.find({ project: projectId })
+    .select("_id")
+    .session(options.session)
+    .lean();
+};
+
 const updateById = (taskId, updateData, options = {}) => {
   return Task.findByIdAndUpdate(taskId, updateData, {
     new: true,
@@ -124,6 +137,10 @@ const updateById = (taskId, updateData, options = {}) => {
 
 const deleteById = (taskId, options = {}) => {
   return Task.findByIdAndDelete(taskId, options);
+};
+
+const deleteByProject = (projectId, options = {}) => {
+  return Task.deleteMany({ project: projectId }, { session: options.session });
 };
 
 const countByWorkspace = async (workspaceId) => {
@@ -184,7 +201,12 @@ const findAllByWorkspace = async (workspaceId, filters = {}, options = {}) => {
 
   if (status) query.status = status;
   if (priority) query.priority = priority;
-  if (assignee) query.assignee = assignee;
+
+  if (assignee === "unassigned") {
+    query.assignee = null;
+  } else if (assignee) {
+    query.assignee = assignee;
+  }
 
   if (search) {
     query.$or = [
@@ -202,7 +224,7 @@ const findAllByWorkspace = async (workspaceId, filters = {}, options = {}) => {
   const [tasks, total] = await Promise.all([
     Task.find(query, null, options)
       .populate("project", "name icon color")
-      .populate("assignee", "name avatar")
+      .populate("assignee", "name email")
       .sort(sort)
       .skip(skip)
       .limit(limit)
@@ -361,6 +383,9 @@ const taskRepository = {
   findAllByProject,
   findPreviousByProjectAndPosition,
   findLastByProject,
+  findIdsByProject,
+  deleteById,
+  deleteByProject,
   updateById,
   deleteById,
   countByWorkspace,

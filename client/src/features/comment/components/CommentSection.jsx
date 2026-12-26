@@ -1,5 +1,5 @@
 import { Loader2, MessageCircle } from "lucide-react";
-import React, { useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 
 import ErrorState from "@/components/feedback/error/ErrorState";
@@ -19,8 +19,9 @@ import { getErrorMessage } from "@/utils/get-error-message.utils";
 import getUserInitials from "@/utils/user-initials.utils";
 
 import CommentPagination from "./CommentPagination";
-import DeleteCommentDialog from "./DeleteCommentDialog";
 import CommentDropdown from "./CommentDropdown";
+
+const DeleteCommentDialog = lazy(() => import("./DeleteCommentDialog"));
 
 const CommentSection = ({
   taskId,
@@ -234,12 +235,10 @@ const CommentSection = ({
             disabled={isCreatingComment}
             className="min-h-24 resize-none"
           />
-
           <div className="mt-3 flex items-center justify-between gap-3">
             <p className="text-xs text-muted-foreground">
               {commentContent.length}/2000
             </p>
-
             <Button
               type="submit"
               size="sm"
@@ -258,17 +257,14 @@ const CommentSection = ({
               {Array.from({ length: 3 }).map((_, index) => (
                 <div key={index} className="flex gap-3">
                   <Skeleton className="size-9 shrink-0 rounded-full" />
-
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <Skeleton className="h-4 w-28 max-w-full" />
                         <Skeleton className="mt-1.5 h-3 w-20 max-w-full" />
                       </div>
-
                       <Skeleton className="size-8 shrink-0 rounded-lg" />
                     </div>
-
                     <div className="mt-3 space-y-2">
                       <Skeleton
                         className={`h-4 max-w-full ${
@@ -433,15 +429,19 @@ const CommentSection = ({
         </div>
       </div>
 
-      <DeleteCommentDialog
-        open={isDeleteDialogOpen}
-        onOpenChange={setIsDeleteDialogOpen}
-        comments={comments}
-        deletingCommentId={deletingCommentId}
-        setDeletingCommentId={setDeletingCommentId}
-        commentPage={commentPage}
-        setCommentPage={setCommentPage}
-      />
+      {isDeleteDialogOpen && (
+        <Suspense>
+          <DeleteCommentDialog
+            open={isDeleteDialogOpen}
+            onOpenChange={setIsDeleteDialogOpen}
+            comments={comments}
+            deletingCommentId={deletingCommentId}
+            setDeletingCommentId={setDeletingCommentId}
+            commentPage={commentPage}
+            setCommentPage={setCommentPage}
+          />
+        </Suspense>
+      )}
     </section>
   );
 };

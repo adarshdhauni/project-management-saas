@@ -33,7 +33,7 @@ const RestoreProjectDialog = ({
       toast.add({
         type: "success",
         title: "Project restored",
-        description: `"${selectedProject.name}" was restored successfully.`,
+        description: `"${selectedProject.name}" was restored successfully`,
       });
 
       setIsRestoreDialogOpen(false);

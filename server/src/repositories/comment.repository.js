@@ -80,6 +80,17 @@ const deleteById = (commentId, options = {}) => {
   return Comment.findByIdAndDelete(commentId, options);
 };
 
+const deleteByTaskIds = (taskIds, options = {}) => {
+  return Comment.deleteMany(
+    {
+      task: { $in: taskIds },
+    },
+    {
+      session: options.session,
+    },
+  );
+};
+
 const searchByContent = (query, workspaceIds, limit = 5) => {
   const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -202,6 +213,7 @@ const commentRepository = {
   findPageForComment,
   updateById,
   deleteById,
+  deleteByTaskIds,
   searchByContent,
 };
 

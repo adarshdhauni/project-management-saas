@@ -1,16 +1,21 @@
 import { CalendarDays, Camera, Mail, Trash2, User } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { setCredentials } from "@/features/auth/authSlice";
-import AvatarCropDialog from "@/features/user/components/AvatarCropDialog";
-import EditProfileDialog from "@/features/user/components/EditProfileDialog";
 import RemoveAvatarDialog from "@/features/user/components/RemoveAvatarDialog";
 import { useUploadAvatarMutation } from "@/features/user/userApi";
 import createCroppedImage from "@/utils/crop-image.utils";
 import getUserInitials from "@/utils/user-initials.utils";
+
+const AvatarCropDialog = lazy(
+  () => import("@/features/user/components/AvatarCropDialog"),
+);
+const EditProfileDialog = lazy(
+  () => import("@/features/user/components/EditProfileDialog"),
+);
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -54,7 +59,7 @@ const Profile = () => {
     if (!ALLOWED_TYPES.includes(file.type)) {
       toast.add({
         type: "error",
-        description: "Choose a JPEG, PNG, or WebP image.",
+        description: "Choose a JPEG, PNG, or WebP image",
         priority: "high",
       });
       return;
@@ -63,7 +68,7 @@ const Profile = () => {
     if (file.size > MAX_FILE_SIZE) {
       toast.add({
         type: "error",
-        description: "The image must not exceed 2 MB.",
+        description: "The image must not exceed 2 MB",
         priority: "high",
       });
       return;
@@ -93,7 +98,7 @@ const Profile = () => {
     const updatedUser = response.data;
 
     if (!updatedUser) {
-      throw new Error("The server did not return the updated user.");
+      throw new Error("The server did not return the updated user");
     }
 
     dispatch(setCredentials(updatedUser));
@@ -247,18 +252,22 @@ const Profile = () => {
         </div>
       </section>
 
-      <EditProfileDialog
-        open={isEditProfileOpen}
-        onOpenChange={setIsEditProfileOpen}
-        user={user}
-      />
+      <Suspense fallback={null}>
+        <EditProfileDialog
+          open={isEditProfileOpen}
+          onOpenChange={setIsEditProfileOpen}
+          user={user}
+        />
+      </Suspense>
 
-      <AvatarCropDialog
-        open={isCropOpen}
-        onOpenChange={handleCropDialogChange}
-        image={sourceImage}
-        onConfirm={handleAvatarSave}
-      />
+      <Suspense fallback={null}>
+        <AvatarCropDialog
+          open={isCropOpen}
+          onOpenChange={handleCropDialogChange}
+          image={sourceImage}
+          onConfirm={handleAvatarSave}
+        />
+      </Suspense>
 
       <RemoveAvatarDialog
         isRemoveDialogOpen={isRemoveDialogOpen}

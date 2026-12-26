@@ -32,7 +32,7 @@ const DeleteDialog = ({
       toast.add({
         type: "success",
         title: "Project deleted",
-        description: `"${selectedProject.name}" was deleted successfully.`,
+        description: `"${selectedProject.name}" was deleted successfully`,
       });
 
       setIsDeleteDialogOpen(false);

@@ -138,7 +138,7 @@ const TransferOwnership = ({ open, onOpenChange, workspace }) => {
       toast.add({
         type: "success",
         title: "Ownership transferred",
-        description: `"${selectedMember.user?.name ?? "The selected member"}" is now the workspace owner.`,
+        description: `"${selectedMember.user?.name ?? "The selected member"}" is now the workspace owner`,
       });
 
       onOpenChange(false);
@@ -178,12 +178,13 @@ const TransferOwnership = ({ open, onOpenChange, workspace }) => {
 
         <div className="space-y-5">
           <Field data-disabled={isTransferring}>
-            <FieldLabel>New owner</FieldLabel>
+            <FieldLabel htmlFor="search-members">New owner</FieldLabel>
 
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
 
               <Input
+                id="search-members"
                 placeholder="Search members..."
                 value={search}
                 onChange={handleSearchChange}

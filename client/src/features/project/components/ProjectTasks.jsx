@@ -14,7 +14,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CheckCircle2, ListTodo, Loader2, Plus } from "lucide-react";
-import React, { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 
 import ErrorState from "@/components/feedback/error/ErrorState";
 import { Button } from "@/components/ui/button";
@@ -122,7 +122,7 @@ const ProjectTasks = ({
     } catch (error) {
       toast.add({
         type: "error",
-        title: "Failed to load more tasks.",
+        title: "Failed to load more tasks",
         description: getErrorMessage(error),
         priority: "high",
       });
@@ -381,4 +381,4 @@ const ProjectTasks = ({
   );
 };
 
-export default ProjectTasks;
+export default memo(ProjectTasks);

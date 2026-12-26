@@ -1,5 +1,5 @@
 import { Bell, Check } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import ErrorState from "@/components/feedback/error/ErrorState";
@@ -15,6 +15,7 @@ import {
   useMarkAllNotificationsAsReadMutation,
 } from "@/features/notification/notificationApi";
 import { useNotificationActions } from "@/hooks/useNotificationActions";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const Notifications = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -99,43 +100,51 @@ const Notifications = () => {
 
       toast.add({
         type: "success",
-        title: "All notifications marked as read.",
+        title: "All notifications marked as read",
         priority: "high",
       });
     } catch (error) {
       toast.add({
         type: "error",
-        title: error?.data?.message || "Failed to mark notifications as read.",
+        title: "Failed to mark notifications as read",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }
   };
 
-  const handleDeleteNotification = async (notification) => {
-    setDeletingNotificationId(notification._id);
-    try {
-      await deleteNotification(notification._id).unwrap();
-      toast.add({
-        type: "success",
-        title: "Notification deleted.",
-        priority: "high",
-      });
-      if (notifications.length === 1 && page > 1) {
-        setSearchParams((params) => {
-          params.set("page", String(page - 1));
-          return params;
+  const handleDeleteNotification = useCallback(
+    async (notification) => {
+      setDeletingNotificationId(notification._id);
+
+      try {
+        await deleteNotification(notification._id).unwrap();
+
+        toast.add({
+          type: "success",
+          title: "Notification deleted",
+          priority: "high",
         });
+
+        if (notifications.length === 1 && page > 1) {
+          setSearchParams((params) => {
+            params.set("page", String(page - 1));
+            return params;
+          });
+        }
+      } catch (error) {
+        toast.add({
+          type: "error",
+          title: "Failed to delete notification",
+          description: getErrorMessage(error),
+          priority: "high",
+        });
+      } finally {
+        setDeletingNotificationId(null);
       }
-    } catch (error) {
-      toast.add({
-        type: "error",
-        title: error?.data?.message || "Failed to delete notification.",
-        priority: "high",
-      });
-    } finally {
-      setDeletingNotificationId(null);
-    }
-  };
+    },
+    [deleteNotification, notifications.length, page, setSearchParams],
+  );
 
   const handleFilterChange = (value) => {
     setSearchParams(value === "all" ? {} : { filter: value });
@@ -263,21 +272,21 @@ const Notifications = () => {
             <>
               <NotificationList
                 notifications={notifications}
+                acceptingNotificationId={acceptingNotificationId}
+                decliningNotificationId={decliningNotificationId}
+                deletingNotificationId={deletingNotificationId}
                 onNotificationClick={handleNotificationClick}
                 onAcceptInvitation={handleAcceptInvitation}
                 onDeclineInvitation={handleDeclineInvitation}
                 onDeleteNotification={handleDeleteNotification}
-                acceptingNotificationId={acceptingNotificationId}
-                decliningNotificationId={decliningNotificationId}
-                deletingNotificationId={deletingNotificationId}
               />
 
               {pagination?.totalPages > 1 && (
                 <NotificationPagination
                   pagination={pagination}
                   page={page}
-                  isFetching={isFetching}
                   setSearchParams={setSearchParams}
+                  isFetching={isFetching}
                 />
               )}
             </>

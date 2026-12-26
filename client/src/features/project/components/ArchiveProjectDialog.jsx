@@ -33,7 +33,7 @@ const ArchiveProjectDialog = ({
       toast.add({
         type: "success",
         title: "Project archived",
-        description: `"${selectedProject.name}" was archived successfully.`,
+        description: `"${selectedProject.name}" was archived successfully`,
       });
 
       setIsArchiveDialogOpen(false);

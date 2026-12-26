@@ -28,7 +28,7 @@ const DeleteTaskDialog = ({ open, onOpenChange, task, taskId }) => {
       toast.add({
         type: "success",
         title: "Task deleted successfully",
-        description: `"${task?.title ?? "Task"}" has been deleted.`,
+        description: `"${task?.title ?? "Task"}" has been deleted`,
       });
 
       onOpenChange(false);

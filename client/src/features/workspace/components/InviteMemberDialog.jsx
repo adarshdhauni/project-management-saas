@@ -23,6 +23,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useInviteWorkspaceMemberMutation } from "@/features/workspace/workspaceApi";
 import focusField from "@/utils/focus-field.utils";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const InviteMemberDialog = ({ open, onOpenChange, workspaceId }) => {
   const [email, setEmail] = useState("");
@@ -34,9 +35,9 @@ const InviteMemberDialog = ({ open, onOpenChange, workspaceId }) => {
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
 
   const emailError = !trimmedEmail
-    ? "Enter the member's email address."
+    ? "Enter the member's email address"
     : !isEmailValid
-      ? "Enter a valid email address."
+      ? "Enter a valid email address"
       : "";
 
   useEffect(() => {
@@ -49,7 +50,7 @@ const InviteMemberDialog = ({ open, onOpenChange, workspaceId }) => {
   const validateForm = () => {
     if (!trimmedEmail) {
       focusField("invite-email");
-      return "Enter the member's email address.";
+      return "Enter the member's email address";
     }
 
     if (!isEmailValid) {
@@ -95,7 +96,8 @@ const InviteMemberDialog = ({ open, onOpenChange, workspaceId }) => {
     } catch (error) {
       toast.add({
         type: "error",
-        title: error?.data?.message || "Something went wrong",
+        title: "Failed to send invitation",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }

@@ -12,6 +12,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useRemoveLogoMutation } from "../workspaceApi";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const RemoveLogoDialog = ({
   workspaceId,
@@ -31,15 +32,13 @@ const RemoveLogoDialog = ({
       toast.add({
         type: "success",
         title: "Workspace logo removed",
-        description: "The workspace logo was removed successfully.",
+        description: "The workspace logo was removed successfully",
       });
     } catch (error) {
       toast.add({
         type: "error",
-        title:
-          error?.data?.message ||
-          error?.message ||
-          "Something went wrong. Please try again.",
+        title: "Failed to remove workspace logo",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }

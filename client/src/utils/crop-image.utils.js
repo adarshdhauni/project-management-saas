@@ -8,7 +8,7 @@ const createCroppedImage = (imageSrc, pixelCrop) => {
       const { x, y, width, height } = pixelCrop;
 
       if (width <= 0 || height <= 0) {
-        reject(new Error("Invalid crop dimensions."));
+        reject(new Error("Invalid crop dimensions"));
         return;
       }
 
@@ -19,7 +19,7 @@ const createCroppedImage = (imageSrc, pixelCrop) => {
       const context = canvas.getContext("2d");
 
       if (!context) {
-        reject(new Error("Could not process the cropped image."));
+        reject(new Error("Could not process the cropped image"));
         return;
       }
 
@@ -38,7 +38,7 @@ const createCroppedImage = (imageSrc, pixelCrop) => {
       canvas.toBlob(
         (blob) => {
           if (!blob) {
-            reject(new Error("Could not create the cropped image."));
+            reject(new Error("Could not create the cropped image"));
             return;
           }
 
@@ -50,7 +50,7 @@ const createCroppedImage = (imageSrc, pixelCrop) => {
     };
 
     image.onerror = () => {
-      reject(new Error("Could not load the selected image."));
+      reject(new Error("Could not load the selected image"));
     };
 
     image.src = imageSrc;

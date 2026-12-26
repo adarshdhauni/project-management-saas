@@ -16,6 +16,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useUpdateUserMutation } from "@/features/user/userApi";
 import focusField from "@/utils/focus-field.utils";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const EditProfileDialog = ({ open, onOpenChange, user }) => {
   const [name, setName] = useState(user?.name || "");
@@ -35,13 +36,13 @@ const EditProfileDialog = ({ open, onOpenChange, user }) => {
 
   const nameError =
     trimmedName.length < 2
-      ? "Name must be at least 2 characters."
+      ? "Name must be at least 2 characters"
       : trimmedName.length > 50
-        ? "Name cannot exceed 50 characters."
+        ? "Name cannot exceed 50 characters"
         : "";
 
   const emailError = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)
-    ? "Enter a valid email address."
+    ? "Enter a valid email address"
     : "";
 
   const validateForm = () => {
@@ -59,7 +60,7 @@ const EditProfileDialog = ({ open, onOpenChange, user }) => {
       trimmedName === user?.name &&
       trimmedEmail.toLowerCase() === user?.email?.toLowerCase()
     ) {
-      return "No changes to save.";
+      return "No changes to save";
     }
 
     return null;
@@ -87,14 +88,15 @@ const EditProfileDialog = ({ open, onOpenChange, user }) => {
 
       toast.add({
         type: "success",
-        title: "Profile updated successfully.",
+        title: "Profile updated successfully",
       });
 
       onOpenChange(false);
     } catch (error) {
       toast.add({
         type: "error",
-        title: error?.data?.message || "Unable to update profile.",
+        title: "Failed to update profile",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }

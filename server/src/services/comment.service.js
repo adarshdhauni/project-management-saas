@@ -20,6 +20,10 @@ const createComment = async (userId, taskId, content) => {
     throw new ApiError(404, "Project not found.");
   }
 
+  if (project.archivedAt) {
+    throw new ApiError(403, "Cannot comment on tasks in an archived project.");
+  }
+
   const membership = await workspaceMemberRepository.findByWorkspaceAndUser(
     project.workspace,
     userId,
@@ -166,6 +170,13 @@ const updateComment = async (userId, commentId, updatedContent) => {
     throw new ApiError(404, "Project not found.");
   }
 
+  if (project.archivedAt) {
+    throw new ApiError(
+      403,
+      "Cannot update comment on tasks in an archived project.",
+    );
+  }
+
   const membership = await workspaceMemberRepository.findByWorkspaceAndUser(
     project.workspace,
     userId,
@@ -246,6 +257,13 @@ const deleteComment = async (userId, commentId) => {
 
   if (!project) {
     throw new ApiError(404, "Project not found.");
+  }
+
+  if (project.archivedAt) {
+    throw new ApiError(
+      403,
+      "Cannot delete comment on tasks in an archived project.",
+    );
   }
 
   const membership = await workspaceMemberRepository.findByWorkspaceAndUser(

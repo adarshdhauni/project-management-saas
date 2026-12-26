@@ -33,6 +33,7 @@ import {
   useCreateProjectMutation,
   useUpdateProjectMutation,
 } from "../projectApi";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const ProjectDialog = ({ open, onOpenChange, workspaceId, project = null }) => {
   const isEditMode = Boolean(project);
@@ -54,13 +55,13 @@ const ProjectDialog = ({ open, onOpenChange, workspaceId, project = null }) => {
 
   const nameError =
     trimmedName.length < 3
-      ? "Project name must be at least 3 characters."
+      ? "Project name must be at least 3 characters"
       : trimmedName.length > 100
-        ? "Project name cannot exceed 100 characters."
+        ? "Project name cannot exceed 100 characters"
         : "";
 
   const descriptionError =
-    description.length > 500 ? "Description cannot exceed 500 characters." : "";
+    description.length > 500 ? "Description cannot exceed 500 characters" : "";
 
   useEffect(() => {
     if (!open) {
@@ -87,7 +88,7 @@ const ProjectDialog = ({ open, onOpenChange, workspaceId, project = null }) => {
   const validateForm = () => {
     if (!trimmedName) {
       focusField("project-name");
-      return "Enter your project name.";
+      return "Enter your project name";
     }
 
     if (nameError) {
@@ -153,7 +154,8 @@ const ProjectDialog = ({ open, onOpenChange, workspaceId, project = null }) => {
     } catch (error) {
       toast.add({
         type: "error",
-        title: error?.data?.message || "Something went wrong",
+        title: "Failed to create project",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }

@@ -1,5 +1,5 @@
 import { ListTodo, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { memo, useState } from "react";
 
 import ErrorState from "@/components/feedback/error/ErrorState";
 import { Button } from "@/components/ui/button";
@@ -55,7 +55,7 @@ const WorkspaceTasks = ({
     } catch (error) {
       toast.add({
         type: "error",
-        title: "Failed to load more tasks.",
+        title: "Failed to load more tasks",
         description: getErrorMessage(error),
         priority: "high",
       });
@@ -111,7 +111,7 @@ const WorkspaceTasks = ({
       {isRefreshingTasks && tasks.length === 0 && !tasksLoadError ? (
         <div className="divide-y divide-border">
           {Array.from({ length: 5 }).map((_, index) => (
-            <div key = {index} className="flex flex-col gap-3 px-4 py-4 sm:px-5">
+            <div key={index} className="flex flex-col gap-3 px-4 py-4 sm:px-5">
               <div className="flex min-w-0 items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex min-w-0 items-center gap-1.5">
@@ -219,4 +219,4 @@ const WorkspaceTasks = ({
   );
 };
 
-export default WorkspaceTasks;
+export default memo(WorkspaceTasks);

@@ -75,7 +75,7 @@ const ForgotPassword = () => {
     } catch (error) {
       toast.add({
         type: "error",
-        title: "Unable to send reset link",
+        title: "Failed to send reset link",
         description: getErrorMessage(error),
         priority: "high",
       });

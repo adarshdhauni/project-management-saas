@@ -2,7 +2,6 @@ import { Plus } from "lucide-react";
 import React from "react";
 
 import { Button } from "@/components/ui/button";
-import getWorkspaceInitials from "@/utils/workspace-initials.utils";
 import WorkspaceIcon from "./WorkspaceIcon";
 
 const WorkspaceHeader = ({ workspace, handleCreateProject }) => {

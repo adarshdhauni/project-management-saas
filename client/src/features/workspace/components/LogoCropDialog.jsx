@@ -85,7 +85,7 @@ const LogoCropDialog = ({ open, onOpenChange, image, onConfirm }) => {
       setError(
         err?.data?.message ||
           err?.message ||
-          "Unable to save your workspace logo. Please try again.",
+          "Failed to save your workspace logo. Please try again",
       );
     } finally {
       setIsSaving(false);

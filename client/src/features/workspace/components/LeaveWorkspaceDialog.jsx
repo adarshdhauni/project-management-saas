@@ -36,7 +36,7 @@ const LeaveWorkspaceDialog = ({
       toast.add({
         type: "success",
         title: "Workspace left",
-        description: `You left "${workspace.name}" successfully.`,
+        description: `You left "${workspace.name}" successfully`,
       });
 
       setIsLeaveDialogOpen(false);

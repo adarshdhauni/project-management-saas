@@ -20,6 +20,7 @@ import {
 import NotificationItemSkeleton from "../feedback/loading/NotificationItemSkeleton";
 import { toast } from "../ui/toast";
 import { useNotificationActions } from "@/hooks/useNotificationActions";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const NotificationMenu = () => {
   const navigate = useNavigate();
@@ -65,13 +66,14 @@ const NotificationMenu = () => {
 
       toast.add({
         type: "success",
-        title: "All notifications marked as read.",
+        title: "All notifications marked as read",
         priority: "high",
       });
     } catch (error) {
       toast.add({
         type: "error",
-        title: error?.data?.message || "Failed to mark notifications as read.",
+        title: "Failed to mark notifications as read",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }

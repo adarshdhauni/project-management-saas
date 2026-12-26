@@ -8,6 +8,7 @@ import WorkspaceIcon from "@/features/workspace/components/WorkspaceIcon";
 import { useUpdateWorkspaceMutation } from "@/features/workspace/workspaceApi";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -44,7 +45,7 @@ const GeneralSection = ({
     if (!ALLOWED_TYPES.includes(file.type)) {
       toast.add({
         type: "error",
-        description: "Choose a JPEG, PNG, or WebP image.",
+        description: "Choose a JPEG, PNG, or WebP image",
         priority: "high",
       });
       return;
@@ -53,7 +54,7 @@ const GeneralSection = ({
     if (file.size > MAX_FILE_SIZE) {
       toast.add({
         type: "error",
-        description: "The image must not exceed 2 MB.",
+        description: "The image must not exceed 2 MB",
         priority: "high",
       });
       return;
@@ -72,7 +73,7 @@ const GeneralSection = ({
     if (!trimmedName) {
       toast.add({
         type: "error",
-        description: "Workspace name is required.",
+        description: "Workspace name is required",
         priority: "high",
       });
       return;
@@ -90,13 +91,13 @@ const GeneralSection = ({
       toast.add({
         type: "success",
         title: "Workspace updated",
-        description: "Workspace settings were updated successfully.",
+        description: "Workspace settings were updated successfully",
       });
     } catch (error) {
       toast.add({
         type: "error",
-        title:
-          error?.data?.message || "Something went wrong. Please try again.",
+        title: "Failed to update workspace settings",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }

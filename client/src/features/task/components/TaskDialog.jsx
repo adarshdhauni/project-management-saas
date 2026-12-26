@@ -19,6 +19,7 @@ import {
 import { useGetWorkspaceMembersQuery } from "@/features/workspace/workspaceApi";
 
 import TaskFormFields from "./TaskFormFields";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const EMPTY_FORM = {
   title: "",
@@ -53,14 +54,14 @@ const TaskDialog = ({
 
   const titleError =
     trimmedTitle.length < 3
-      ? "Task title must be at least 3 characters."
+      ? "Task title must be at least 3 characters"
       : trimmedTitle.length > 200
-        ? "Task title cannot exceed 200 characters."
+        ? "Task title cannot exceed 200 characters"
         : "";
 
   const descriptionError =
     form.description.length > 5000
-      ? "Description cannot exceed 5000 characters."
+      ? "Description cannot exceed 5000 characters"
       : "";
 
   const { data: membersData, isLoading: isMembersLoading } =
@@ -102,7 +103,7 @@ const TaskDialog = ({
   const validateForm = () => {
     if (!trimmedTitle) {
       focusField("task-title");
-      return "Enter your task title.";
+      return "Enter your task title";
     }
 
     if (titleError) {
@@ -172,7 +173,7 @@ const TaskDialog = ({
         } catch {
           toast.add({
             type: "error",
-            title: "Task created, but the task list could not be refreshed.",
+            title: "Task created, but the task list could not be refreshed",
             priority: "high",
           });
         }
@@ -181,8 +182,7 @@ const TaskDialog = ({
       toast.add({
         type: "error",
         title: isEditMode ? "Failed to update task" : "Failed to create task",
-        description:
-          error?.data?.message || "Something went wrong. Please try again.",
+        description: getErrorMessage(error),
         priority: "high",
       });
     }

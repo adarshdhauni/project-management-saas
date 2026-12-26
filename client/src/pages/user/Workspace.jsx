@@ -10,7 +10,7 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import WorkspaceNotFound from "@/components/feedback/empty/WorkspaceNotFound";
@@ -28,14 +28,23 @@ import {
   getProjectColorClass,
   getProjectIcon,
 } from "@/constants/project-options.constants";
-import ArchiveDialog from "@/features/project/components/ArchiveProjectDialog";
-import DeleteDialog from "@/features/project/components/DeleteDialog";
-import ProjectDialog from "@/features/project/components/ProjectDialog";
 import WorkspaceHeader from "@/features/workspace/components/WorkspaceHeader";
 import WorkspaceStats from "@/features/workspace/components/WorkspaceStats";
 import { useGetWorkspaceOverviewQuery } from "@/features/workspace/workspaceApi";
 import { getActivityContent } from "@/utils/activity.utils";
 import { formatRelativeTime } from "@/utils/date.utils";
+
+const ArchiveDialog = lazy(
+  () => import("@/features/project/components/ArchiveProjectDialog"),
+);
+
+const DeleteDialog = lazy(
+  () => import("@/features/project/components/DeleteDialog"),
+);
+
+const ProjectDialog = lazy(
+  () => import("@/features/project/components/ProjectDialog"),
+);
 
 const Workspace = () => {
   const { workspaceId } = useParams();
@@ -388,24 +397,35 @@ const Workspace = () => {
           </Card>
         </section>
       </div>
-      <ProjectDialog
-        open={isProjectDialogOpen}
-        onOpenChange={setIsProjectDialogOpen}
-        workspaceId={workspaceId}
-        project={selectedProject}
-      />
+      {isProjectDialogOpen && (
+        <Suspense fallback={null}>
+          <ProjectDialog
+            open={isProjectDialogOpen}
+            onOpenChange={setIsProjectDialogOpen}
+            workspaceId={workspaceId}
+            project={selectedProject}
+          />
+        </Suspense>
+      )}
 
-      <ArchiveDialog
-        isArchiveDialogOpen={isArchiveDialogOpen}
-        setIsArchiveDialogOpen={setIsArchiveDialogOpen}
-        selectedProject={selectedProject}
-      />
+      {isArchiveDialogOpen && (
+        <Suspense fallback={null}>
+          <ArchiveDialog
+            open={isArchiveDialogOpen}
+            onOpenChange={setIsArchiveDialogOpen}
+          />
+        </Suspense>
+      )}
 
-      <DeleteDialog
-        isDeleteDialogOpen={isDeleteDialogOpen}
-        setIsDeleteDialogOpen={setIsDeleteDialogOpen}
-        selectedProject={selectedProject}
-      />
+      {isDeleteDialogOpen && (
+        <Suspense fallback={null}>
+          <DeleteDialog
+            isDeleteDialogOpen={isDeleteDialogOpen}
+            setIsDeleteDialogOpen={setIsDeleteDialogOpen}
+            selectedProject={selectedProject}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

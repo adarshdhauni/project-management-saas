@@ -1,15 +1,17 @@
 import { ArrowRight, Building2, Plus } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 
 import ErrorState from "@/components/feedback/error/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "@/components/ui/toast";
-import CreateWorkspaceDialog from "@/features/workspace/components/CreateWorkspaceDialog";
 import { useGetWorkspacesQuery } from "@/features/workspace/workspaceApi";
 import WorkspaceIcon from "@/features/workspace/components/WorkspaceIcon";
+
+const CreateWorkspaceDialog = lazy(
+  () => import("@/features/workspace/components/CreateWorkspaceDialog"),
+);
 
 const Dashboard = () => {
   const { user } = useSelector((state) => state.auth);
@@ -34,11 +36,6 @@ const Dashboard = () => {
     try {
       await refetch().unwrap();
     } catch {
-      toast.add({
-        type: "error",
-        title: "Failed to load workspaces.",
-        priority: "high",
-      });
     } finally {
       setIsRetryingDashboard(false);
     }
@@ -192,10 +189,14 @@ const Dashboard = () => {
             </section>
           )}
       </div>
-      <CreateWorkspaceDialog
-        open={isCreateWorkspaceOpen}
-        onOpenChange={setIsCreateWorkspaceOpen}
-      />
+      {isCreateWorkspaceOpen && (
+        <Suspense fallback={null}>
+          <CreateWorkspaceDialog
+            open={isCreateWorkspaceOpen}
+            onOpenChange={setIsCreateWorkspaceOpen}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

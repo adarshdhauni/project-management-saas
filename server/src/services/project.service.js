@@ -5,6 +5,8 @@ import workspaceRepository from "../repositories/workspace.repository.js";
 import workspaceMemberRepository from "../repositories/workspace-member.repository.js";
 import ApiError from "../utils/ApiError.js";
 import activityService from "./activity.service.js";
+import taskRepository from "../repositories/task.repository.js";
+import commentRepository from "../repositories/comment.repository.js";
 
 const createProject = async (userId, workspaceId, projectData) => {
   const { name, description, color, icon } = projectData;
@@ -136,6 +138,10 @@ const updateProject = async (userId, projectId, projectData) => {
     throw new ApiError(404, "Project not found.");
   }
 
+  if (project.archivedAt) {
+    throw new ApiError(403, "Cannot update an archived project.");
+  }
+
   const membership = await workspaceMemberRepository.findByWorkspaceAndUser(
     project.workspace,
     userId,
@@ -173,7 +179,7 @@ const updateProject = async (userId, projectId, projectData) => {
       continue;
     }
 
-    if (project[key]?.toString() !== value?.toString()) {
+    if ((project[key] ?? null) !== (value ?? null)) {
       changes[key] = {
         from: project[key],
         to: value,
@@ -190,11 +196,18 @@ const updateProject = async (userId, projectId, projectData) => {
   try {
     session.startTransaction();
 
-    const updatedProject = await projectRepository.updateById(
+    const updatedProject = await projectRepository.updateActiveProjectById(
       projectId,
       projectData,
       { session },
     );
+
+    if (!updatedProject) {
+      throw new ApiError(
+        409,
+        "Project was archived or no longer exists. Please try again.",
+      );
+    }
 
     await activityService.createActivity(
       {
@@ -258,7 +271,23 @@ const deleteProject = async (userId, projectId) => {
   try {
     session.startTransaction();
 
-    await projectRepository.deleteById(projectId, { session });
+    const tasks = await taskRepository.findIdsByProject(projectId, {
+      session,
+    });
+
+    const taskIds = tasks.map((task) => task._id);
+
+    await commentRepository.deleteByTaskIds(taskIds, { session });
+
+    await taskRepository.deleteByProject(projectId, { session });
+
+    const deletedProject = await projectRepository.deleteById(projectId, {
+      session,
+    });
+
+    if (!deletedProject) {
+      throw new ApiError(404, "Project not found.");
+    }
 
     await activityService.createActivity(
       {
