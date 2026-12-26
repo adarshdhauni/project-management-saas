@@ -19,7 +19,7 @@ const Dashboard = () => {
   const [isCreateWorkspaceOpen, setIsCreateWorkspaceOpen] = useState(false);
   const [isRetryingDashboard, setIsRetryingDashboard] = useState(false);
 
-  const { data, isLoading, isError, refetch } = useGetWorkspacesQuery();
+  const { data, isLoading, isError, error, refetch } = useGetWorkspacesQuery();
 
   const workspaces = (data?.data ?? []).filter(
     (workspace) =>
@@ -60,7 +60,10 @@ const Dashboard = () => {
           <section className="mt-8">
             <ErrorState
               title="Couldn't load your workspaces"
-              description="We couldn't fetch your workspaces. Please try again."
+              description={
+                error?.data?.message ||
+                "We couldn't fetch your workspaces. Please try again."
+              }
               onRetry={handleRetryDashboard}
               isRetrying={isRetryingDashboard}
             />

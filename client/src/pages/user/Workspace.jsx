@@ -33,6 +33,7 @@ import WorkspaceStats from "@/features/workspace/components/WorkspaceStats";
 import { useGetWorkspaceOverviewQuery } from "@/features/workspace/workspaceApi";
 import { getActivityContent } from "@/utils/activity.utils";
 import { formatRelativeTime } from "@/utils/date.utils";
+import AccessDeniedPage from "@/components/feedback/error/AccessDeniedPage";
 
 const ArchiveDialog = lazy(
   () => import("@/features/project/components/ArchiveProjectDialog"),
@@ -137,6 +138,17 @@ const Workspace = () => {
     return <WorkspaceSkeleton />;
   }
 
+  if (isError && error?.status === 403 && !isRetryingOverview) {
+    return <AccessDeniedPage />;
+  }
+
+  if (
+    (isError && error?.status === 404) ||
+    (!isError && !isLoading && !workspace)
+  ) {
+    return <WorkspaceNotFound />;
+  }
+
   if (isError || isRetryingOverview) {
     return (
       <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-6xl items-center justify-center px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -151,10 +163,6 @@ const Workspace = () => {
         />
       </div>
     );
-  }
-
-  if (!workspace && !isLoading && !isError && !isRetryingOverview) {
-    return <WorkspaceNotFound />;
   }
 
   return (

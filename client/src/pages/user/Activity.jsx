@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useGetActivitiesQuery } from "@/features/workspace/workspaceApi";
 import { getActivityContent } from "@/utils/activity.utils";
 import { formatRelativeTime } from "@/utils/date.utils";
+import AccessDeniedPage from "@/components/feedback/error/AccessDeniedPage";
 
 const Activity = () => {
   const { workspaceId } = useParams();
@@ -34,7 +35,7 @@ const Activity = () => {
   const activityRef = useRef(null);
   const previousPage = useRef(page);
 
-  const { data, isLoading, isError, isFetching, refetch } =
+  const { data, isLoading, isError, error, isFetching, refetch } =
     useGetActivitiesQuery({
       workspaceId,
       page,
@@ -135,6 +136,10 @@ const Activity = () => {
     });
   };
 
+  if (isError && error?.status === 403) {
+    return <AccessDeniedPage />;
+  }
+
   return (
     <div
       ref={activityRef}
@@ -171,10 +176,7 @@ const Activity = () => {
             isRetrying={isRetryingActivities}
             className="py-16"
           />
-        ) : activities.length === 0 &&
-          !isLoading &&
-          !isError &&
-          !isRetryingActivities ? (
+        ) : activities.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
               <ActivityIcon className="h-5 w-5 text-muted-foreground" />

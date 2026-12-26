@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "@/components/ui/toast";
 import { setCredentials } from "@/features/auth/authSlice";
 import RemoveAvatarDialog from "@/features/user/components/RemoveAvatarDialog";
@@ -119,19 +120,17 @@ const Profile = () => {
       <section className="mt-8 rounded-xl border border-border bg-card">
         <div className="flex flex-col gap-5 p-4 sm:flex-row sm:items-center sm:p-6">
           <div className="flex min-w-0 items-center gap-4">
-            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full bg-muted ring-1 ring-border">
-              {user?.avatar ? (
-                <img
-                  src={user.avatar}
-                  alt={`${user.name || "User"}'s avatar`}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center bg-primary text-lg font-semibold text-primary-foreground">
-                  {initials}
-                </div>
-              )}
-            </div>
+            <Avatar className="size-16 shrink-0 ring-1 ring-border">
+              <AvatarImage
+                src={user?.avatar ?? undefined}
+                alt={`${user?.name || "User"}'s avatar`}
+                className="object-cover"
+              />
+
+              <AvatarFallback className="bg-primary text-lg font-semibold text-primary-foreground">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
 
             <div className="min-w-0 flex-1">
               <h2 className="truncate text-base font-semibold tracking-tight sm:text-lg">

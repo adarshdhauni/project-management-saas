@@ -8,7 +8,6 @@ import ApiError from "../utils/ApiError.js";
 
 const errorHandler = (err, req, res, next) => {
   let error = err;
-  console.error(error.stack);
 
   if (error instanceof ZodError) {
     let formattedErrors = {};

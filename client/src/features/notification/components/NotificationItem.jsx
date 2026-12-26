@@ -206,7 +206,7 @@ const NotificationItem = ({
         </div>
 
         {!isCompact && onDelete && (
-          <div className="pointer-events-none relative -mr-1 -mt-1 shrink-0 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+          <div className="pointer-events-none relative -mr-1 -mt-1 shrink-0 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
             <Button
               type="button"
               variant="ghost"

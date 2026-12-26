@@ -41,7 +41,7 @@ const Notifications = () => {
   const notificationsRef = useRef(null);
   const previousPage = useRef(page);
 
-  const { data, isLoading, isError, isFetching, refetch } =
+  const { data, isLoading, isError, error, isFetching, refetch } =
     useGetNotificationsQuery({
       page,
       limit: 20,
@@ -165,7 +165,7 @@ const Notifications = () => {
             Stay up to date with activity across your workspaces.
           </p>
         </div>
-        {!isLoading && unreadCount > 0 && (
+        {!isLoading && !isError && unreadCount > 0 && (
           <Button
             type="button"
             variant="outline"
@@ -237,7 +237,10 @@ const Notifications = () => {
         {(isError || isRetryingNotifications) && (
           <ErrorState
             title="Couldn't load notifications"
-            description="We couldn't load your notifications. Please try again."
+            description={
+              error?.data?.message ||
+              "We couldn't load your notifications. Please try again."
+            }
             onRetry={handleRetryNotifications}
             isRetrying={isRetryingNotifications}
             className="py-16"

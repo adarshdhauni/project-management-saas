@@ -16,6 +16,7 @@ import ProjectsPagination from "@/features/project/components/ProjectsPagination
 import { useGetWorkspaceProjectsQuery } from "@/features/project/projectApi";
 import { useGetMyWorkspaceMembershipQuery } from "@/features/workspace/workspaceApi";
 import ProjectListItem from "@/features/project/components/ProjectListItem";
+import AccessDeniedPage from "@/components/feedback/error/AccessDeniedPage";
 
 const ArchiveProjectDialog = lazy(
   () => import("@/features/project/components/ArchiveProjectDialog"),
@@ -234,6 +235,10 @@ const ProjectsPage = () => {
       { replace: true },
     );
   };
+
+  if (isError && error?.status === 403) {
+    return <AccessDeniedPage />;
+  }
 
   if (isError || isRetryingProjects) {
     return (

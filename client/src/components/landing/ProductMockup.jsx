@@ -2,6 +2,7 @@ import {
   Activity,
   ArrowRight,
   Bell,
+  CheckSquare,
   ChevronDown,
   Clock3,
   FolderKanban,
@@ -112,6 +113,11 @@ const ProductMockup = () => {
                 <div className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground">
                   <FolderKanban className="size-4 shrink-0" />
                   <span>Projects</span>
+                </div>
+
+                <div className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground">
+                  <CheckSquare className="size-4 shrink-0" />
+                  <span>Tasks</span>
                 </div>
 
                 <div className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground">
