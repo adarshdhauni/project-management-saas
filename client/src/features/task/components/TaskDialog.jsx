@@ -179,6 +179,7 @@ const TaskDialog = ({
         }
       }
     } catch (error) {
+      console.log(error)
       toast.add({
         type: "error",
         title: isEditMode ? "Failed to update task" : "Failed to create task",

@@ -22,6 +22,13 @@ const errorHandler = (err, req, res, next) => {
   }
 
   if (error instanceof mongoose.Error.CastError) {
+    console.error("Mongoose CastError:", {
+      path: error.path,
+      value: error.value,
+      kind: error.kind,
+      model: error.model?.modelName,
+    });
+
     error = new ApiError(400, "Invalid resource identifier.");
   }
 
