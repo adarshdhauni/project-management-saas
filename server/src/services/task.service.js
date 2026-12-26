@@ -46,7 +46,7 @@ const createTask = async (userId, projectId, taskData) => {
   try {
     session.startTransaction();
 
-    const lastTask = await taskRepository.findLastByProject(projectId, {
+    const lastTask = await taskRepository.findLastByProject(projectId, null, {
       session,
     });
 
