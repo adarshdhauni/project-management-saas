@@ -12,9 +12,12 @@ const getTasksSchema = z.object({
 
   assignee: z
     .string()
-    .refine((id) => mongoose.Types.ObjectId.isValid(id), {
-      message: "Invalid assignee ID.",
-    })
+    .refine(
+      (id) => id === "unassigned" || mongoose.Types.ObjectId.isValid(id),
+      {
+        message: "Invalid assignee ID.",
+      },
+    )
     .optional(),
 
   search: z
