@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { workflowData } from "@/constants/workflow-data.constants";
 
 const Workflow = () => {
-  const { isAuthenticated, isInitialized } = useSelector((state) => state.auth);
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+
+  const isInitialized = useSelector((state) => state.auth.isInitialized);
 
   const isLoggedIn = isInitialized && isAuthenticated;
 

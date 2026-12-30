@@ -22,7 +22,9 @@ const PublicNavbar = () => {
 
   const closeSheet = () => setOpen(false);
 
-  const { isAuthenticated, isInitialized } = useSelector((state) => state.auth);
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+
+  const isInitialized = useSelector((state) => state.auth.isInitialized);
 
   const isLoggedIn = isInitialized && isAuthenticated;
 

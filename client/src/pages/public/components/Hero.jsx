@@ -7,7 +7,9 @@ import ProductMockup from "@/components/landing/ProductMockup";
 import { Button } from "@/components/ui/button";
 
 const Hero = () => {
-  const { isAuthenticated, isInitialized } = useSelector((state) => state.auth);
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+
+  const isInitialized = useSelector((state) => state.auth.isInitialized);
 
   const isLoggedIn = isInitialized && isAuthenticated;
 

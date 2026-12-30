@@ -6,7 +6,9 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
 const CTA = () => {
-  const { isAuthenticated, isInitialized } = useSelector((state) => state.auth);
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+
+  const isInitialized = useSelector((state) => state.auth.isInitialized);
 
   const isLoggedIn = isInitialized && isAuthenticated;
 
