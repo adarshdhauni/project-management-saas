@@ -66,11 +66,19 @@ const findRecentByWorkspace = (workspaceId, limit = 5, options = {}) => {
     .lean();
 };
 
+const deleteAllByWorkspace = (workspaceId, options = {}) => {
+  return Activity.deleteMany(
+    { workspace: workspaceId },
+    options,
+  );
+};
+
 const activityRepository = {
   create,
   findAllByWorkspace,
   findByEntity,
   findRecentByWorkspace,
+  deleteAllByWorkspace
 };
 
 export default activityRepository;

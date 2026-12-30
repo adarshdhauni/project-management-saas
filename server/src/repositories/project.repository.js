@@ -258,6 +258,14 @@ const searchByNameOrDescription = (query, workspaceIds, limit = 5) => {
   ]);
 };
 
+const findIdsByWorkspace = (workspaceId, options = {}) => {
+  return Project.find({ workspace: workspaceId }, { _id: 1 }, options).lean();
+};
+
+const deleteByWorkspace = (workspaceId, options = {}) => {
+  return Project.deleteMany({ workspace: workspaceId }, options);
+};
+
 const projectRepository = {
   create,
   findById,
@@ -272,6 +280,8 @@ const projectRepository = {
   archiveById,
   restoreById,
   searchByNameOrDescription,
+  findIdsByWorkspace,
+  deleteByWorkspace,
 };
 
 export default projectRepository;

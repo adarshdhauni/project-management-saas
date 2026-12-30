@@ -108,6 +108,7 @@ const ProjectTasks = ({
     if (
       isLoadingMore ||
       isRefreshingTasks ||
+      isRetryingTasks ||
       isReordering ||
       !hasMore ||
       loadedPages === 0
@@ -132,7 +133,7 @@ const ProjectTasks = ({
   };
 
   const handleDragStart = ({ active }) => {
-    if (!canReorder || isReordering) return;
+    if (!canReorder || isReordering || isTasksFetching) return;
 
     setActiveTaskId(active.id);
   };
@@ -144,7 +145,13 @@ const ProjectTasks = ({
   const handleDragEnd = async ({ active, over }) => {
     setActiveTaskId(null);
 
-    if (!canReorder || isReordering || !over || active.id === over.id) {
+    if (
+      !canReorder ||
+      isReordering ||
+      isTasksFetching ||
+      !over ||
+      active.id === over.id
+    ) {
       return;
     }
 
@@ -214,8 +221,8 @@ const ProjectTasks = ({
 
           {!canReorder && tasks.length > 0 && (
             <p className="text-xs text-muted-foreground">
-              Drag-and-drop is available when viewing all tasks in position
-              order.
+              Drag-and-drop is available when viewing all tasks sorted by
+              position in ascending order.
             </p>
           )}
         </div>
@@ -258,7 +265,7 @@ const ProjectTasks = ({
             </div>
           ))}
         </div>
-      ) : tasksLoadError && tasks.length === 0 ? (
+      ) : (tasksLoadError || isRetryingTasks) && tasks.length === 0 ? (
         <div className="p-6">
           <ErrorState
             title="Unable to load tasks"
@@ -270,7 +277,10 @@ const ProjectTasks = ({
             isRetrying={isRetryingTasks}
           />
         </div>
-      ) : tasks.length === 0 ? (
+      ) : tasks.length === 0 &&
+        !isRetryingTasks &&
+        !tasksLoadError &&
+        !isRefreshingTasks ? (
         <div className="flex min-h-64 flex-col items-center justify-center px-6 text-center">
           <div className="flex size-11 items-center justify-center rounded-full bg-muted">
             <ListTodo className="size-5 text-muted-foreground" />
@@ -360,7 +370,12 @@ const ProjectTasks = ({
               <Button
                 variant="outline"
                 onClick={handleLoadMore}
-                disabled={isLoadingMore || isReordering || isRefreshingTasks}
+                disabled={
+                  isLoadingMore ||
+                  isReordering ||
+                  isRefreshingTasks ||
+                  isRetryingTasks
+                }
                 className="cursor-pointer"
               >
                 {isLoadingMore && <Loader2 className="size-4 animate-spin" />}

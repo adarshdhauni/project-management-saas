@@ -8,6 +8,7 @@ import ApiError from "../utils/ApiError.js";
 import activityService from "./activity.service.js";
 import notificationService from "./notification.services.js";
 import workspaceRepository from "../repositories/workspace.repository.js";
+import commentRepository from "../repositories/comment.repository.js";
 
 const createTask = async (userId, projectId, taskData) => {
   const project = await projectRepository.findById(projectId);
@@ -371,6 +372,8 @@ const deleteTask = async (userId, taskId) => {
       throw new ApiError(404, "Task not found.");
     }
 
+    await commentRepository.deleteByTaskIds([taskId], { session });
+
     await activityService.createActivity(
       {
         workspaceId: project.workspace,
@@ -391,7 +394,9 @@ const deleteTask = async (userId, taskId) => {
 
     return;
   } catch (error) {
-    await session.abortTransaction();
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
 
     throw error;
   } finally {

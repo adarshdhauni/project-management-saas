@@ -57,7 +57,7 @@ const ProjectDetailHeader = ({
                 {project?.name}
               </h1>
 
-              {project?.isArchived && (
+              {project?.archivedAt && (
                 <Badge variant="secondary">Archived</Badge>
               )}
             </div>

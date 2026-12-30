@@ -95,7 +95,6 @@ const CommentSection = ({
     );
 
     if (!targetComment) return;
-
     if (handledTargetCommentRef.current === targetCommentId) return;
 
     handledTargetCommentRef.current = targetCommentId;
@@ -106,7 +105,6 @@ const CommentSection = ({
       behavior: "smooth",
       block: "center",
     });
-
     onTargetCommentResolved?.(commentPagination.page);
   }, [
     targetCommentId,
@@ -120,7 +118,6 @@ const CommentSection = ({
 
   useEffect(() => {
     if (!highlightedCommentId) return;
-
     const timeout = setTimeout(() => {
       setHighlightedCommentId(null);
     }, 3000);
@@ -297,7 +294,10 @@ const CommentSection = ({
               onRetry={handleCommentsRetry}
               isRetrying={isRetryingComments}
             />
-          ) : comments.length === 0 ? (
+          ) : comments.length === 0 &&
+            !isCommentsError &&
+            !isCommentsLoading &&
+            !isRetryingComments ? (
             <div className="py-8 text-center">
               <MessageCircle className="mx-auto size-8 text-muted-foreground/60" />
 

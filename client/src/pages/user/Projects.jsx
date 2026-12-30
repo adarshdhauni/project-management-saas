@@ -16,7 +16,6 @@ import ProjectsPagination from "@/features/project/components/ProjectsPagination
 import { useGetWorkspaceProjectsQuery } from "@/features/project/projectApi";
 import { useGetMyWorkspaceMembershipQuery } from "@/features/workspace/workspaceApi";
 import ProjectListItem from "@/features/project/components/ProjectListItem";
-import AccessDeniedPage from "@/components/feedback/error/AccessDeniedPage";
 
 const ArchiveProjectDialog = lazy(
   () => import("@/features/project/components/ArchiveProjectDialog"),
@@ -236,10 +235,6 @@ const ProjectsPage = () => {
     );
   };
 
-  if (isError && error?.status === 403) {
-    return <AccessDeniedPage />;
-  }
-
   if (isError || isRetryingProjects) {
     return (
       <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
@@ -247,7 +242,7 @@ const ProjectsPage = () => {
           title="Unable to load projects"
           description={
             error?.data?.message ||
-            "We couldn't load these Projects. Please try again."
+            "We couldn't load these projects. Please try again"
           }
           onRetry={handleRetryProjects}
           isRetrying={isRetryingProjects}

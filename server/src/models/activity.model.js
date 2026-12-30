@@ -18,7 +18,6 @@ const activitySchema = new mongoose.Schema(
       enum: [
         "workspace.created",
         "workspace.updated",
-        "workspace.deleted",
         "workspace.logo_updated",
         "workspace.logo_removed",
         "workspace.ownership_transferred",

@@ -16,7 +16,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import MembersPagination from "@/features/workspace/components/MembersPagination";
 import { useGetWorkspaceMembersQuery } from "@/features/workspace/workspaceApi";
 import MemberListItem from "@/features/workspace/components/MemberListItem";
-import AccessDeniedPage from "@/components/feedback/error/AccessDeniedPage";
 
 const InviteMemberDialog = lazy(
   () => import("@/features/workspace/components/InviteMemberDialog"),
@@ -206,10 +205,6 @@ const MembersPage = () => {
     setIsRemoveDialogOpen(true);
   }, []);
 
-  if (isError && error?.status === 403) {
-    return <AccessDeniedPage />;
-  }
-
   return (
     <div
       ref={membersRef}
@@ -283,7 +278,7 @@ const MembersPage = () => {
             onRetry={handleRetry}
             isRetrying={isRetrying}
           />
-        ) : members.length === 0 ? (
+        ) : members.length === 0 && !isLoading && !isRetrying && !isError ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <div className="flex size-10 items-center justify-center rounded-full bg-muted">
               <Users className="size-5 text-muted-foreground" />

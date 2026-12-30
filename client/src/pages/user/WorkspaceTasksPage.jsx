@@ -4,7 +4,6 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import WorkspaceTasks from "@/features/task/components/WorkspaceTasks";
 import { useLazyGetWorkspaceTasksQuery } from "@/features/task/taskApi";
-import AccessDeniedPage from "@/components/feedback/error/AccessDeniedPage";
 
 const TASKS_PER_LOAD = 50;
 
@@ -259,10 +258,6 @@ const WorkspaceTasksPage = () => {
       }
     }
   }, [workspaceId, loadTasks]);
-
-  if (tasksLoadError?.status === 403) {
-    return <AccessDeniedPage />;
-  }
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">

@@ -33,7 +33,6 @@ import WorkspaceStats from "@/features/workspace/components/WorkspaceStats";
 import { useGetWorkspaceOverviewQuery } from "@/features/workspace/workspaceApi";
 import { getActivityContent } from "@/utils/activity.utils";
 import { formatRelativeTime } from "@/utils/date.utils";
-import AccessDeniedPage from "@/components/feedback/error/AccessDeniedPage";
 
 const ArchiveDialog = lazy(
   () => import("@/features/project/components/ArchiveProjectDialog"),
@@ -136,10 +135,6 @@ const Workspace = () => {
 
   if (isLoading && !isRetryingOverview) {
     return <WorkspaceSkeleton />;
-  }
-
-  if (isError && error?.status === 403 && !isRetryingOverview) {
-    return <AccessDeniedPage />;
   }
 
   if (

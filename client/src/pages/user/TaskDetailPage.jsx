@@ -36,7 +36,6 @@ import {
   getStatusBadgeClass,
   getStatusLabel,
 } from "@/utils/task.utils";
-import AccessDeniedPage from "@/components/feedback/error/AccessDeniedPage";
 
 const CommentSection = lazy(
   () => import("@/features/comment/components/CommentSection"),
@@ -238,10 +237,6 @@ const TaskDetailPage = () => {
     );
   }
 
-  if (isError && error?.status === 403) {
-    return <AccessDeniedPage />;
-  }
-
   if ((isError || isRetryingTask) && !task) {
     return (
       <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
@@ -356,7 +351,7 @@ const TaskDetailPage = () => {
         </section>
 
         <div ref={commentsRef} className="scroll-mt-20">
-          <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+          <Suspense fallback={null}>
             <CommentSection
               taskId={taskId}
               workspaceId={workspaceId}

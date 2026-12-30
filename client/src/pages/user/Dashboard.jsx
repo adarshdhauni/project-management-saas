@@ -6,20 +6,27 @@ import { Link } from "react-router-dom";
 import ErrorState from "@/components/feedback/error/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useGetWorkspacesQuery } from "@/features/workspace/workspaceApi";
 import WorkspaceIcon from "@/features/workspace/components/WorkspaceIcon";
+import { useWorkspaceQuery } from "@/features/workspace/context/WorkspaceQueryProvider";
 
 const CreateWorkspaceDialog = lazy(
   () => import("@/features/workspace/components/CreateWorkspaceDialog"),
 );
 
 const Dashboard = () => {
+  const {
+    data,
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    isRetrying,
+    handleRetry,
+  } = useWorkspaceQuery();
+
   const { user } = useSelector((state) => state.auth);
 
   const [isCreateWorkspaceOpen, setIsCreateWorkspaceOpen] = useState(false);
-  const [isRetryingDashboard, setIsRetryingDashboard] = useState(false);
-
-  const { data, isLoading, isError, error, refetch } = useGetWorkspacesQuery();
 
   const workspaces = (data?.data ?? []).filter(
     (workspace) =>
@@ -29,17 +36,6 @@ const Dashboard = () => {
   );
 
   const firstName = user?.name?.trim().split(/\s+/)[0] || "there";
-
-  const handleRetryDashboard = async () => {
-    setIsRetryingDashboard(true);
-
-    try {
-      await refetch().unwrap();
-    } catch {
-    } finally {
-      setIsRetryingDashboard(false);
-    }
-  };
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-background">
@@ -54,9 +50,9 @@ const Dashboard = () => {
           </div>
         </header>
 
-        {isLoading && !isRetryingDashboard && <DashboardSkeleton />}
+        {isLoading && !isRetrying && <DashboardSkeleton />}
 
-        {(isError || isRetryingDashboard) && (
+        {(isError || isRetrying || (!isLoading && isFetching && !data)) && (
           <section className="mt-8">
             <ErrorState
               title="Couldn't load your workspaces"
@@ -64,15 +60,16 @@ const Dashboard = () => {
                 error?.data?.message ||
                 "We couldn't fetch your workspaces. Please try again."
               }
-              onRetry={handleRetryDashboard}
-              isRetrying={isRetryingDashboard}
+              onRetry={handleRetry}
+              isRetrying={isRetrying}
             />
           </section>
         )}
 
         {!isLoading &&
+          !isFetching &&
           !isError &&
-          !isRetryingDashboard &&
+          !isRetrying &&
           workspaces.length === 0 && (
             <section className="mt-8">
               <div className="flex min-h-100 flex-col items-center justify-center rounded-xl border border-border bg-card px-6 text-center">
@@ -102,8 +99,9 @@ const Dashboard = () => {
           )}
 
         {!isLoading &&
+          !isFetching &&
           !isError &&
-          !isRetryingDashboard &&
+          !isRetrying &&
           workspaces.length > 0 && (
             <section className="mt-10">
               <div className="mb-5 flex items-center justify-between">

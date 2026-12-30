@@ -85,9 +85,7 @@ const deleteByTaskIds = (taskIds, options = {}) => {
     {
       task: { $in: taskIds },
     },
-    {
-      session: options.session,
-    },
+    options,
   );
 };
 

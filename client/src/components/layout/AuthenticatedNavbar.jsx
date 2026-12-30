@@ -22,7 +22,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useLogoutMutation } from "@/features/auth/authApi";
 import { clearCredentials } from "@/features/auth/authSlice";
-import { useGetWorkspacesQuery } from "@/features/workspace/workspaceApi";
 import getUserInitials from "@/utils/user-initials.utils";
 
 import ThemeToggle from "../common/ThemeToggle";
@@ -34,6 +33,7 @@ import WorkspaceIcon from "@/features/workspace/components/WorkspaceIcon";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
 import { apiSlice } from "@/redux/api/apiSlice";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { useWorkspaceQuery } from "@/features/workspace/context/WorkspaceQueryProvider";
 
 const CreateWorkspaceDialog = lazy(
   () => import("@/features/workspace/components/CreateWorkspaceDialog"),
@@ -42,6 +42,9 @@ const CreateWorkspaceDialog = lazy(
 const GlobalSearchDialog = lazy(() => import("./GlobalSearchDialog"));
 
 const AuthenticatedNavbar = () => {
+  const { data, isLoading, isFetching, isError, isRetrying, handleRetry } =
+    useWorkspaceQuery();
+
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -50,10 +53,6 @@ const AuthenticatedNavbar = () => {
 
   const [isCreateWorkspaceOpen, setIsCreateWorkspaceOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-
-  const [isRetryingWorkspaces, setIsRetryingWorkspaces] = useState(false);
-
-  const { data, isLoading, isError, refetch } = useGetWorkspacesQuery();
 
   const [logout, { isLoading: isLoggingOut }] = useLogoutMutation();
 
@@ -92,17 +91,6 @@ const AuthenticatedNavbar = () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
-
-  const handleRetryWorkspaces = async () => {
-    setIsRetryingWorkspaces(true);
-
-    try {
-      await refetch().unwrap();
-    } catch {
-    } finally {
-      setIsRetryingWorkspaces(false);
-    }
-  };
 
   const handleSearchResult = (type, item, membership) => {
     switch (type) {
@@ -191,7 +179,7 @@ const AuthenticatedNavbar = () => {
             </Link>
           )}
 
-          {isLoading && !isRetryingWorkspaces ? (
+          {isLoading && !isRetrying ? (
             <div
               aria-label="Loading workspace"
               role="status"
@@ -205,16 +193,16 @@ const AuthenticatedNavbar = () => {
 
               <span className="sr-only">Loading workspaces...</span>
             </div>
-          ) : isError || isRetryingWorkspaces ? (
+          ) : isError || isRetrying ? (
             <button
               type="button"
-              onClick={handleRetryWorkspaces}
-              disabled={isRetryingWorkspaces}
-              aria-label={isRetryingWorkspaces ? "Retrying" : "Retry"}
+              onClick={handleRetry}
+              disabled={isRetrying}
+              aria-label={isRetrying ? "Retrying" : "Retry"}
               className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-destructive transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-50 sm:h-10 sm:w-auto sm:gap-2 sm:px-2.5"
             >
               <div className="flex h-6 w-6 items-center justify-center rounded-md bg-muted">
-                {isRetryingWorkspaces ? (
+                {isRetrying ? (
                   <Spinner className="h-3.5 w-3.5" />
                 ) : (
                   <RefreshCw className="h-3.5 w-3.5" />
@@ -222,10 +210,14 @@ const AuthenticatedNavbar = () => {
               </div>
 
               <span className="hidden text-sm sm:inline">
-                {isRetryingWorkspaces ? "Retrying..." : "Retry"}
+                {isRetrying ? "Retrying..." : "Retry"}
               </span>
             </button>
-          ) : workspaces.length === 0 ? (
+          ) : !isLoading &&
+            !isFetching &&
+            !isError &&
+            !isRetrying &&
+            workspaces.length === 0 ? (
             <button
               type="button"
               onClick={() => setIsCreateWorkspaceOpen(true)}

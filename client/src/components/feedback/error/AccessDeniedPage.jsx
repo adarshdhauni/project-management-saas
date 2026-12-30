@@ -39,6 +39,7 @@ const AccessDeniedPage = () => {
           </Button>
 
           <Button
+            nativeButton={false}
             render={
               <Link to="/dashboard">
                 <House className="mr-2 size-4" />

@@ -46,7 +46,7 @@ const WorkspaceSettings = () => {
   const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false);
   const [isTransferDialogOpen, setIsTransferDialogOpen] = useState(false);
 
-  const [isRetrying, setisRetrying] = useState(false);
+  const [isRetrying, setIsRetrying] = useState(false);
 
   const { data, isLoading, isFetching, isError, error, refetch } =
     useGetWorkspaceByIdQuery(workspaceId, {
@@ -55,8 +55,15 @@ const WorkspaceSettings = () => {
 
   const [uploadLogo, { isLoading: isUploadingLogo }] = useUploadLogoMutation();
 
-  const { data: membershipData } =
-    useGetMyWorkspaceMembershipQuery(workspaceId);
+  const {
+    data: membershipData,
+    isLoading: isMembershipLoading,
+    isError: isMembershipError,
+    error: membershipError,
+    refetch: refetchMembership,
+  } = useGetMyWorkspaceMembershipQuery(workspaceId, {
+    skip: !workspaceId,
+  });
 
   const currentUserRole = membershipData?.data?.role;
 
@@ -85,12 +92,17 @@ const WorkspaceSettings = () => {
   }, [sourceImage]);
 
   const handleRetry = async () => {
-    setisRetrying(true);
+    if (!workspaceId) return;
+
+    setIsRetrying(true);
+
     try {
-      await refetch().unwrap();
-    } catch {
+      await Promise.allSettled([
+        refetch().unwrap(),
+        refetchMembership().unwrap(),
+      ]);
     } finally {
-      setisRetrying(false);
+      setIsRetrying(false);
     }
   };
 
@@ -122,16 +134,23 @@ const WorkspaceSettings = () => {
     setSourceImage("");
   };
 
-  if (isLoading && !isRetrying) {
-    return <WorkspaceSettingsSkeleton isOwner={currentUserRole === "owner"} />;
+  if ((isLoading || isMembershipLoading) && !isRetrying) {
+    return <WorkspaceSettingsSkeleton isOwner={isOwner} />;
   }
 
-  if (isError || !workspace || isRetrying) {
+  if (
+    isError ||
+    isMembershipError ||
+    !workspace ||
+    !currentUserRole ||
+    isRetrying
+  ) {
     return (
       <ErrorState
         title="Unable to load workspace settings"
         description={
           error?.data?.message ||
+          membershipError?.data?.message ||
           "We couldn't load the workspace settings. Please try again."
         }
         onRetry={handleRetry}
@@ -244,7 +263,8 @@ const WorkspaceSettings = () => {
               </h2>
 
               <p className="mt-1 text-xs text-muted-foreground">
-                Permanently delete this workspace and all associated data.
+                Permanently delete this workspace, including its projects,
+                tasks, comments, and activity history.
               </p>
             </div>
 

@@ -147,7 +147,7 @@ const WorkspaceTasks = ({
             </div>
           ))}
         </div>
-      ) : tasksLoadError && tasks.length === 0 ? (
+      ) : (tasksLoadError || isRetryingTasks) && tasks.length === 0 ? (
         <div className="p-6">
           <ErrorState
             title="Unable to load workspace tasks"
@@ -159,7 +159,10 @@ const WorkspaceTasks = ({
             isRetrying={isRetryingTasks}
           />
         </div>
-      ) : tasks.length === 0 ? (
+      ) : tasks.length === 0 &&
+        !isRefreshingTasks &&
+        !isRetryingTasks &&
+        !tasksLoadError ? (
         <div className="flex min-h-64 flex-col items-center justify-center px-6 text-center">
           <div className="flex size-11 items-center justify-center rounded-full bg-muted">
             <ListTodo className="size-5 text-muted-foreground" />

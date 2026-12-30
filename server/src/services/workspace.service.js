@@ -13,6 +13,7 @@ import activityService from "./activity.service.js";
 import notificationService from "./notification.services.js";
 import cloudinaryService from "./cloudinary.service.js";
 import workspaceLogoImageService from "./logo-image.service.js";
+import commentRepository from "../repositories/comment.repository.js";
 
 const createWorkspace = async (userId, workspaceData) => {
   const slug = slugify(workspaceData.name, {
@@ -227,6 +228,26 @@ const deleteWorkspace = async (userId, workspaceId) => {
   try {
     session.startTransaction();
 
+    const projects = await projectRepository.findIdsByWorkspace(workspaceId, {
+      session,
+    });
+
+    const projectIds = projects.map((project) => project._id);
+
+    const tasks = await taskRepository.findIdsByProjects(projectIds, {
+      session,
+    });
+
+    const taskIds = tasks.map((task) => task._id);
+
+    await commentRepository.deleteByTaskIds(taskIds, { session });
+
+    await taskRepository.deleteByProjectIds(projectIds, { session });
+
+    await projectRepository.deleteByWorkspace(workspaceId, { session });
+
+    await activityRepository.deleteAllByWorkspace(workspaceId, { session });
+
     await workspaceInvitationRepository.deleteAllPendingByWorkspace(
       workspaceId,
       { session },
@@ -236,28 +257,22 @@ const deleteWorkspace = async (userId, workspaceId) => {
       session,
     });
 
-    await activityService.createActivity(
-      {
-        workspaceId: workspace._id,
-        userId,
-        action: "workspace.deleted",
-        entityType: "Workspace",
-        entityId: workspace._id,
-        metadata: {
-          name: workspace.name,
-          workspaceId: workspace._id,
-        },
-      },
-      { session },
-    );
+    const deletedWorkspace = await workspaceRepository.deleteById(workspaceId, {
+      session,
+    });
 
-    await workspaceRepository.deleteById(workspaceId, { session });
+    if (!deletedWorkspace) {
+      throw new ApiError(404, "Workspace not found.");
+    }
 
     await session.commitTransaction();
 
     return;
   } catch (error) {
-    await session.abortTransaction();
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
+
     throw error;
   } finally {
     await session.endSession();

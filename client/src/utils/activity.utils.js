@@ -44,14 +44,6 @@ export const getActivityContent = (activity) => {
       };
     }
 
-    case "workspace.deleted":
-      return {
-        action: "deleted the workspace",
-        target: metadata.name,
-        to: null,
-        icon: Settings,
-      };
-
     case "workspace.logo_updated":
     case "workspace.logo_removed":
       return {

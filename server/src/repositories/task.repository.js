@@ -121,10 +121,7 @@ const findLastByProject = (projectId, excludeTaskId = null, options = {}) => {
 };
 
 const findIdsByProject = (projectId, options = {}) => {
-  return Task.find({ project: projectId })
-    .select("_id")
-    .session(options.session)
-    .lean();
+  return Task.find({ project: projectId }, { _id: 1 }, options).lean();
 };
 
 const updateById = (taskId, updateData, options = {}) => {
@@ -140,7 +137,7 @@ const deleteById = (taskId, options = {}) => {
 };
 
 const deleteByProject = (projectId, options = {}) => {
-  return Task.deleteMany({ project: projectId }, { session: options.session });
+  return Task.deleteMany({ project: projectId }, options);
 };
 
 const countByWorkspace = async (workspaceId) => {
@@ -377,6 +374,18 @@ const searchByTitleOrDescription = async (query, workspaceIds, limit = 5) => {
   ]);
 };
 
+const findIdsByProjects = (projectIds, options = {}) => {
+  return Task.find(
+    { project: { $in: projectIds } },
+    { _id: 1 },
+    options,
+  ).lean();
+};
+
+const deleteByProjectIds = (projectIds, options = {}) => {
+  return Task.deleteMany({ project: { $in: projectIds } }, options);
+};
+
 const taskRepository = {
   create,
   findById,
@@ -384,10 +393,11 @@ const taskRepository = {
   findPreviousByProjectAndPosition,
   findLastByProject,
   findIdsByProject,
-  deleteById,
-  deleteByProject,
+  findIdsByProjects,
   updateById,
   deleteById,
+  deleteByProject,
+  deleteByProjectIds,
   countByWorkspace,
   findAllByWorkspace,
   searchByTitleOrDescription,
