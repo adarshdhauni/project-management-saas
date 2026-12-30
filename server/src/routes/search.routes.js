@@ -1,8 +1,9 @@
 import express from "express";
+
+import searchController from "../controllers/search.controller.js";
 import { protect } from "../middlewares/protect.middleware.js";
 import validate from "../middlewares/validate.middleware.js";
 import searchSchema from "../validators/search/search-validation.schema.js";
-import searchController from "../controllers/search.controller.js";
 
 const router = express.Router();
 

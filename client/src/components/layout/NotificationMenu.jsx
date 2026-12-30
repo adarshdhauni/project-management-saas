@@ -16,11 +16,11 @@ import {
   useGetNotificationsQuery,
   useMarkAllNotificationsAsReadMutation,
 } from "@/features/notification/notificationApi";
+import { useNotificationActions } from "@/hooks/useNotificationActions";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 import NotificationItemSkeleton from "../feedback/loading/NotificationItemSkeleton";
 import { toast } from "../ui/toast";
-import { useNotificationActions } from "@/hooks/useNotificationActions";
-import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const NotificationMenu = () => {
   const navigate = useNavigate();

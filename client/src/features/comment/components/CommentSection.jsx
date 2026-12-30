@@ -18,8 +18,8 @@ import { formatRelativeTime } from "@/utils/date.utils";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
 import getUserInitials from "@/utils/user-initials.utils";
 
-import CommentPagination from "./CommentPagination";
 import CommentDropdown from "./CommentDropdown";
+import CommentPagination from "./CommentPagination";
 
 const DeleteCommentDialog = lazy(() => import("./DeleteCommentDialog"));
 

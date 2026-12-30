@@ -1,13 +1,13 @@
-import React, { useRef } from "react";
 import { Camera, Save, Trash2 } from "lucide-react";
+import React, { useRef } from "react";
+
+import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import WorkspaceIcon from "@/features/workspace/components/WorkspaceIcon";
-
 import { useUpdateWorkspaceMutation } from "@/features/workspace/workspaceApi";
-import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024;

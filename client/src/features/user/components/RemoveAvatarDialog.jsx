@@ -13,9 +13,9 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { setCredentials } from "@/features/auth/authSlice";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 import { useRemoveAvatarMutation } from "../userApi";
-import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const RemoveAvatarDialog = ({ isRemoveDialogOpen, setIsRemoveDialogOpen }) => {
   const dispatch = useDispatch();

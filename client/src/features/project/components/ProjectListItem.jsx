@@ -6,6 +6,7 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
+import { memo } from "react";
 import { Link } from "react-router-dom";
 
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +22,6 @@ import {
   getProjectIcon,
 } from "@/constants/project-options.constants";
 import { formatRelativeTime } from "@/utils/date.utils";
-import { memo } from "react";
 
 const ProjectListItem = ({
   project,

@@ -9,6 +9,7 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
+
 import { getStatusLabel } from "./task.utils";
 
 export const getActivityContent = (activity) => {

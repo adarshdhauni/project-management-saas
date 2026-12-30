@@ -2,12 +2,15 @@ import express from "express";
 
 import activityController from "../controllers/activity.controller.js";
 import projectController from "../controllers/project.controller.js";
+import taskController from "../controllers/task.controller.js";
 import workspaceController from "../controllers/workspace.controller.js";
 import { protect } from "../middlewares/protect.middleware.js";
+import upload from "../middlewares/upload.middleware.js";
 import validate from "../middlewares/validate.middleware.js";
 import getActivitiesSchema from "../validators/activity/get-activity.schema.js";
 import createProjectSchema from "../validators/project/create-project.schema.js";
 import getProjectsSchema from "../validators/project/get-projects.schema.js";
+import getWorkspaceTasksSchema from "../validators/task/get-workspace-tasks.schema.js";
 import createWorkspaceSchema from "../validators/workspace/create-workspace.schema.js";
 import getMembersSchema from "../validators/workspace/get-member.schema.js";
 import invitationIdSchema from "../validators/workspace/invitation-id.schema.js";
@@ -17,9 +20,6 @@ import updateMemberRoleSchema from "../validators/workspace/update-member-role.s
 import updateWorkspaceSchema from "../validators/workspace/update-workspace.schema.js";
 import workspaceIdSchema from "../validators/workspace/workspace-id.schema.js";
 import workspaceMemberParamsSchema from "../validators/workspace/workspace-member-params.schema.js";
-import getWorkspaceTasksSchema from "../validators/task/get-workspace-tasks.schema.js";
-import taskController from "../controllers/task.controller.js";
-import upload from "../middlewares/upload.middleware.js";
 
 const router = express.Router();
 

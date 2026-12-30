@@ -22,18 +22,18 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useLogoutMutation } from "@/features/auth/authApi";
 import { clearCredentials } from "@/features/auth/authSlice";
+import WorkspaceIcon from "@/features/workspace/components/WorkspaceIcon";
+import { useWorkspaceQuery } from "@/features/workspace/context/WorkspaceQueryProvider";
+import { apiSlice } from "@/redux/api/apiSlice";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 import getUserInitials from "@/utils/user-initials.utils";
 
 import ThemeToggle from "../common/ThemeToggle";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Skeleton } from "../ui/skeleton";
 import { Spinner } from "../ui/spinner";
 import { toast } from "../ui/toast";
 import NotificationMenu from "./NotificationMenu";
-import WorkspaceIcon from "@/features/workspace/components/WorkspaceIcon";
-import { getErrorMessage } from "@/utils/get-error-message.utils";
-import { apiSlice } from "@/redux/api/apiSlice";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { useWorkspaceQuery } from "@/features/workspace/context/WorkspaceQueryProvider";
 
 const CreateWorkspaceDialog = lazy(
   () => import("@/features/workspace/components/CreateWorkspaceDialog"),

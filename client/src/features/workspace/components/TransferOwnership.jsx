@@ -1,6 +1,7 @@
 import { Crown, Search, Users } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import ErrorState from "@/components/feedback/error/ErrorState";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,15 +17,14 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
+import getUserInitials from "@/utils/user-initials.utils";
 
 import {
   useGetWorkspaceMembersQuery,
   useTransferOwnershipMutation,
 } from "../workspaceApi";
-import getUserInitials from "@/utils/user-initials.utils";
-import ErrorState from "@/components/feedback/error/ErrorState";
 import DialogMembersPagination from "./DialogMembersPagination";
-import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const TransferOwnership = ({ open, onOpenChange, workspace }) => {
   const [search, setSearch] = useState("");

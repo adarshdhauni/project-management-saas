@@ -1,8 +1,8 @@
 import commentRepository from "../repositories/comment.repository.js";
 import projectRepository from "../repositories/project.repository.js";
 import taskRepository from "../repositories/task.repository.js";
-import workspaceMemberRepository from "../repositories/workspace-member.repository.js";
 import workspaceRepository from "../repositories/workspace.repository.js";
+import workspaceMemberRepository from "../repositories/workspace-member.repository.js";
 
 const getAccessibleWorkspaces = async (userId) => {
   const memberships = await workspaceMemberRepository.findAllByUser(userId);

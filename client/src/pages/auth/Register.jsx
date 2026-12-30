@@ -13,8 +13,8 @@ import { setCredentials } from "@/features/auth/authSlice";
 import PasswordRequirements from "@/features/auth/components/PasswordRequirements";
 import PasswordStrength from "@/features/auth/components/PasswordStrength";
 import focusField from "@/utils/focus-field.utils";
-import { getPasswordValidation } from "@/validations/password.validation";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
+import { getPasswordValidation } from "@/validations/password.validation";
 
 const Register = () => {
   const navigate = useNavigate();

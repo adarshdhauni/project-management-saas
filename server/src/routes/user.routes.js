@@ -1,10 +1,11 @@
 import express from "express";
-import { protect } from "../middlewares/protect.middleware.js";
-import validate from "../middlewares/validate.middleware.js";
-import updateUserSchema from "../validators/user/update-user.schema.js";
+
 import userController from "../controllers/user.controller.js";
+import { protect } from "../middlewares/protect.middleware.js";
 import upload from "../middlewares/upload.middleware.js";
+import validate from "../middlewares/validate.middleware.js";
 import updatePasswordSchema from "../validators/user/update-password.schema.js";
+import updateUserSchema from "../validators/user/update-user.schema.js";
 
 const router = express.Router();
 

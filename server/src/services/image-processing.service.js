@@ -1,5 +1,6 @@
 import { fileTypeFromBuffer } from "file-type";
 import sharp from "sharp";
+
 import ApiError from "../utils/ApiError.js";
 
 const allowedMimeTypes = new Set([

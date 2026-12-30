@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import slugify from "slugify";
 
 import activityRepository from "../repositories/activity.repository.js";
+import commentRepository from "../repositories/comment.repository.js";
 import projectRepository from "../repositories/project.repository.js";
 import taskRepository from "../repositories/task.repository.js";
 import userRepository from "../repositories/user.repository.js";
@@ -10,10 +11,9 @@ import workspaceInvitationRepository from "../repositories/workspace-invitation.
 import workspaceMemberRepository from "../repositories/workspace-member.repository.js";
 import ApiError from "../utils/ApiError.js";
 import activityService from "./activity.service.js";
-import notificationService from "./notification.services.js";
 import cloudinaryService from "./cloudinary.service.js";
 import workspaceLogoImageService from "./logo-image.service.js";
-import commentRepository from "../repositories/comment.repository.js";
+import notificationService from "./notification.services.js";
 
 const createWorkspace = async (userId, workspaceData) => {
   const slug = slugify(workspaceData.name, {

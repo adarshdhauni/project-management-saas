@@ -28,12 +28,12 @@ import {
   projectIcons,
 } from "@/constants/project-options.constants";
 import focusField from "@/utils/focus-field.utils";
+import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 import {
   useCreateProjectMutation,
   useUpdateProjectMutation,
 } from "../projectApi";
-import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 const ProjectDialog = ({ open, onOpenChange, workspaceId, project = null }) => {
   const isEditMode = Boolean(project);

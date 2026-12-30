@@ -13,9 +13,9 @@ import ErrorState from "@/components/feedback/error/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import MemberListItem from "@/features/workspace/components/MemberListItem";
 import MembersPagination from "@/features/workspace/components/MembersPagination";
 import { useGetWorkspaceMembersQuery } from "@/features/workspace/workspaceApi";
-import MemberListItem from "@/features/workspace/components/MemberListItem";
 
 const InviteMemberDialog = lazy(
   () => import("@/features/workspace/components/InviteMemberDialog"),

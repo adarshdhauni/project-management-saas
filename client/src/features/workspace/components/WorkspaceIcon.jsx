@@ -1,5 +1,6 @@
-import getWorkspaceInitials from "@/utils/workspace-initials.utils";
 import { Building2 } from "lucide-react";
+
+import getWorkspaceInitials from "@/utils/workspace-initials.utils";
 
 const WorkspaceIcon = ({ workspace, className = "", imageClassName = "" }) => {
   return (

@@ -1,16 +1,17 @@
 import { Crown, Trash2 } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+
+import ErrorState from "@/components/feedback/error/ErrorState";
+import WorkspaceSettingsSkeleton from "@/components/feedback/loading/WorkspaceSettingsSkeleton";
 import { Button } from "@/components/ui/button";
+import GeneralSection from "@/features/workspace/components/GeneralSection";
 import {
   useGetMyWorkspaceMembershipQuery,
   useGetWorkspaceByIdQuery,
   useUploadLogoMutation,
 } from "@/features/workspace/workspaceApi";
 import createCroppedImage from "@/utils/crop-image.utils";
-import GeneralSection from "@/features/workspace/components/GeneralSection";
-import WorkspaceSettingsSkeleton from "@/components/feedback/loading/WorkspaceSettingsSkeleton";
-import ErrorState from "@/components/feedback/error/ErrorState";
 
 const LeaveWorkspaceDialog = lazy(
   () => import("@/features/workspace/components/LeaveWorkspaceDialog"),

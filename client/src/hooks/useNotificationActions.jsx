@@ -1,3 +1,6 @@
+import { useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+
 import { useMarkNotificationAsReadMutation } from "@/features/notification/notificationApi";
 import {
   useAcceptInvitationMutation,
@@ -5,8 +8,6 @@ import {
 } from "@/features/workspace/workspaceApi";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
 import { getNotificationPath } from "@/utils/notification.utils";
-import { useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 
 const WORKSPACE_DEPENDENT_NOTIFICATION_TYPES = new Set([
   "workspace.invited",

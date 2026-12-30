@@ -1,5 +1,6 @@
 import { Trash2 } from "lucide-react";
 import React from "react";
+import { useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,7 +16,6 @@ import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
 
 import { useDeleteWorkspaceMutation } from "../workspaceApi";
-import { useNavigate } from "react-router-dom";
 
 const DeleteWorkspaceDialog = ({
   isDeleteDialogOpen,

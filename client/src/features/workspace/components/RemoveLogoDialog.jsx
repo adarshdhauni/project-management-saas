@@ -11,8 +11,9 @@ import {
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
-import { useRemoveLogoMutation } from "../workspaceApi";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
+
+import { useRemoveLogoMutation } from "../workspaceApi";
 
 const RemoveLogoDialog = ({
   workspaceId,

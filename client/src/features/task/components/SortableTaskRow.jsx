@@ -7,6 +7,7 @@ import {
   UserRound,
   UserRoundX,
 } from "lucide-react";
+import { memo } from "react";
 import { Link } from "react-router-dom";
 
 import { Badge } from "@/components/ui/badge";
@@ -18,7 +19,6 @@ import {
   getStatusBadgeClass,
   getStatusLabel,
 } from "@/utils/task.utils";
-import { memo } from "react";
 
 const SortableTaskRow = ({
   task,

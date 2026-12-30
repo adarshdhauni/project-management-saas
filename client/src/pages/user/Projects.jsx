@@ -11,11 +11,11 @@ import { useParams, useSearchParams } from "react-router-dom";
 import ProjectsNotFound from "@/components/feedback/empty/ProjectsNotFound";
 import ErrorState from "@/components/feedback/error/ErrorState";
 import ProjectListSkeleton from "@/components/feedback/loading/ProjectListSkeleton";
+import ProjectListItem from "@/features/project/components/ProjectListItem";
 import ProjectsHeader from "@/features/project/components/ProjectsHeader";
 import ProjectsPagination from "@/features/project/components/ProjectsPagination";
 import { useGetWorkspaceProjectsQuery } from "@/features/project/projectApi";
 import { useGetMyWorkspaceMembershipQuery } from "@/features/workspace/workspaceApi";
-import ProjectListItem from "@/features/project/components/ProjectListItem";
 
 const ArchiveProjectDialog = lazy(
   () => import("@/features/project/components/ArchiveProjectDialog"),

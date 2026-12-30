@@ -2,8 +2,8 @@ import { CalendarDays, Camera, Mail, Trash2, User } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { setCredentials } from "@/features/auth/authSlice";
 import RemoveAvatarDialog from "@/features/user/components/RemoveAvatarDialog";

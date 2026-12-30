@@ -20,8 +20,8 @@ const TaskDetailPage = lazy(() => import("@/pages/user/TaskDetailPage"));
 const WorkspaceTasksPage = lazy(
   () => import("@/pages/user/WorkspaceTasksPage"),
 );
+import NotFoundPage from "@/components/feedback/error/NotFoundPage";
 import RouteErrorPage from "@/components/feedback/error/RouteErrorPage";
-
 import { AppLayout } from "@/components/layout/AppLayout";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -29,7 +29,6 @@ import { RootLayout } from "@/components/layout/RootLayout";
 import { WorkspaceLayout } from "@/components/layout/WorkspaceLayout";
 
 import ProtectedRoute from "./ProtectedRoute";
-import NotFoundPage from "@/components/feedback/error/NotFoundPage";
 
 const router = createBrowserRouter([
   {

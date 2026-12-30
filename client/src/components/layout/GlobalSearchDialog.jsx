@@ -15,18 +15,19 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/Input";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import getUserInitials from "@/utils/user-initials.utils";
-import { Skeleton } from "../ui/skeleton";
-import ErrorState from "../feedback/error/ErrorState";
-import { Button } from "../ui/button";
-import { useGlobalSearchQuery } from "@/features/search/searchApi";
 import {
   EMPTY_RESULTS,
   MAX_SEARCH_LENGTH,
   MIN_SEARCH_LENGTH,
   SEARCH_GROUPS,
 } from "@/constants/search.constants";
+import { useGlobalSearchQuery } from "@/features/search/searchApi";
+import getUserInitials from "@/utils/user-initials.utils";
+
+import ErrorState from "../feedback/error/ErrorState";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { Button } from "../ui/button";
+import { Skeleton } from "../ui/skeleton";
 
 function SearchSection({ label, count, children }) {
   if (!count) return null;

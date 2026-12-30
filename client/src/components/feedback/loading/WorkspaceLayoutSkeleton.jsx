@@ -1,5 +1,5 @@
-import { Skeleton } from "@/components/ui/skeleton";
 import WorkspaceSkeleton from "@/components/feedback/loading/WorkspaceSkeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import { navItems } from "@/constants/workspace-sidebar.constants";
 
 const WorkspaceLayoutSkeleton = () => {
