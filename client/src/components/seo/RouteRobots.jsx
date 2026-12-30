@@ -9,9 +9,12 @@ const RouteRobots = () => {
 
     if (pathname === "/") {
       content = "index, follow";
-    } else if (pathname.startsWith("/dashboard")) {
+    } else if (
+      pathname === "/dashboard" ||
+      pathname.startsWith("/dashboard/")
+    ) {
       content = "noindex, nofollow";
-    } else if (pathname.startsWith("/auth")) {
+    } else if (pathname === "/auth" || pathname.startsWith("/auth/")) {
       content = "noindex, follow";
     }
 
