@@ -24,7 +24,7 @@ app.set("trust proxy", 1);
 
 app.use(helmet());
 
-const allowedOrigins = [env.CLIENT_URL, "http://localhost:5173"];
+const allowedOrigins = [env.CLIENT_URL, "http://localhost:5173", "http://localhost:4173"];
 
 app.use(
   cors({
