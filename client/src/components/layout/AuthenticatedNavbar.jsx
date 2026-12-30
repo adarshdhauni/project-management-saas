@@ -33,13 +33,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Skeleton } from "../ui/skeleton";
 import { Spinner } from "../ui/spinner";
 import { toast } from "../ui/toast";
-import NotificationMenu from "./NotificationMenu";
 
 const CreateWorkspaceDialog = lazy(
   () => import("@/features/workspace/components/CreateWorkspaceDialog"),
 );
 
 const GlobalSearchDialog = lazy(() => import("./GlobalSearchDialog"));
+const NotificationMenu = lazy(() => import("./NotificationMenu"));
 
 const AuthenticatedNavbar = () => {
   const { data, isLoading, isFetching, isError, isRetrying, handleRetry } =
@@ -326,7 +326,9 @@ const AuthenticatedNavbar = () => {
 
           <ThemeToggle />
 
-          <NotificationMenu />
+          <Suspense fallback={null}>
+            <NotificationMenu />
+          </Suspense>
           <div className="mx-1 h-6 w-px bg-border sm:mx-2" />
 
           <DropdownMenu>
