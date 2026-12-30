@@ -56,7 +56,7 @@ const Pricing = () => {
                   className={[
                     "mt-2 max-w-xs text-sm leading-6",
                     plan.featured
-                      ? "text-primary-foreground/60"
+                      ? "text-primary-foreground"
                       : "text-muted-foreground",
                   ].join(" ")}
                 >
@@ -74,7 +74,7 @@ const Pricing = () => {
                     className={[
                       "pb-1 text-xs",
                       plan.featured
-                        ? "text-primary-foreground/50"
+                        ? "text-primary-foreground"
                         : "text-muted-foreground",
                     ].join(" ")}
                   >
@@ -89,7 +89,7 @@ const Pricing = () => {
                   className={[
                     "mt-8 w-full",
                     plan.featured
-                      ? "bg-primary-foreground/15 text-primary-foreground/60"
+                      ? "bg-primary-foreground/15 text-primary-foreground"
                       : "",
                   ].join(" ")}
                 >
@@ -120,7 +120,7 @@ const Pricing = () => {
                     className={[
                       "text-sm leading-6",
                       plan.featured
-                        ? "text-primary-foreground/60"
+                        ? "text-primary-foreground"
                         : "text-muted-foreground",
                     ].join(" ")}
                   >

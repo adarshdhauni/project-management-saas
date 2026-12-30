@@ -22,7 +22,7 @@ const CTA = () => {
           Ready to get your work organized?
         </h2>
 
-        <p className="mx-auto mt-5 max-w-xl text-sm leading-6 text-primary-foreground/60 sm:text-base">
+        <p className="mx-auto mt-5 max-w-xl text-sm leading-6 text-primary-foreground sm:text-base">
           Start building your next project with a workspace designed to keep
           your team focused.
         </p>

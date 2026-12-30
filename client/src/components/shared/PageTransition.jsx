@@ -4,7 +4,7 @@ const PageTransition = ({ children, className = "" }) => {
   const location = useLocation();
 
   return (
-    <div key={location.pathname} className={className}>
+    <div key={location.pathname} className={`animate-fadeIn ${className}`}>
       {children}
     </div>
   );

@@ -52,12 +52,10 @@ const ProductMockup = () => {
               </div>
 
               <div className="mx-0.5 hidden h-6 w-px bg-border sm:block" />
-
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground sm:h-10 sm:w-auto sm:gap-2 sm:px-2.5">
                 <LayoutDashboard className="h-4 w-4 rounded bg-muted-foreground/25" />
                 <span className="hidden text-sm sm:inline">Dashboard</span>
               </div>
-
               <div className="flex h-9 min-w-0 max-w-36 shrink items-center gap-2 rounded-lg px-2 text-sm text-muted-foreground sm:h-10 sm:max-w-56 sm:px-2.5">
                 <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-[11px] font-semibold text-foreground/70">
                   AW
@@ -254,9 +252,9 @@ const ProductMockup = () => {
                                       </div>
 
                                       <div className="min-w-0">
-                                        <h3 className="truncate text-sm font-medium">
+                                        <div className="truncate text-sm font-medium">
                                           {project.name}
-                                        </h3>
+                                        </div>
 
                                         <p className="mt-1 truncate text-xs text-muted-foreground">
                                           {project.description}
