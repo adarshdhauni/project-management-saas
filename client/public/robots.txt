@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://YOUR-VERCEL-DOMAIN/sitemap.xml
+Sitemap: https://project-management-saas-three.vercel.app/sitemap.xml
