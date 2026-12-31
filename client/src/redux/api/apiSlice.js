@@ -1,24 +1,41 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { Mutex } from "async-mutex";
 
 const baseQuery = fetchBaseQuery({
   baseUrl: "/",
   credentials: "include",
 });
 
+const mutex = new Mutex();
+
 const baseQueryWithReauth = async (args, api, extraOptions) => {
+  await mutex.waitForUnlock();
+
   let result = await baseQuery(args, api, extraOptions);
 
   if (result.error?.status === 401) {
-    const refreshResult = await baseQuery(
-      {
-        url: "/api/v1/auth/refresh-token",
-        method: "POST",
-      },
-      api,
-      extraOptions,
-    );
+    if (!mutex.isLocked()) {
+      const release = await mutex.acquire();
 
-    if (!refreshResult.error) {
+      try {
+        const refreshResult = await baseQuery(
+          {
+            url: "/api/v1/auth/refresh-token",
+            method: "POST",
+          },
+          api,
+          extraOptions,
+        );
+
+        if (refreshResult.data) {
+          result = await baseQuery(args, api, extraOptions);
+        }
+      } finally {
+        release();
+      }
+    } else {
+      await mutex.waitForUnlock();
+
       result = await baseQuery(args, api, extraOptions);
     }
   }
