@@ -475,7 +475,7 @@ const acceptInvitation = async (userId, invitationId) => {
         entityId: workspaceMember._id,
         metadata: {
           workspaceId: invitation.workspace,
-          memberName: user.name,
+          workspaceName: workspace.name,
           role: workspaceMember.role,
         },
       },
@@ -563,6 +563,7 @@ const rejectInvitation = async (userId, invitationId) => {
         entityId: invitation.workspace,
         metadata: {
           workspaceId: invitation.workspace,
+          workspaceName: workspace.name,
           email: invitation.email,
           role: invitation.role,
         },
@@ -695,6 +696,7 @@ const updateMemberRole = async (userId, workspaceId, memberId, role) => {
         entityId: targetMember._id,
         metadata: {
           workspaceId: workspace._id,
+          workspaceName: workspace.name,
           memberName: member.name,
           previousRole,
           newRole: role,
@@ -800,6 +802,7 @@ const removeMember = async (userId, workspaceId, memberId) => {
         entityId: targetMember._id,
         metadata: {
           workspaceId,
+          workspaceName: workspace.name,
           memberName: member.name,
           role: targetMember.role,
         },
@@ -877,6 +880,7 @@ const leaveWorkspace = async (userId, workspaceId) => {
         entityId: membership._id,
         metadata: {
           workspaceId,
+          workspaceName: workspace.name,
           memberName: user.name,
           role: membership.role,
         },

@@ -42,6 +42,16 @@ export const getPriorityBadgeClass = (priority) => {
   return classes[priority] ?? "bg-muted text-muted-foreground";
 };
 
+export const getRoleLabel = (role) => {
+  const labels = {
+    owner: "Owner",
+    admin: "Admin",
+    member: "Member",
+  };
+
+  return labels[role] ?? role ?? "Unknown";
+};
+
 export const formatDueDate = (date) => {
   if (!date) return "No due date";
 

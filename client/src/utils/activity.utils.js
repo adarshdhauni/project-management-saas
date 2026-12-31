@@ -10,7 +10,7 @@ import {
   Users,
 } from "lucide-react";
 
-import { getStatusLabel } from "./task.utils";
+import { getRoleLabel, getStatusLabel } from "./task.utils";
 
 export const getActivityContent = (activity) => {
   const metadata = activity.metadata ?? {};
@@ -29,15 +29,21 @@ export const getActivityContent = (activity) => {
     case "workspace.updated": {
       const changes = metadata.changes ?? {};
 
+      const fieldLabels = {
+        name: "workspace name",
+        description: "description",
+      };
+
       const changeText = Object.entries(changes)
+        .filter(([field]) => fieldLabels[field])
         .map(([field, { from, to }]) => {
-          return `${field} from "${from ?? "none"}" to "${to ?? "none"}"`;
+          return `${fieldLabels[field]} from "${from ?? "none"}" to "${to ?? "none"}"`;
         })
         .join(", ");
 
       return {
         action: "updated the workspace",
-        target: changeText,
+        target: changeText || null,
         to: metadata.workspaceId
           ? `/dashboard/workspaces/${metadata.workspaceId}`
           : null,
@@ -84,15 +90,23 @@ export const getActivityContent = (activity) => {
     case "project.updated": {
       const changes = metadata.changes ?? {};
 
+      const fieldLabels = {
+        name: "project name",
+        description: "description",
+        color: "color",
+        icon: "icon",
+      };
+
       const changeText = Object.entries(changes)
+        .filter(([field]) => fieldLabels[field])
         .map(([field, { from, to }]) => {
-          return `${field} from "${from ?? "none"}" to "${to ?? "none"}"`;
+          return `${fieldLabels[field]} from "${from ?? "none"}" to "${to ?? "none"}"`;
         })
         .join(", ");
 
       return {
         action: "updated the project",
-        target: changeText,
+        target: changeText || null,
         to: metadata.projectId
           ? `/dashboard/workspaces/${activity.workspace}/projects/${metadata.projectId}`
           : null,
@@ -142,15 +156,25 @@ export const getActivityContent = (activity) => {
     case "task.updated": {
       const changes = metadata.changes ?? {};
 
+      const fieldLabels = {
+        title: "task title",
+        description: "description",
+        status: "status",
+        priority: "priority",
+        assignee: "assignee",
+        dueDate: "due date",
+      };
+
       const changeText = Object.entries(changes)
+        .filter(([field]) => fieldLabels[field])
         .map(([field, { from, to }]) => {
-          return `${field} from "${from ?? "none"}" to "${to ?? "none"}"`;
+          return `${fieldLabels[field]} from "${from ?? "none"}" to "${to ?? "none"}"`;
         })
         .join(", ");
 
       return {
         action: "updated the task",
-        target: changeText,
+        target: changeText || null,
         to:
           metadata.projectId && metadata.taskId
             ? `/dashboard/workspaces/${activity.workspace}/projects/${metadata.projectId}/tasks/${metadata.taskId}`
@@ -169,7 +193,7 @@ export const getActivityContent = (activity) => {
 
     case "task.assigned":
       return {
-        action: "assigned the task",
+        action: "changed the task assignee",
         target: `from "${metadata.from ?? "Unassigned"}" to "${metadata.to ?? "Unassigned"}"`,
         to:
           metadata.projectId && metadata.taskId
@@ -246,7 +270,7 @@ export const getActivityContent = (activity) => {
     case "member.joined":
       return {
         action: "joined the workspace",
-        target: metadata.memberName,
+        target: metadata.workspaceName,
         to: metadata.workspaceId
           ? `/dashboard/workspaces/${metadata.workspaceId}/members`
           : null,
@@ -255,8 +279,9 @@ export const getActivityContent = (activity) => {
 
     case "member.invitation_rejected":
       return {
-        action: "rejected an invitation",
-        target: metadata.email,
+        action: "rejected the invitation to",
+        target: metadata.workspaceName,
+        suffix: metadata.email ? `(${metadata.email})` : null,
         to: metadata.workspaceId
           ? `/dashboard/workspaces/${metadata.workspaceId}/members`
           : null,
@@ -265,8 +290,13 @@ export const getActivityContent = (activity) => {
 
     case "member.role_changed":
       return {
-        action: "changed a member's role",
-        target: metadata.memberName,
+        action: "changed",
+        target: metadata.memberName
+          ? `${metadata.memberName}'s role`
+          : "a member's role",
+        suffix: `from ${getRoleLabel(metadata.previousRole)} to ${getRoleLabel(metadata.newRole)}${
+          metadata.workspaceName ? ` in ${metadata.workspaceName}` : ""
+        }`,
         to: metadata.workspaceId
           ? `/dashboard/workspaces/${metadata.workspaceId}/members`
           : null,
@@ -275,8 +305,11 @@ export const getActivityContent = (activity) => {
 
     case "member.removed":
       return {
-        action: "removed a member",
+        action: "removed",
         target: metadata.memberName,
+        suffix: metadata.workspaceName
+          ? `from ${metadata.workspaceName}`
+          : null,
         to: metadata.workspaceId
           ? `/dashboard/workspaces/${metadata.workspaceId}/members`
           : null,
@@ -285,8 +318,8 @@ export const getActivityContent = (activity) => {
 
     case "member.left":
       return {
-        action: "left the workspace",
-        target: metadata.memberName,
+        action: "left",
+        target: metadata.workspaceName,
         to: metadata.workspaceId
           ? `/dashboard/workspaces/${metadata.workspaceId}/members`
           : null,

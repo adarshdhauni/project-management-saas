@@ -34,7 +34,7 @@ const Activity = () => {
   const activityRef = useRef(null);
   const previousPage = useRef(page);
 
-  const { data, isLoading, isError, error, isFetching, refetch } =
+  const { data, isLoading, isError, isFetching, refetch } =
     useGetActivitiesQuery({
       workspaceId,
       page,
@@ -52,6 +52,7 @@ const Activity = () => {
       user: activity.user?.name ?? "Someone",
       action: content.action,
       target: content.target,
+      suffix: content.suffix,
       to: content.to,
       time: formatRelativeTime(activity.createdAt),
       icon: content.icon,
@@ -207,6 +208,14 @@ const Activity = () => {
                         </span>{" "}
                         {activity.target && (
                           <span className="font-medium">{activity.target}</span>
+                        )}
+                        {activity.suffix && (
+                          <>
+                            {" "}
+                            <span className="text-muted-foreground">
+                              {activity.suffix}
+                            </span>
+                          </>
                         )}
                       </p>
 

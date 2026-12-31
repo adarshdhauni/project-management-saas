@@ -58,10 +58,10 @@ const ProductMockup = () => {
               </div>
               <div className="flex h-9 min-w-0 max-w-36 shrink items-center gap-2 rounded-lg px-2 text-sm text-muted-foreground sm:h-10 sm:max-w-56 sm:px-2.5">
                 <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-[11px] font-semibold text-foreground/70">
-                  AW
+                  T
                 </div>
 
-                <span className="hidden truncate sm:block">Acme Workspace</span>
+                <span className="hidden truncate sm:block">Taskflow</span>
 
                 <ChevronDown className="hidden h-3.5 w-3.5 text-muted-foreground sm:block" />
               </div>
@@ -74,7 +74,7 @@ const ProductMockup = () => {
                 <span className="hidden text-sm sm:inline">Search</span>
 
                 <kbd className="ml-2 hidden rounded border border-border bg-card px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground lg:inline">
-                  ⌘ K
+                  Ctrl K
                 </kbd>
               </div>
 
@@ -154,7 +154,7 @@ const ProductMockup = () => {
                 <section className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex min-w-0 items-center gap-4">
                     <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-base font-semibold text-primary-foreground">
-                      AW
+                      T
                     </div>
 
                     <div className="min-w-0">
@@ -163,11 +163,12 @@ const ProductMockup = () => {
                       </p>
 
                       <h1 className="mt-1 truncate text-2xl font-semibold tracking-tight">
-                        Acme Workspace
+                        Taskflow
                       </h1>
 
                       <p className="mt-1 truncate text-sm text-muted-foreground">
-                        Build, manage, and ship great products together.
+                        A centralised workspace for projects, tasks and team
+                        collaborations.
                       </p>
                     </div>
                   </div>
@@ -247,7 +248,9 @@ const ProductMockup = () => {
                                 <div className="flex items-start justify-between gap-4">
                                   <div className="min-w-0 flex-1">
                                     <div className="flex min-w-0 items-start gap-3">
-                                      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+                                      <div
+                                        className={`flex size-9 shrink-0 items-center justify-center rounded-lg  ${project.color}`}
+                                      >
                                         <Icon className="size-4" />
                                       </div>
 
