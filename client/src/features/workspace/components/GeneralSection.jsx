@@ -149,7 +149,7 @@ const GeneralSection = ({
                       variant="outline"
                       disabled={isUpdating || isUploadingLogo}
                       onClick={() => fileInputRef.current?.click()}
-                      className="cursor-pointer whitespace-nowrap"
+                      className="w-full cursor-pointer whitespace-nowrap sm:w-auto"
                     >
                       {isUploadingLogo ? (
                         <>
@@ -170,7 +170,7 @@ const GeneralSection = ({
                         variant="outline"
                         disabled={isUpdating || isUploadingLogo}
                         onClick={() => setIsRemoveDialogOpen(true)}
-                        className="cursor-pointer whitespace-nowrap text-destructive hover:text-destructive"
+                        className="w-full cursor-pointer whitespace-nowrap text-destructive hover:text-destructive sm:w-auto"
                       >
                         <Trash2 data-icon="inline-start" />
                         Remove logo
