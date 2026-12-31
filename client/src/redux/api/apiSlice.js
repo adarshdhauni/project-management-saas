@@ -1,7 +1,7 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: import.meta.env.VITE_API_URL,
+  baseUrl: "/",
   credentials: "include",
 });
 
@@ -28,9 +28,7 @@ const baseQueryWithReauth = async (args, api, extraOptions) => {
 
 export const apiSlice = createApi({
   reducerPath: "api",
-
   baseQuery: baseQueryWithReauth,
-
   tagTypes: [
     "User",
     "Workspace",
@@ -41,6 +39,5 @@ export const apiSlice = createApi({
     "Activity",
     "Notification",
   ],
-
   endpoints: () => ({}),
 });
