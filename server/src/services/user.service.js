@@ -1,9 +1,10 @@
 import mongoose from "mongoose";
+
+import sessionRepository from "../repositories/session.repository.js";
 import userRepository from "../repositories/user.repository.js";
 import ApiError from "../utils/api-error.utils.js";
 import avatarImageService from "./avatar-image.service.js";
 import cloudinaryService from "./cloudinary.service.js";
-import sessionRepository from "../repositories/session.repository.js";
 
 const updateUser = async (userId, updatedData) => {
   const user = await userRepository.findUserById(userId);

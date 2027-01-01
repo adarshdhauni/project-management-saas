@@ -3,8 +3,8 @@ import {
   refreshTokenCookieOptions,
 } from "../constants/cookieOptions.js";
 import authService from "../services/auth.service.js";
-import asyncHandler from "../utils/async-handler.utils.js";
 import ApiResponse from "../utils/api-response.utils.js";
+import asyncHandler from "../utils/async-handler.utils.js";
 
 const sendAuthResponse = (
   res,

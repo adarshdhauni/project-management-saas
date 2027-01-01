@@ -1,13 +1,13 @@
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 
 import env from "../config/env.js";
+import sessionRepository from "../repositories/session.repository.js";
 import userRepository from "../repositories/user.repository.js";
 import emailService from "../services/email.service.js";
 import ApiError from "../utils/api-error.utils.js";
 import { hashToken } from "../utils/hash-refresh-token.utils.js";
-import sessionRepository from "../repositories/session.repository.js";
-import mongoose from "mongoose";
 
 const generateTokens = async (user) => {
   const sessionId = new mongoose.Types.ObjectId();
