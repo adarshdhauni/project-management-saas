@@ -92,17 +92,17 @@ Taskflow brings private workspaces, projects, tasks, comments, activity history 
 
 Taskflow is a full-stack project management application for individuals and teams. Users organize work into private workspaces and projects, manage assigned tasks, discuss work in comments and review activity. Workspace membership controls access to shared resources.
 
-| | |
-|---|---|
-| **Type** | Full-stack project management SaaS |
-| **Architecture** | React SPA + Express REST API |
-| **Frontend** | React, Vite, React Router, Tailwind CSS |
-| **Backend** | Node.js, Express |
-| **Database** | MongoDB, Mongoose |
-| **State Management** | Redux Toolkit, RTK Query |
-| **Authentication** | JWT access and refresh cookies, MongoDB sessions |
-| **Validation** | Zod on the server, React form validation on the client |
-| **Deployment** | Vercel frontend, Render API, MongoDB Atlas intended database hosting |
+|                      |                                                                      |
+| -------------------- | -------------------------------------------------------------------- |
+| **Type**             | Full-stack project management SaaS                                   |
+| **Architecture**     | React SPA + Express REST API                                         |
+| **Frontend**         | React, Vite, React Router, Tailwind CSS                              |
+| **Backend**          | Node.js, Express                                                     |
+| **Database**         | MongoDB, Mongoose                                                    |
+| **State Management** | Redux Toolkit, RTK Query                                             |
+| **Authentication**   | JWT access and refresh cookies, MongoDB sessions                     |
+| **Validation**       | Zod on the server, React form validation on the client               |
+| **Deployment**       | Vercel frontend, Render API, MongoDB Atlas intended database hosting |
 
 ---
 
@@ -116,19 +116,23 @@ Taskflow is a full-stack project management application for individuals and team
 
 [https://project-management-saas-vaet.onrender.com](https://project-management-saas-vaet.onrender.com) · [Health endpoint](https://project-management-saas-vaet.onrender.com/health)
 
-The final verification loaded the public frontend and returned HTTP 200 from the API health endpoint. Hosting dashboard settings and authenticated production workflows remain unverified.
+The deployed frontend loaded successfully, and the backend health endpoint returned HTTP 200. Authenticated production verification also passed, covering login, session persistence, access-token refresh, logout, protected-route behavior, and the core application workflows, including workspace and member management, project lifecycle, task management, comments, activity, notifications, and profile/avatar updates.
+
+CSRF request verification was confirmed through both the Render backend and the Vercel proxy: login requests without the required `X-Taskflow-Request: 1` header returned HTTP 403, while requests with the header but an invalid empty body returned HTTP 400 during request validation.
+
+Hosting dashboard settings and MongoDB Atlas configuration have not been independently inspected.
 
 ---
 
 ## ⭐ Highlights
 
-| | | |
-|---|---|---|
-| Full-stack SPA and REST API | JWT cookie authentication | Persistent sessions |
-| Workspace role permissions | Project management | Task assignment and tracking |
-| Sortable task lists | Task comments | Workspace activity |
-| In-app notifications | Global search | RTK Query caching |
-| Image processing | Responsive layouts | Zod validation |
+|                             |                           |                              |
+| --------------------------- | ------------------------- | ---------------------------- |
+| Full-stack SPA and REST API | JWT cookie authentication | Persistent sessions          |
+| Workspace role permissions  | Project management        | Task assignment and tracking |
+| Sortable task lists         | Task comments             | Workspace activity           |
+| In-app notifications        | Global search             | RTK Query caching            |
+| Image processing            | Responsive layouts        | Zod validation               |
 
 ---
 
@@ -165,11 +169,11 @@ Passwords must be 8–64 characters with uppercase, lowercase, numeric and speci
 - **Archive behavior** — Archived projects remain readable. Task and comment mutations are blocked while archived.
 - **Deletion** — Project deletion removes related tasks, comments and notifications in a transaction. Workspace deletion removes related records and queues its logo for retryable external deletion.
 
-| Workspace role | Main permissions |
-|---|---|
-| `owner` | Workspace settings, invitations, role changes, ownership transfer, deletion and member operations |
-| `admin` | Project management, removal of members with the `member` role, comment moderation |
-| `member` | Create projects, manage tasks in active projects, comment, leave workspace |
+| Workspace role | Main permissions                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------- |
+| `owner`        | Workspace settings, invitations, role changes, ownership transfer, deletion and member operations |
+| `admin`        | Project management, removal of members with the `member` role, comment moderation                 |
+| `member`       | Create projects, manage tasks in active projects, comment, leave workspace                        |
 
 Ownership transfer updates the workspace owner reference and both membership roles in a transaction.
 
@@ -229,43 +233,43 @@ Notifications are fetched through the API. No WebSocket or explicit polling tran
 
 ### Frontend
 
-| Technology | Purpose |
-|---|---|
-| React 19, Vite 8 | SPA rendering and build tooling |
-| React Router DOM 7 | Nested routes and navigation |
-| Redux Toolkit 2, RTK Query | Authentication state and server data caching |
-| Tailwind CSS 4 | Responsive styling and design tokens |
-| shadcn-style components, Base UI | Reusable dialogs, menus, selects and other controls |
-| Lucide React | Icons |
-| dnd-kit | Task list sorting |
-| react-easy-crop | Image cropping |
-| next-themes | Light, dark and system appearance |
-| React state and custom validators | Form handling and client-side feedback |
+| Technology                        | Purpose                                             |
+| --------------------------------- | --------------------------------------------------- |
+| React 19, Vite 8                  | SPA rendering and build tooling                     |
+| React Router DOM 7                | Nested routes and navigation                        |
+| Redux Toolkit 2, RTK Query        | Authentication state and server data caching        |
+| Tailwind CSS 4                    | Responsive styling and design tokens                |
+| shadcn-style components, Base UI  | Reusable dialogs, menus, selects and other controls |
+| Lucide React                      | Icons                                               |
+| dnd-kit                           | Task list sorting                                   |
+| react-easy-crop                   | Image cropping                                      |
+| next-themes                       | Light, dark and system appearance                   |
+| React state and custom validators | Form handling and client-side feedback              |
 
 The UI components use Base UI primitives. Radix UI is not the active primitive implementation.
 
 ### Backend
 
-| Technology | Purpose |
-|---|---|
-| Node.js, Express 5 | HTTP API |
-| MongoDB, Mongoose 9 | Documents, indexes, queries and transactions |
-| jsonwebtoken, bcrypt | JWT signing and verification, password hashing |
-| Zod | Request and environment validation |
-| Multer, file-type, Sharp | Upload handling, signature checks and image processing |
-| Helmet, CORS, express-rate-limit | HTTP headers, origin policy and request limits |
-| Cloudinary, Resend | Image storage and password-reset email requests |
-| node-cron | Invitation expiration job |
+| Technology                       | Purpose                                                |
+| -------------------------------- | ------------------------------------------------------ |
+| Node.js, Express 5               | HTTP API                                               |
+| MongoDB, Mongoose 9              | Documents, indexes, queries and transactions           |
+| jsonwebtoken, bcrypt             | JWT signing and verification, password hashing         |
+| Zod                              | Request and environment validation                     |
+| Multer, file-type, Sharp         | Upload handling, signature checks and image processing |
+| Helmet, CORS, express-rate-limit | HTTP headers, origin policy and request limits         |
+| Cloudinary, Resend               | Image storage and password-reset email requests        |
+| node-cron                        | Invitation expiration job                              |
 
 ### Infrastructure
 
-| Service | Role |
-|---|---|
-| Vercel | Frontend hosting and API rewrites |
-| Render | Backend deployment URL configured in Vercel |
-| MongoDB Atlas | Intended hosted database |
-| Cloudinary | Image storage |
-| Resend | Password-reset email |
+| Service       | Role                                        |
+| ------------- | ------------------------------------------- |
+| Vercel        | Frontend hosting and API rewrites           |
+| Render        | Backend deployment URL configured in Vercel |
+| MongoDB Atlas | Intended hosted database                    |
+| Cloudinary    | Image storage                               |
+| Resend        | Password-reset email                        |
 
 ---
 
@@ -404,18 +408,18 @@ Both applications have their own `package-lock.json` and ESLint configuration.
 
 The repository does not contain the following application screenshots. They are a capture plan for a test workspace with non-sensitive sample data.
 
-| File | Capture |
-|---|---|
-| `authentication.png` | Landing or login screen |
-| `dashboard.png` | Signed-in dashboard with workspaces |
-| `workspace.png` | Workspace overview |
-| `members.png` | Workspace member management |
-| `project.png` | Project overview |
-| `task-board.png` | Sortable project task list |
-| `task-details.png` | Task details with comments |
-| `activity-feed.png` | Workspace activity feed |
-| `notifications.png` | Notifications with sample entries |
-| `profile.png` | User profile settings |
+| File                 | Capture                             |
+| -------------------- | ----------------------------------- |
+| `authentication.png` | Landing or login screen             |
+| `dashboard.png`      | Signed-in dashboard with workspaces |
+| `workspace.png`      | Workspace overview                  |
+| `members.png`        | Workspace member management         |
+| `project.png`        | Project overview                    |
+| `task-board.png`     | Sortable project task list          |
+| `task-details.png`   | Task details with comments          |
+| `activity-feed.png`  | Workspace activity feed             |
+| `notifications.png`  | Notifications with sample entries   |
+| `profile.png`        | User profile settings               |
 
 Use consistent viewport dimensions and replace the table with image links after capturing the files.
 
@@ -493,21 +497,21 @@ Vite preview uses the same local API proxy as the development server. Vercel rew
 
 ## 🔧 Environment Variables
 
-| Variable | Application | Description | Required |
-|---|---|---|---|
-| `NODE_ENV` | Server | `development`, `production` or `test` | Yes |
-| `PORT` | Server | HTTP port, default 5000 | No |
-| `MONGODB_URI` | Server | MongoDB connection URI | Yes |
-| `BCRYPT_SALT_ROUNDS` | Server | Validated 10–15, default 12; used for hashing | No |
-| `JWT_ACCESS_SECRET` | Server | Access JWT signing secret, at least 32 characters | Yes |
-| `JWT_REFRESH_SECRET` | Server | Refresh JWT signing secret, at least 32 characters | Yes |
-| `ACCESS_TOKEN_EXPIRES_IN` | Server | Access JWT and cookie duration | Yes |
-| `REFRESH_TOKEN_EXPIRES_IN` | Server | Refresh JWT and cookie duration | Yes |
-| `CLIENT_URL` | Server | Allowed frontend origin and reset link base | Yes |
-| `RESEND_API_KEY` | Server | Resend API key | Yes |
-| `CLOUDINARY_CLOUD_NAME` | Server | Cloudinary cloud name | Yes |
-| `CLOUDINARY_API_KEY` | Server | Cloudinary API key | Yes |
-| `CLOUDINARY_API_SECRET` | Server | Cloudinary API secret | Yes |
+| Variable                   | Application | Description                                        | Required |
+| -------------------------- | ----------- | -------------------------------------------------- | -------- |
+| `NODE_ENV`                 | Server      | `development`, `production` or `test`              | Yes      |
+| `PORT`                     | Server      | HTTP port, default 5000                            | No       |
+| `MONGODB_URI`              | Server      | MongoDB connection URI                             | Yes      |
+| `BCRYPT_SALT_ROUNDS`       | Server      | Validated 10–15, default 12; used for hashing      | No       |
+| `JWT_ACCESS_SECRET`        | Server      | Access JWT signing secret, at least 32 characters  | Yes      |
+| `JWT_REFRESH_SECRET`       | Server      | Refresh JWT signing secret, at least 32 characters | Yes      |
+| `ACCESS_TOKEN_EXPIRES_IN`  | Server      | Access JWT and cookie duration                     | Yes      |
+| `REFRESH_TOKEN_EXPIRES_IN` | Server      | Refresh JWT and cookie duration                    | Yes      |
+| `CLIENT_URL`               | Server      | Allowed frontend origin and reset link base        | Yes      |
+| `RESEND_API_KEY`           | Server      | Resend API key                                     | Yes      |
+| `CLOUDINARY_CLOUD_NAME`    | Server      | Cloudinary cloud name                              | Yes      |
+| `CLOUDINARY_API_KEY`       | Server      | Cloudinary API key                                 | Yes      |
+| `CLOUDINARY_API_SECRET`    | Server      | Cloudinary API secret                              | Yes      |
 
 Vite consumes optional `API_PROXY_TARGET` from the client environment for development and preview. Production rewrites are configured in `client/vercel.json`.
 
@@ -541,85 +545,85 @@ Successful responses generally contain `success`, `message` and `data`. Errors c
 
 ### Authentication
 
-| Method | Endpoint | Description | Authentication |
-|---|---|---|---|
-| POST | `/api/v1/auth/register` | Register and create session | Public |
-| POST | `/api/v1/auth/login` | Authenticate and create session | Public |
-| POST | `/api/v1/auth/refresh-token` | Refresh cookies | Active refresh session |
-| GET | `/api/v1/auth/me` | Retrieve current user | Access cookie |
-| POST | `/api/v1/auth/logout` | Revoke supplied session and clear cookies | Refresh cookie if present |
-| POST | `/api/v1/auth/forgot-password` | Request reset email | Public |
-| POST | `/api/v1/auth/reset-password` | Reset password and revoke sessions | Valid reset token |
+| Method | Endpoint                       | Description                               | Authentication            |
+| ------ | ------------------------------ | ----------------------------------------- | ------------------------- |
+| POST   | `/api/v1/auth/register`        | Register and create session               | Public                    |
+| POST   | `/api/v1/auth/login`           | Authenticate and create session           | Public                    |
+| POST   | `/api/v1/auth/refresh-token`   | Refresh cookies                           | Active refresh session    |
+| GET    | `/api/v1/auth/me`              | Retrieve current user                     | Access cookie             |
+| POST   | `/api/v1/auth/logout`          | Revoke supplied session and clear cookies | Refresh cookie if present |
+| POST   | `/api/v1/auth/forgot-password` | Request reset email                       | Public                    |
+| POST   | `/api/v1/auth/reset-password`  | Reset password and revoke sessions        | Valid reset token         |
 
 Registration accepts `name`, `email`, `password`. Login accepts `email`, `password`. Forgot password accepts `email`. Reset accepts `token`, `password`.
 
 ### Users and Profiles
 
-| Method | Endpoint | Description | Authorization |
-|---|---|---|---|
-| PATCH | `/api/v1/users/me` | Update name or email | Current user |
-| POST | `/api/v1/users/verify-email` | Confirm pending email using a token | Public token |
-| PATCH | `/api/v1/users/avatar` | Upload multipart `avatar` | Current user |
-| DELETE | `/api/v1/users/avatar` | Remove avatar | Current user |
-| PATCH | `/api/v1/users/change-password` | Change password using `oldPassword`, `newPassword` | Current user |
+| Method | Endpoint                        | Description                                        | Authorization |
+| ------ | ------------------------------- | -------------------------------------------------- | ------------- |
+| PATCH  | `/api/v1/users/me`              | Update name or email                               | Current user  |
+| POST   | `/api/v1/users/verify-email`    | Confirm pending email using a token                | Public token  |
+| PATCH  | `/api/v1/users/avatar`          | Upload multipart `avatar`                          | Current user  |
+| DELETE | `/api/v1/users/avatar`          | Remove avatar                                      | Current user  |
+| PATCH  | `/api/v1/users/change-password` | Change password using `oldPassword`, `newPassword` | Current user  |
 
 ### Workspaces
 
-| Method | Endpoint | Description | Authorization |
-|---|---|---|---|
-| POST | `/api/v1/workspaces` | Create workspace | Authenticated |
-| GET | `/api/v1/workspaces` | List own workspaces | Authenticated |
-| GET | `/api/v1/workspaces/:workspaceId` | Get workspace | Member |
-| PATCH | `/api/v1/workspaces/:workspaceId` | Update settings | Owner |
-| DELETE | `/api/v1/workspaces/:workspaceId` | Delete workspace and related records | Owner |
-| GET | `/api/v1/workspaces/:workspaceId/overview` | Counts and recent projects/activity | Member |
-| GET | `/api/v1/workspaces/:workspaceId/membership` | Get current membership | Member |
-| DELETE | `/api/v1/workspaces/:workspaceId/leave` | Leave workspace | Admin or member |
-| PATCH | `/api/v1/workspaces/:workspaceId/transfer-ownership` | Transfer role using `memberId` | Owner |
-| PATCH | `/api/v1/workspaces/:workspaceId/logo` | Upload multipart `logo` | Owner |
-| DELETE | `/api/v1/workspaces/:workspaceId/logo` | Remove logo | Owner |
+| Method | Endpoint                                             | Description                          | Authorization   |
+| ------ | ---------------------------------------------------- | ------------------------------------ | --------------- |
+| POST   | `/api/v1/workspaces`                                 | Create workspace                     | Authenticated   |
+| GET    | `/api/v1/workspaces`                                 | List own workspaces                  | Authenticated   |
+| GET    | `/api/v1/workspaces/:workspaceId`                    | Get workspace                        | Member          |
+| PATCH  | `/api/v1/workspaces/:workspaceId`                    | Update settings                      | Owner           |
+| DELETE | `/api/v1/workspaces/:workspaceId`                    | Delete workspace and related records | Owner           |
+| GET    | `/api/v1/workspaces/:workspaceId/overview`           | Counts and recent projects/activity  | Member          |
+| GET    | `/api/v1/workspaces/:workspaceId/membership`         | Get current membership               | Member          |
+| DELETE | `/api/v1/workspaces/:workspaceId/leave`              | Leave workspace                      | Admin or member |
+| PATCH  | `/api/v1/workspaces/:workspaceId/transfer-ownership` | Transfer role using `memberId`       | Owner           |
+| PATCH  | `/api/v1/workspaces/:workspaceId/logo`               | Upload multipart `logo`              | Owner           |
+| DELETE | `/api/v1/workspaces/:workspaceId/logo`               | Remove logo                          | Owner           |
 
 Create accepts `name` (3–100 characters) and optional `description` (up to 500). Logo changes use dedicated routes.
 
 ### Workspace Members and Invitations
 
-| Method | Endpoint | Description | Authorization |
-|---|---|---|---|
-| POST | `/api/v1/workspaces/:workspaceId/invite` | Invite registered user | Owner |
-| GET | `/api/v1/workspaces/invitations` | List pending invitations | Current user |
-| POST | `/api/v1/workspaces/invitations/:invitationId/accept` | Accept invitation | Invited user |
-| POST | `/api/v1/workspaces/invitations/:invitationId/reject` | Reject invitation | Invited user |
-| GET | `/api/v1/workspaces/:workspaceId/members` | List members | Member |
-| PATCH | `/api/v1/workspaces/:workspaceId/members/:memberId` | Update role | Owner |
-| DELETE | `/api/v1/workspaces/:workspaceId/members/:memberId` | Remove member | Owner or admin removing member |
+| Method | Endpoint                                              | Description              | Authorization                  |
+| ------ | ----------------------------------------------------- | ------------------------ | ------------------------------ |
+| POST   | `/api/v1/workspaces/:workspaceId/invite`              | Invite registered user   | Owner                          |
+| GET    | `/api/v1/workspaces/invitations`                      | List pending invitations | Current user                   |
+| POST   | `/api/v1/workspaces/invitations/:invitationId/accept` | Accept invitation        | Invited user                   |
+| POST   | `/api/v1/workspaces/invitations/:invitationId/reject` | Reject invitation        | Invited user                   |
+| GET    | `/api/v1/workspaces/:workspaceId/members`             | List members             | Member                         |
+| PATCH  | `/api/v1/workspaces/:workspaceId/members/:memberId`   | Update role              | Owner                          |
+| DELETE | `/api/v1/workspaces/:workspaceId/members/:memberId`   | Remove member            | Owner or admin removing member |
 
 Invite with `email` and optional `role` (`admin` or `member`). Role updates accept the same values. Member lists accept `page`, `limit` and `search`. Invitation responses also work through notifications.
 
 ### Projects
 
-| Method | Endpoint | Description | Authorization |
-|---|---|---|---|
-| POST | `/api/v1/workspaces/:workspaceId/projects` | Create project | Member |
-| GET | `/api/v1/workspaces/:workspaceId/projects` | List projects | Member |
-| GET | `/api/v1/projects/:projectId` | Get project | Member |
-| PATCH | `/api/v1/projects/:projectId` | Update active project | Owner or admin |
-| DELETE | `/api/v1/projects/:projectId` | Delete project, tasks and comments | Owner or admin |
-| PATCH | `/api/v1/projects/:projectId/archive` | Archive project | Owner or admin |
-| PATCH | `/api/v1/projects/:projectId/restore` | Restore project | Owner or admin |
+| Method | Endpoint                                   | Description                        | Authorization  |
+| ------ | ------------------------------------------ | ---------------------------------- | -------------- |
+| POST   | `/api/v1/workspaces/:workspaceId/projects` | Create project                     | Member         |
+| GET    | `/api/v1/workspaces/:workspaceId/projects` | List projects                      | Member         |
+| GET    | `/api/v1/projects/:projectId`              | Get project                        | Member         |
+| PATCH  | `/api/v1/projects/:projectId`              | Update active project              | Owner or admin |
+| DELETE | `/api/v1/projects/:projectId`              | Delete project, tasks and comments | Owner or admin |
+| PATCH  | `/api/v1/projects/:projectId/archive`      | Archive project                    | Owner or admin |
+| PATCH  | `/api/v1/projects/:projectId/restore`      | Restore project                    | Owner or admin |
 
 Project bodies support `name`, `description`, `color` and `icon`. Name is required on creation, 3–100 characters. Description is limited to 500. Listing accepts `page`, `limit`, `search` and `archived` (`true` or `false`).
 
 ### Tasks
 
-| Method | Endpoint | Description | Authorization |
-|---|---|---|---|
-| POST | `/api/v1/projects/:projectId/tasks` | Create task | Member, active project |
-| GET | `/api/v1/projects/:projectId/tasks` | List project tasks | Member |
-| GET | `/api/v1/workspaces/:workspaceId/tasks` | List workspace tasks | Member |
-| GET | `/api/v1/tasks/:taskId` | Get task | Member |
-| PATCH | `/api/v1/tasks/:taskId` | Update task | Member, active project |
-| DELETE | `/api/v1/tasks/:taskId` | Delete task and comments | Member, active project |
-| PATCH | `/api/v1/tasks/:taskId/position` | Reorder task | Member, active project |
+| Method | Endpoint                                | Description              | Authorization          |
+| ------ | --------------------------------------- | ------------------------ | ---------------------- |
+| POST   | `/api/v1/projects/:projectId/tasks`     | Create task              | Member, active project |
+| GET    | `/api/v1/projects/:projectId/tasks`     | List project tasks       | Member                 |
+| GET    | `/api/v1/workspaces/:workspaceId/tasks` | List workspace tasks     | Member                 |
+| GET    | `/api/v1/tasks/:taskId`                 | Get task                 | Member                 |
+| PATCH  | `/api/v1/tasks/:taskId`                 | Update task              | Member, active project |
+| DELETE | `/api/v1/tasks/:taskId`                 | Delete task and comments | Member, active project |
+| PATCH  | `/api/v1/tasks/:taskId/position`        | Reorder task             | Member, active project |
 
 Create accepts required `title` (3–200 characters) and optional description (up to 5,000), status, priority, assignee and due date. Updates permit null assignee or due date. Move accepts `beforeTaskId` as an ID or null.
 
@@ -627,50 +631,50 @@ Lists accept `page`, `limit`, `status`, `priority`, `assignee`, `search`, `sortB
 
 ### Comments
 
-| Method | Endpoint | Description | Authorization |
-|---|---|---|---|
-| POST | `/api/v1/tasks/:taskId/comments` | Create comment | Member, active project |
-| GET | `/api/v1/tasks/:taskId/comments` | List comments | Member |
-| GET | `/api/v1/comments/:commentId` | Get comment | Member |
-| PATCH | `/api/v1/comments/:commentId` | Edit comment | Author, member, active project |
-| DELETE | `/api/v1/comments/:commentId` | Delete comment | Author, owner or admin, active project |
+| Method | Endpoint                         | Description    | Authorization                          |
+| ------ | -------------------------------- | -------------- | -------------------------------------- |
+| POST   | `/api/v1/tasks/:taskId/comments` | Create comment | Member, active project                 |
+| GET    | `/api/v1/tasks/:taskId/comments` | List comments  | Member                                 |
+| GET    | `/api/v1/comments/:commentId`    | Get comment    | Member                                 |
+| PATCH  | `/api/v1/comments/:commentId`    | Edit comment   | Author, member, active project         |
+| DELETE | `/api/v1/comments/:commentId`    | Delete comment | Author, owner or admin, active project |
 
 Create and update use `content` (1–2,000 characters). Lists accept `page`, `limit` and optional `commentId` to locate the comment's page.
 
 ### Activities
 
-| Method | Endpoint | Description | Authorization |
-|---|---|---|---|
-| GET | `/api/v1/workspaces/:workspaceId/activities` | List newest activity first | Member |
+| Method | Endpoint                                     | Description                | Authorization |
+| ------ | -------------------------------------------- | -------------------------- | ------------- |
+| GET    | `/api/v1/workspaces/:workspaceId/activities` | List newest activity first | Member        |
 
 Accepts `page` and `limit` (default 20, maximum 100).
 
 ### Notifications
 
-| Method | Endpoint | Description | Authorization |
-|---|---|---|---|
-| GET | `/api/v1/notifications` | List notifications | Recipient |
-| PATCH | `/api/v1/notifications/read-all` | Mark all read | Recipient |
-| GET | `/api/v1/notifications/:notificationId` | Get notification | Recipient |
-| PATCH | `/api/v1/notifications/:notificationId/read` | Mark read | Recipient |
-| DELETE | `/api/v1/notifications/:notificationId` | Delete notification | Recipient |
+| Method | Endpoint                                     | Description         | Authorization |
+| ------ | -------------------------------------------- | ------------------- | ------------- |
+| GET    | `/api/v1/notifications`                      | List notifications  | Recipient     |
+| PATCH  | `/api/v1/notifications/read-all`             | Mark all read       | Recipient     |
+| GET    | `/api/v1/notifications/:notificationId`      | Get notification    | Recipient     |
+| PATCH  | `/api/v1/notifications/:notificationId/read` | Mark read           | Recipient     |
+| DELETE | `/api/v1/notifications/:notificationId`      | Delete notification | Recipient     |
 
 List parameters include `page`, `limit` and optional `read` (`true` or `false`).
 
 ### Global Search
 
-| Method | Endpoint | Description | Authorization |
-|---|---|---|---|
-| GET | `/api/v1/search` | Search accessible resources with `q` | Authenticated |
+| Method | Endpoint         | Description                          | Authorization |
+| ------ | ---------------- | ------------------------------------ | ------------- |
+| GET    | `/api/v1/search` | Search accessible resources with `q` | Authenticated |
 
 `q` must contain 2–100 characters after trimming.
 
 ### Operational Endpoints
 
-| Method | Endpoint | Description | Authentication |
-|---|---|---|---|
-| GET | `/` | API running message | Public |
-| GET | `/health` | Basic health response | Public |
+| Method | Endpoint  | Description           | Authentication |
+| ------ | --------- | --------------------- | -------------- |
+| GET    | `/`       | API running message   | Public         |
+| GET    | `/health` | Basic health response | Public         |
 
 The health endpoint does not check database readiness. Common responses include 200, 201, 400, 401, 403, 404, 409, 410, 413, 429 and 500.
 
@@ -711,19 +715,19 @@ The refresh update matches the current hash, user, session ID, expiration and re
 
 All domain models and the media-cleanup outbox model use timestamps. Workspace and project documents also carry hidden mutation revisions used for transaction coordination.
 
-| Model | Important fields and constraints |
-|---|---|
-| `User` | `name` 2–50, unique lowercase `email`, hidden `password`, hidden reset and pending-email verification fields, `avatar`, `avatarPublicId` |
-| `Session` | `user` → User, `refreshTokenHash`, `expiresAt`, `revokedAt` default null, `lastUsedAt` |
-| `Workspace` | `name` 3–100, unique `slug`, `description` up to 500, `logo`, `logoPublicId`, `owner` → User, `visibility` private |
-| `WorkspaceMember` | `workspace` → Workspace, `user` → User, `role` owner/admin/member, `invitedBy` → User |
-| `WorkspaceInvitation` | `workspace`, `email`, `role` admin/member, `invitedBy`, `status` pending/accepted/rejected/expired, `expiresAt` |
-| `Project` | `workspace`, `name` 3–100, `description` up to 500, `color`, `icon`, `archivedAt`, `createdBy`, `taskOrderRevision` |
-| `Task` | `project`, `title` 3–200, `description` up to 5,000, `status`, `priority`, `assignee`, `createdBy`, `dueDate`, numeric `position` |
-| `Comment` | `task` → Task, `user` → User, `content` 1–2,000 |
-| `Activity` | `workspace`, `user`, `action`, `entityType`, `entityId`, mixed `metadata` |
-| `MediaCleanup` | Unique `publicId`, `nextAttemptAt`, `leaseUntil`, `attempts` for retrying external image deletion |
-| `Notification` | `recipient`, `actor`, `workspace`, `type`, `entityType`, `entityId`, mixed `metadata`, `read` default false |
+| Model                 | Important fields and constraints                                                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `User`                | `name` 2–50, unique lowercase `email`, hidden `password`, hidden reset and pending-email verification fields, `avatar`, `avatarPublicId` |
+| `Session`             | `user` → User, `refreshTokenHash`, `expiresAt`, `revokedAt` default null, `lastUsedAt`                                                   |
+| `Workspace`           | `name` 3–100, unique `slug`, `description` up to 500, `logo`, `logoPublicId`, `owner` → User, `visibility` private                       |
+| `WorkspaceMember`     | `workspace` → Workspace, `user` → User, `role` owner/admin/member, `invitedBy` → User                                                    |
+| `WorkspaceInvitation` | `workspace`, `email`, `role` admin/member, `invitedBy`, `status` pending/accepted/rejected/expired, `expiresAt`                          |
+| `Project`             | `workspace`, `name` 3–100, `description` up to 500, `color`, `icon`, `archivedAt`, `createdBy`, `taskOrderRevision`                      |
+| `Task`                | `project`, `title` 3–200, `description` up to 5,000, `status`, `priority`, `assignee`, `createdBy`, `dueDate`, numeric `position`        |
+| `Comment`             | `task` → Task, `user` → User, `content` 1–2,000                                                                                          |
+| `Activity`            | `workspace`, `user`, `action`, `entityType`, `entityId`, mixed `metadata`                                                                |
+| `MediaCleanup`        | Unique `publicId`, `nextAttemptAt`, `leaseUntil`, `attempts` for retrying external image deletion                                        |
+| `Notification`        | `recipient`, `actor`, `workspace`, `type`, `entityType`, `entityId`, mixed `metadata`, `read` default false                              |
 
 Task status defaults to `todo` and priority to `medium`. Optional assignee and due date default to null. Activity and notification entity types include Workspace, Project, Task, Comment and WorkspaceMember. Their entity IDs are generic references.
 
@@ -759,17 +763,17 @@ The mutex does not coordinate separate tabs. A failed refresh returns the origin
 
 ## ⚡ Performance
 
-| Implementation | Location |
-|---|---|
-| Lazy route and dialog imports | `client/src/routes/Router.jsx` and page components |
-| Query caching and invalidation | `client/src/redux/api/apiSlice.js` |
-| Debounced search | `GlobalSearchDialog.jsx` and task pages |
-| Page-based lists | Project, task, comment, activity and notification repositories |
-| Compound indexes | `server/src/models/` |
-| Selective fields, population and lean reads | Backend repositories |
-| Image resizing and WebP encoding | `server/src/services/image-processing.service.js` |
-| Response compression | `server/src/app.js` |
-| Bundle visualization | `client/vite.config.js` |
+| Implementation                              | Location                                                       |
+| ------------------------------------------- | -------------------------------------------------------------- |
+| Lazy route and dialog imports               | `client/src/routes/Router.jsx` and page components             |
+| Query caching and invalidation              | `client/src/redux/api/apiSlice.js`                             |
+| Debounced search                            | `GlobalSearchDialog.jsx` and task pages                        |
+| Page-based lists                            | Project, task, comment, activity and notification repositories |
+| Compound indexes                            | `server/src/models/`                                           |
+| Selective fields, population and lean reads | Backend repositories                                           |
+| Image resizing and WebP encoding            | `server/src/services/image-processing.service.js`              |
+| Response compression                        | `server/src/app.js`                                            |
+| Bundle visualization                        | `client/vite.config.js`                                        |
 
 Search uses regex and aggregation pipelines. Large collections and deep offset pagination may require additional indexing or query changes. No production latency or throughput measurements are documented.
 
@@ -855,17 +859,17 @@ The SPA and API can be deployed separately. The Vercel rewrite provides a browse
 
 `ApiError` represents expected failures. Async handlers forward rejected promises to the centralized Express error middleware.
 
-| Status | Typical cause |
-|---|---|
-| 400 | Invalid input, ID or operation |
-| 401 | Missing or invalid authentication |
-| 403 | Insufficient workspace permission |
-| 404 | Missing resource or route |
-| 409 | Duplicate or conflicting state |
-| 410 | Expired invitation |
-| 413 | Upload size limit |
-| 429 | Rate limit |
-| 500 | Unexpected server failure |
+| Status | Typical cause                     |
+| ------ | --------------------------------- |
+| 400    | Invalid input, ID or operation    |
+| 401    | Missing or invalid authentication |
+| 403    | Insufficient workspace permission |
+| 404    | Missing resource or route         |
+| 409    | Duplicate or conflicting state    |
+| 410    | Expired invitation                |
+| 413    | Upload size limit                 |
+| 429    | Rate limit                        |
+| 500    | Unexpected server failure         |
 
 Zod errors include field messages. Duplicate keys and Mongoose cast errors receive specific handling. Development responses can include a stack trace.
 
@@ -877,37 +881,37 @@ The client uses RTK Query error state and mutation `.unwrap()` calls for feedbac
 
 ### Client (`/client`)
 
-| Script | Command | Description |
-|---|---|---|
-| `dev` | `vite` | Start development server |
-| `build` | `vite build` | Build production assets |
-| `lint` | `eslint .` | Run lint checks |
-| `lint:fix` | `eslint . --fix` | Apply lint fixes |
-| `preview` | `vite preview` | Preview built assets |
+| Script     | Command          | Description              |
+| ---------- | ---------------- | ------------------------ |
+| `dev`      | `vite`           | Start development server |
+| `build`    | `vite build`     | Build production assets  |
+| `lint`     | `eslint .`       | Run lint checks          |
+| `lint:fix` | `eslint . --fix` | Apply lint fixes         |
+| `preview`  | `vite preview`   | Preview built assets     |
 
 ### Server (`/server`)
 
-| Script | Command | Description |
-|---|---|---|
-| `dev` | `node --watch src/server.js` | Restart the API when source changes |
-| `test` | `node --test test/security.test.js test/auth.test.js test/integration.test.js test/concurrency.test.js` | Run server tests |
-| `start` | `node src/server.js` | Start API |
-| `lint` | `eslint .` | Run lint checks |
-| `lint:fix` | `eslint . --fix` | Apply lint fixes |
+| Script     | Command                                                                                                 | Description                         |
+| ---------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `dev`      | `node --watch src/server.js`                                                                            | Restart the API when source changes |
+| `test`     | `node --test test/security.test.js test/auth.test.js test/integration.test.js test/concurrency.test.js` | Run server tests                    |
+| `start`    | `node src/server.js`                                                                                    | Start API                           |
+| `lint`     | `eslint .`                                                                                              | Run lint checks                     |
+| `lint:fix` | `eslint . --fix`                                                                                        | Apply lint fixes                    |
 
 ---
 
 ## 🚀 Deployment
 
-| Component | Configuration |
-|---|---|
-| Frontend | Vercel configuration in `client/vercel.json`; set root `client`, build `npm run build`, output `dist` |
-| Backend | Render deployment URL; suggested root `server`, start `npm run start` |
-| Database | MongoDB Atlas or another transaction-capable MongoDB deployment |
-| API routing | `client/vercel.json` rewrites `/api/*` to the Render URL |
-| SPA routing | Vercel fallback to `/index.html` |
+| Component   | Configuration                                                                                         |
+| ----------- | ----------------------------------------------------------------------------------------------------- |
+| Frontend    | Vercel configuration in `client/vercel.json`; set root `client`, build `npm run build`, output `dist` |
+| Backend     | Render deployment URL; suggested root `server`, start `npm run start`                                 |
+| Database    | MongoDB Atlas or another transaction-capable MongoDB deployment                                       |
+| API routing | `client/vercel.json` rewrites `/api/*` to the Render URL                                              |
+| SPA routing | Vercel fallback to `/index.html`                                                                      |
 
-The Vercel rewrite configuration is checked in. The public landing page and API health endpoint responded during the last smoke test. Hosting dashboard settings and Atlas configuration remain unverified.
+The Vercel rewrite configuration is checked in. The deployed frontend loaded successfully, and the backend health endpoint returned HTTP 200. Authenticated production workflows were manually verified, including login, session persistence, access-token refresh, logout, protected-route behavior, workspace and member management, project lifecycle, task management, comments, activity, notifications, and profile/avatar updates.
 
 ```mermaid
 flowchart LR
@@ -918,7 +922,11 @@ flowchart LR
     R --> E[Resend]
 ```
 
-Set the server environment variables in the hosting dashboard. Use the exact frontend origin for `CLIENT_URL`. The local production configuration sets `Secure`, `HttpOnly` and `SameSite=None` cookies. Verify cookie forwarding through the deployed rewrite. The last anonymous smoke test found that the deployed login endpoint accepted a request without the locally required CSRF header. Release the reviewed backend and verify rejection before treating production as fully verified. No Render infrastructure manifest is included.
+Set the server environment variables in the hosting dashboard. Use the exact frontend origin for `CLIENT_URL`. The production cookie configuration uses `Secure`, `HttpOnly`, and `SameSite=None` attributes. Cookie behavior was checked during authenticated browser testing.
+
+CSRF request verification was confirmed through both the Render backend and the Vercel proxy. Login requests without the required `X-Taskflow-Request: 1` header returned HTTP 403. Requests containing the header but an invalid empty body returned HTTP 400 during request validation.
+
+Hosting dashboard settings and MongoDB Atlas configuration have not been independently inspected. No Render infrastructure manifest is included.
 
 ---
 
@@ -926,7 +934,7 @@ Set the server environment variables in the hosting dashboard. Use the exact fro
 
 Run `npm test` from `server`. The Node.js test runner covers JWT uniqueness, regex escaping, HTTP CSRF/CORS boundaries and refresh rotation with a mocked session repository. The API integration and concurrency suites are opt-in and are skipped without `TEST_MONGODB_URI`.
 
-For integration tests, supply a local unauthenticated MongoDB replica set. The suites create and drop their own uniquely named test databases and mock email and Cloudinary delivery. Example in PowerShell, with a local replica set already running
+For integration tests, supply a local unauthenticated MongoDB replica set. The suites create and drop their own uniquely named test databases and mock email and Cloudinary delivery. Example in PowerShell, with a local replica set already running:
 
 ```powershell
 $env:TEST_MONGODB_URI="mongodb://127.0.0.1:27017/?replicaSet=rs0"
@@ -934,7 +942,19 @@ npm test
 Remove-Item Env:TEST_MONGODB_URI
 ```
 
-Run `npm run lint` in each application and `npm run build` in `client`. The last verification passed both lint commands with zero errors or warnings and built the client. The default server run passed six tests and skipped two suites. With an isolated MongoDB 8.0 replica set, the full run passed 29 tests with zero failures or skips, including 18 controlled deletion/creation races. Browser end-to-end and component tests are not configured. `.github/workflows/ci.yml` configures lint, build and replica-set tests. Its hosted execution remains unverified. See the [remediation report](docs/REMEDIATION_REPORT.md) for verification scope and remaining gaps.
+Run `npm run lint` in each application and `npm run build` in `client`. The last verification passed both lint commands with zero errors or warnings and built the client. The default server run passed six tests and skipped two suites. With an isolated MongoDB 8.0 replica set, the full run passed 29 tests with zero failures or skips, including 18 controlled deletion/creation races.
+
+### Production Verification
+
+Manual production verification was completed against the deployed Vercel frontend and Render backend.
+
+- **Availability:** The deployed frontend loaded successfully, and the backend health endpoint returned HTTP 200.
+- **Authentication:** Login, session persistence after page refresh, access-token refresh, logout, and protected-route behavior after logout were verified.
+- **Application workflows:** Workspace and member management, project lifecycle, task creation and editing, assignment, filtering, drag-and-drop ordering, comments, activity, notifications, and profile/avatar updates were tested.
+- **Session cookies:** Cookie behavior and attributes were checked during authenticated browser testing.
+- **CSRF protection:** Requests to both the Render backend and Vercel proxy without the required `X-Taskflow-Request: 1` header returned HTTP 403. Requests with the header but an invalid empty body returned HTTP 400 during request validation.
+
+Browser end-to-end and component tests are not configured. `.github/workflows/ci.yml` configures lint, build and replica-set tests, but its hosted execution remains unverified. See the [remediation report](docs/REMEDIATION_REPORT.md) for verification scope and remaining gaps.
 
 ## 🧗 Challenges
 
@@ -959,10 +979,10 @@ Run `npm run lint` in each application and `npm run build` in `client`. The last
 
 ## 🗺️ Future Improvements
 
-- Verify the deployed CSRF protection, cookie forwarding and proxy trust after releasing the reviewed backend.
-- Verify the configured replica-set CI job and add browser tests for invitations, task reordering and profile changes.
+- Validate the `trust proxy` configuration against the actual hosting proxy topology.
+- Verify the configured replica-set CI job and add browser end-to-end tests for invitations, task reordering and profile changes.
 - Add session management and invitation cancellation interfaces if product requirements warrant them.
-- Measure search query plans and image processing concurrency under realistic workloads.
+- Measure search query plans and image-processing concurrency under realistic workloads.
 - Use shared rate-limit storage when deploying multiple API instances, and monitor cleanup failures and provider delivery.
 - Verify keyboard and screen-reader workflows with assistive technology. Consider a status-column board if needed.
 
