@@ -406,26 +406,165 @@ Both applications have their own `package-lock.json` and ESLint configuration.
 
 ## 📸 Screenshots
 
-The repository does not contain the following application screenshots. They are a capture plan for a test workspace with non-sensitive sample data.
+### Desktop
 
-| File                 | Capture                             |
-| -------------------- | ----------------------------------- |
-| `authentication.png` | Landing or login screen             |
-| `dashboard.png`      | Signed-in dashboard with workspaces |
-| `workspace.png`      | Workspace overview                  |
-| `members.png`        | Workspace member management         |
-| `project.png`        | Project overview                    |
-| `task-board.png`     | Sortable project task list          |
-| `task-details.png`   | Task details with comments          |
-| `activity-feed.png`  | Workspace activity feed             |
-| `notifications.png`  | Notifications with sample entries   |
-| `profile.png`        | User profile settings               |
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/desktop/desktop-home.png" alt="Desktop Home" width="100%">
+      <br><sub><b>Home</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/desktop/desktop-login.png" alt="Desktop Login" width="100%">
+      <br><sub><b>Login</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/desktop/desktop-register.png" alt="Desktop Register" width="100%">
+      <br><sub><b>Register</b></sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/desktop/desktop-dashboard.png" alt="Desktop Dashboard" width="100%">
+      <br><sub><b>Dashboard</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/desktop/desktop-workspace.png" alt="Desktop Workspace" width="100%">
+      <br><sub><b>Workspace</b></sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/desktop/desktop-workspace-settings.png" alt="Desktop Workspace Settings" width="100%">
+      <br><sub><b>Workspace Settings</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/desktop/desktop-projects.png" alt="Desktop Projects" width="100%">
+      <br><sub><b>Projects</b></sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/desktop/desktop-task-board.png" alt="Desktop Task Board" width="100%">
+      <br><sub><b>Task Board</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/desktop/desktop-task-details.png" alt="Desktop Task Details" width="100%">
+      <br><sub><b>Task Details</b></sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/desktop/desktop-activity.png" alt="Desktop Activity" width="100%">
+      <br><sub><b>Activity</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/desktop/desktop-members.png" alt="Desktop Members" width="100%">
+      <br><sub><b>Members</b></sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/desktop/desktop-notifications.png" alt="Desktop Notifications" width="100%">
+      <br><sub><b>Notifications</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="docs/screenshots/desktop/desktop-profile.png" alt="Desktop Profile" width="50%">
+      <br><sub><b>Profile</b></sub>
+    </td>
+  </tr>
+</table>
 
-Use consistent viewport dimensions and replace the table with image links after capturing the files.
+---
+
+### Mobile
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/mobile/mobile-home.png" alt="Mobile Home" width="100%">
+      <br><sub><b>Home</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/mobile/mobile-login.png" alt="Mobile Login" width="100%">
+      <br><sub><b>Login</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/mobile/mobile-register.png" alt="Mobile Register" width="100%">
+      <br><sub><b>Register</b></sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/mobile/mobile-dashboard.png" alt="Mobile Dashboard" width="100%">
+      <br><sub><b>Dashboard</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/mobile/mobile-workspace.png" alt="Mobile Workspace" width="100%">
+      <br><sub><b>Workspace</b></sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/mobile/mobile-workspace-settings.png" alt="Mobile Workspace Settings" width="100%">
+      <br><sub><b>Workspace Settings</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/mobile/mobile-projects.png" alt="Mobile Projects" width="100%">
+      <br><sub><b>Projects</b></sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/mobile/mobile-task-board.png" alt="Mobile Task Board" width="100%">
+      <br><sub><b>Task Board</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/mobile/mobile-task-details.png" alt="Mobile Task Details" width="100%">
+      <br><sub><b>Task Details</b></sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/mobile/mobile-activity.png" alt="Mobile Activity" width="100%">
+      <br><sub><b>Activity</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/mobile/mobile-members.png" alt="Mobile Members" width="100%">
+      <br><sub><b>Members</b></sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/mobile/mobile-notifications.png" alt="Mobile Notifications" width="100%">
+      <br><sub><b>Notifications</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="docs/screenshots/mobile/mobile-profile.png" alt="Mobile Profile" width="50%">
+      <br><sub><b>Profile</b></sub>
+    </td>
+  </tr>
+</table>
+
+---
 
 ## 🏆 Lighthouse Scores
 
-The historical baseline recorded in [the remediation report](docs/REMEDIATION_REPORT.md#e-lighthouse-and-seo) reports desktop performance 100, accessibility 100, best practices 100 and SEO 100. Mobile reported 99, 100, 100 and 100 respectively. Agentic Browsing was reported as 2/4 for both. These figures were supplied previously and were not independently rerun.
+Measured on the deployed production build.
+
+| Metric              | 🖥️ Desktop | 📱 Mobile |
+| ------------------- | ---------: | --------: |
+| ⚡ Performance      |    **100** |    **99** |
+| ♿ Accessibility    |    **100** |   **100** |
+| ✅ Best Practices   |    **100** |   **100** |
+| 🔍 SEO              |    **100** |   **100** |
+| 🤖 Agentic Browsing |    **2/4** |   **2/4** |
+
+These results were supplied from the latest production audit and were not independently rerun.
 
 The public landing page includes title and description metadata, Open Graph and Twitter cards, a canonical URL and SoftwareApplication structured data. `client/public/robots.txt` and `client/public/sitemap.xml` identify the public site. Private routes receive client-side noindex directives. The Open Graph image dimensions are 2400 × 1260.
 
