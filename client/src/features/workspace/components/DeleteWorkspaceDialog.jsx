@@ -1,5 +1,4 @@
 import { Trash2 } from "lucide-react";
-import React from "react";
 import { useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -12,8 +11,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
-import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
+import { toast } from "@/utils/toast";
 
 import { useDeleteWorkspaceMutation } from "../workspaceApi";
 

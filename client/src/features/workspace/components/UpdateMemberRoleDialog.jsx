@@ -1,5 +1,5 @@
 import { Pencil, ShieldCheck, UserRound } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -19,28 +19,20 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
-import { toast } from "@/components/ui/toast";
 import { useUpdateMemberRoleMutation } from "@/features/workspace/workspaceApi";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
+import { toast } from "@/utils/toast";
 
-const UpdateMemberRoleDialog = ({
+const UpdateMemberRoleDialogContent = ({
   open,
   onOpenChange,
   workspaceId,
   member,
 }) => {
-  const [role, setRole] = useState("member");
+  const [role, setRole] = useState(member?.role ?? "member");
 
   const [updateMemberRole, { isLoading }] = useUpdateMemberRoleMutation();
 
-  useEffect(() => {
-    if (!open) {
-      setRole("member");
-      return;
-    }
-
-    setRole(member?.role ?? "member");
-  }, [open, member]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -172,5 +164,7 @@ const UpdateMemberRoleDialog = ({
     </Dialog>
   );
 };
+
+const UpdateMemberRoleDialog = (props) => <UpdateMemberRoleDialogContent key={props.open + ':' + (props.member?._id ?? '')} {...props} />;
 
 export default UpdateMemberRoleDialog;

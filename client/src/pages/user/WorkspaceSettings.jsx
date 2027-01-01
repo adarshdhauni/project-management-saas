@@ -36,9 +36,7 @@ const DeleteWorkspaceDialog = lazy(
 const WorkspaceSettings = () => {
   const { workspaceId } = useParams();
 
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [logo, setLogo] = useState("");
+  const [draft, setDraft] = useState(null);
   const [sourceImage, setSourceImage] = useState("");
 
   const [isCropOpen, setIsCropOpen] = useState(false);
@@ -71,18 +69,21 @@ const WorkspaceSettings = () => {
   const isOwner = currentUserRole === "owner";
 
   const workspace = data?.data;
+  const source = JSON.stringify([workspace?._id, workspace?.name, workspace?.description, workspace?.logo]);
+  const form = draft?.source === source ? draft : {
+    source,
+    name: workspace?.name ?? "",
+    description: workspace?.description ?? "",
+    logo: workspace?.logo ?? "",
+  };
+  const { name, description, logo } = form;
+  const setName = (value) => setDraft({ ...form, name: value });
+  const setDescription = (value) => setDraft({ ...form, description: value });
+  const setLogo = (value) => setDraft({ ...form, logo: value });
 
   const hasChanges =
     name.trim() !== (workspace?.name ?? "") ||
     description.trim() !== (workspace?.description ?? "");
-
-  useEffect(() => {
-    if (!workspace) return;
-
-    setName(workspace.name ?? "");
-    setDescription(workspace.description ?? "");
-    setLogo(workspace.logo ?? "");
-  }, [workspace]);
 
   useEffect(() => {
     return () => {

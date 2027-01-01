@@ -1,5 +1,5 @@
 import { Eye, EyeOff, LockKeyhole } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -13,14 +13,14 @@ import {
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import { toast } from "@/components/ui/toast";
 import PasswordRequirements from "@/features/auth/components/PasswordRequirements";
 import PasswordStrength from "@/features/auth/components/PasswordStrength";
 import { useChangePasswordMutation } from "@/features/user/userApi";
 import focusField from "@/utils/focus-field.utils";
+import { toast } from "@/utils/toast";
 import { getPasswordValidation } from "@/validations/password.validation";
 
-const ChangePasswordDialog = ({ open, onOpenChange }) => {
+const ChangePasswordDialogContent = ({ open, onOpenChange }) => {
   const [userData, setUserData] = useState({
     oldPassword: "",
     newPassword: "",
@@ -41,19 +41,6 @@ const ChangePasswordDialog = ({ open, onOpenChange }) => {
     userData.newPassword.length > 0 &&
     userData.newPassword === userData.confirmPassword;
 
-  useEffect(() => {
-    if (open) {
-      setUserData({
-        oldPassword: "",
-        newPassword: "",
-        confirmPassword: "",
-      });
-
-      setShowOldPassword(false);
-      setShowNewPassword(false);
-      setShowConfirmPassword(false);
-    }
-  }, [open]);
 
   const validateForm = () => {
     const { oldPassword, newPassword, confirmPassword } = userData;
@@ -330,5 +317,7 @@ const ChangePasswordDialog = ({ open, onOpenChange }) => {
     </Dialog>
   );
 };
+
+const ChangePasswordDialog = (props) => <ChangePasswordDialogContent key={String(props.open)} {...props} />;
 
 export default ChangePasswordDialog;

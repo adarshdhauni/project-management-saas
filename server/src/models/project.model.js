@@ -53,6 +53,8 @@ const projectSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    taskOrderRevision: { type: Number, default: 0, select: false },
+    mutationRevision: { type: Number, default: 0, select: false },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

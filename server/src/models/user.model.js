@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
@@ -23,6 +25,9 @@ const userSchema = new mongoose.Schema(
     password: { type: String, required: true, select: false },
     passwordResetToken: { type: String, select: false },
     passwordResetExpires: { type: Date, select: false },
+    pendingEmail: { type: String, select: false },
+    emailVerificationHash: { type: String, select: false },
+    emailVerificationExpires: { type: Date, select: false },
     avatar: { type: String },
     avatarPublicId: { type: String },
   },
@@ -34,7 +39,7 @@ userSchema.pre("save", async function () {
     return;
   }
 
-  const hashedPassword = await bcrypt.hash(this.password, 10);
+  const hashedPassword = await bcrypt.hash(this.password, env.BCRYPT_SALT_ROUNDS);
   this.password = hashedPassword;
 });
 
@@ -46,9 +51,9 @@ userSchema.methods.comparePassword = async function (password) {
   return bcrypt.compare(password, this.password);
 };
 
-userSchema.methods.generateAccessToken = function () {
+userSchema.methods.generateAccessToken = function (sessionId) {
   return jwt.sign(
-    { sub: this._id.toString(), email: this.email },
+    { sub: this._id.toString(), email: this.email, sid: sessionId.toString() },
     env.JWT_ACCESS_SECRET,
     {
       expiresIn: env.ACCESS_TOKEN_EXPIRES_IN,
@@ -61,6 +66,7 @@ userSchema.methods.generateRefreshToken = function (sessionId) {
     {
       sub: this._id.toString(),
       sid: sessionId.toString(),
+      jti: crypto.randomUUID(),
     },
     env.JWT_REFRESH_SECRET,
     { expiresIn: env.REFRESH_TOKEN_EXPIRES_IN },

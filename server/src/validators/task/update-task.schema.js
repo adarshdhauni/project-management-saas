@@ -30,7 +30,6 @@ const updateTaskSchema = z
 
     dueDate: z.coerce.date().nullable().optional(),
 
-    position: z.number().min(0).optional(),
   })
   .strict()
   .refine(
@@ -40,8 +39,7 @@ const updateTaskSchema = z
       data.status !== undefined ||
       data.priority !== undefined ||
       data.assignee !== undefined ||
-      data.dueDate !== undefined ||
-      data.position !== undefined,
+      data.dueDate !== undefined,
     {
       message: "At least one field must be provided.",
     },

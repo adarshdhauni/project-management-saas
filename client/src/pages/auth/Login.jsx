@@ -1,20 +1,21 @@
 import { Eye, EyeOff } from "lucide-react";
-import React, { useState } from "react";
+import { useState } from "react";
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import { toast } from "@/components/ui/toast";
 import { useLoginUserMutation } from "@/features/auth/authApi";
 import { setCredentials } from "@/features/auth/authSlice";
 import focusField from "@/utils/focus-field.utils";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
+import { toast } from "@/utils/toast";
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
 
   const [userData, setUserData] = useState({
@@ -86,7 +87,11 @@ const Login = () => {
       });
       setShowPassword(false);
 
-      navigate("/dashboard", { replace: true });
+      const from = location.state?.from;
+      const destination = typeof from?.pathname === "string" && /^\/dashboard(?:\/|$)/.test(from.pathname)
+        ? from.pathname + (from.search || "") + (from.hash || "")
+        : "/dashboard";
+      navigate(destination, { replace: true });
     } catch (error) {
       toast.add({
         type: "error",

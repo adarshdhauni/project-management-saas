@@ -1,5 +1,17 @@
 import Project from "../models/project.model.js";
 
+const lockForMutation = (projectId, options) => Project.findOneAndUpdate(
+  { _id: projectId },
+  { $inc: { mutationRevision: 1 } },
+  { ...options, timestamps: false, returnDocument: "after" },
+);
+
+const lockTaskOrder = (projectId, options) => Project.findOneAndUpdate(
+  { _id: projectId, archivedAt: null },
+  { $inc: { taskOrderRevision: 1, mutationRevision: 1 } },
+  { ...options, timestamps: false, returnDocument: "after" },
+);
+
 const create = async (projectData, options = {}) => {
   const [project] = await Project.create([projectData], options);
 
@@ -61,7 +73,7 @@ const findAllByWorkspace = async (workspaceId, filters = {}, options = {}) => {
 
 const updateById = (projectId, updateData, options = {}) => {
   return Project.findByIdAndUpdate(projectId, updateData, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
     ...options,
   });
@@ -75,7 +87,7 @@ const updateActiveProjectById = (projectId, projectData, options = {}) => {
     },
     projectData,
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
       ...options,
     },
@@ -142,7 +154,7 @@ const archiveById = (projectId, options = {}) => {
       archivedAt: new Date(),
     },
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
       ...options,
     },
@@ -159,7 +171,7 @@ const restoreById = (projectId, options = {}) => {
       archivedAt: null,
     },
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
       ...options,
     },
@@ -267,6 +279,8 @@ const deleteByWorkspace = (workspaceId, options = {}) => {
 };
 
 const projectRepository = {
+  lockForMutation,
+  lockTaskOrder,
   create,
   findById,
   findAllByWorkspace,

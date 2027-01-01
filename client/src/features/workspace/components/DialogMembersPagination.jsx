@@ -1,4 +1,3 @@
-import React from "react";
 
 import {
   Pagination,
@@ -14,6 +13,7 @@ const DialogMembersPagination = ({
   pagination,
   handlePreviousPage,
   handleNextPage,
+  handlePageChange,
   isFetching
 }) => {
   return (

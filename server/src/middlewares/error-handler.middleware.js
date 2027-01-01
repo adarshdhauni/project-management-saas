@@ -7,6 +7,7 @@ import env from "../config/env.js";
 import ApiError from "../utils/api-error.utils.js";
 
 const errorHandler = (err, req, res, next) => {
+  if (res.headersSent) return next(err);
   let error = err;
 
   if (error instanceof ZodError) {
@@ -22,13 +23,6 @@ const errorHandler = (err, req, res, next) => {
   }
 
   if (error instanceof mongoose.Error.CastError) {
-    console.error("Mongoose CastError:", {
-      path: error.path,
-      value: error.value,
-      kind: error.kind,
-      model: error.model?.modelName,
-    });
-
     error = new ApiError(400, "Invalid resource identifier.");
   }
 
@@ -43,23 +37,21 @@ const errorHandler = (err, req, res, next) => {
     }
   }
 
-  if (error instanceof jwt.JsonWebTokenError) {
-    error = new ApiError(401, "Invalid access token.");
-  }
-
   if (error instanceof jwt.TokenExpiredError) {
     error = new ApiError(401, "Access token has expired.");
+  } else if (error instanceof jwt.JsonWebTokenError) {
+    error = new ApiError(401, "Invalid access token.");
   }
 
   if (error instanceof multer.MulterError) {
     if (error.code === "LIMIT_FILE_SIZE") {
-      error = new ApiError(413, "Avatar image must not exceed 2 MB.");
+      error = new ApiError(413, "Image must not exceed 2 MB.");
     } else if (error.code === "LIMIT_FILE_COUNT") {
       error = new ApiError(400, "Only one image can be uploaded.");
     } else if (error.code === "LIMIT_UNEXPECTED_FILE") {
-      error = new ApiError(400, 'Unexpected file field. Use "avatar".');
+      error = new ApiError(400, "Unexpected image field.");
     } else {
-      error = new ApiError(400, "Avatar upload failed.");
+      error = new ApiError(400, "Image upload failed.");
     }
   }
 

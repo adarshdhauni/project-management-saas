@@ -1,5 +1,5 @@
 import { Loader2, MessageCircle } from "lucide-react";
-import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo,useRef, useState } from "react";
 import { useSelector } from "react-redux";
 
 import ErrorState from "@/components/feedback/error/ErrorState";
@@ -7,7 +7,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { toast } from "@/components/ui/toast";
 import {
   useCreateCommentMutation,
   useGetTaskCommentsQuery,
@@ -16,6 +15,7 @@ import {
 import { useGetMyWorkspaceMembershipQuery } from "@/features/workspace/workspaceApi";
 import { formatRelativeTime } from "@/utils/date.utils";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
+import { toast } from "@/utils/toast";
 import getUserInitials from "@/utils/user-initials.utils";
 
 import CommentDropdown from "./CommentDropdown";
@@ -75,7 +75,7 @@ const CommentSection = ({
 
   const currentUserId = currentUser?._id;
   const currentUserRole = membershipData?.data?.role;
-  const comments = commentsData?.data?.comments ?? [];
+  const comments = useMemo(() => commentsData?.data?.comments ?? [], [commentsData]);
   const commentPagination = commentsData?.data?.pagination;
 
   useEffect(() => {
@@ -131,6 +131,7 @@ const CommentSection = ({
     try {
       await refetchComments().unwrap();
     } catch {
+      // The query exposes its error state to the view.
     } finally {
       setIsRetryingComments(false);
     }

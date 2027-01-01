@@ -15,14 +15,12 @@ const updateWorkspaceSchema = z
       .max(500, "Description cannot exceed 500 characters.")
       .optional(),
 
-    logo: z.url().trim().optional(),
   })
   .strict()
   .refine(
     (data) =>
       data.name !== undefined ||
-      data.description !== undefined ||
-      data.logo !== undefined,
+      data.description !== undefined,
     {
       message: "At least one field must be provided.",
     },

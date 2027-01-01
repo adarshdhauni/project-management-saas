@@ -7,7 +7,7 @@ import ErrorState from "@/components/feedback/error/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import WorkspaceIcon from "@/features/workspace/components/WorkspaceIcon";
-import { useWorkspaceQuery } from "@/features/workspace/context/WorkspaceQueryProvider";
+import { useWorkspaceQuery } from "@/features/workspace/context/workspaceQueryContext";
 
 const CreateWorkspaceDialog = lazy(
   () => import("@/features/workspace/components/CreateWorkspaceDialog"),

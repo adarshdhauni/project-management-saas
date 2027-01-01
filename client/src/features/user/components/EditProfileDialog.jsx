@@ -1,5 +1,5 @@
 import { Save } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -13,26 +13,22 @@ import {
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import { toast } from "@/components/ui/toast";
 import { useUpdateUserMutation } from "@/features/user/userApi";
 import focusField from "@/utils/focus-field.utils";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
+import { toast } from "@/utils/toast";
 
-const EditProfileDialog = ({ open, onOpenChange, user }) => {
+const EditProfileDialogContent = ({ open, onOpenChange, user }) => {
   const [name, setName] = useState(user?.name || "");
   const [email, setEmail] = useState(user?.email || "");
+  const [currentPassword, setCurrentPassword] = useState("");
 
   const [updateUser, { isLoading }] = useUpdateUserMutation();
 
-  useEffect(() => {
-    if (open) {
-      setName(user?.name || "");
-      setEmail(user?.email || "");
-    }
-  }, [open, user]);
 
   const trimmedName = name.trim();
   const trimmedEmail = email.trim();
+  const emailChanged = trimmedEmail.toLowerCase() !== user?.email?.toLowerCase();
 
   const nameError =
     trimmedName.length < 2
@@ -84,11 +80,12 @@ const EditProfileDialog = ({ open, onOpenChange, user }) => {
       await updateUser({
         name: trimmedName,
         email: trimmedEmail.toLowerCase(),
+        ...(emailChanged ? { currentPassword } : {}),
       }).unwrap();
 
       toast.add({
         type: "success",
-        title: "Profile updated successfully",
+        title: emailChanged ? "Check your new email for a verification link" : "Profile updated successfully",
       });
 
       onOpenChange(false);
@@ -173,6 +170,21 @@ const EditProfileDialog = ({ open, onOpenChange, user }) => {
                 Use an email address you can access.
               </FieldDescription>
             </Field>
+            {emailChanged && (
+              <Field>
+                <FieldLabel htmlFor="profile-password">Current password</FieldLabel>
+                <Input
+                  id="profile-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={currentPassword}
+                  onChange={(event) => setCurrentPassword(event.target.value)}
+                  required
+                  disabled={isLoading}
+                />
+                <FieldDescription>Confirm your password to verify a new email address.</FieldDescription>
+              </Field>
+            )}
           </div>
 
           <DialogFooter>
@@ -194,6 +206,7 @@ const EditProfileDialog = ({ open, onOpenChange, user }) => {
                 !trimmedEmail ||
                 Boolean(nameError) ||
                 Boolean(emailError)
+                || (emailChanged && !currentPassword)
               }
               className="cursor-pointer"
             >
@@ -215,5 +228,7 @@ const EditProfileDialog = ({ open, onOpenChange, user }) => {
     </Dialog>
   );
 };
+
+const EditProfileDialog = (props) => <EditProfileDialogContent key={props.open + ':' + (props.user?._id ?? '')} {...props} />;
 
 export default EditProfileDialog;

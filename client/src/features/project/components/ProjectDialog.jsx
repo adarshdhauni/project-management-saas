@@ -1,5 +1,5 @@
 import { CircleDashed, Pencil, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -22,26 +22,26 @@ import {
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import { toast } from "@/components/ui/toast";
 import {
   projectColors,
   projectIcons,
 } from "@/constants/project-options.constants";
 import focusField from "@/utils/focus-field.utils";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
+import { toast } from "@/utils/toast";
 
 import {
   useCreateProjectMutation,
   useUpdateProjectMutation,
 } from "../projectApi";
 
-const ProjectDialog = ({ open, onOpenChange, workspaceId, project = null }) => {
+const ProjectDialogContent = ({ open, onOpenChange, workspaceId, project = null }) => {
   const isEditMode = Boolean(project);
 
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [color, setColor] = useState("");
-  const [icon, setIcon] = useState("");
+  const [name, setName] = useState(project?.name ?? "");
+  const [description, setDescription] = useState(project?.description ?? "");
+  const [color, setColor] = useState(project?.color ?? "");
+  const [icon, setIcon] = useState(project?.icon ?? "");
 
   const [createProject, { isLoading: isCreating }] = useCreateProjectMutation();
 
@@ -63,27 +63,6 @@ const ProjectDialog = ({ open, onOpenChange, workspaceId, project = null }) => {
   const descriptionError =
     description.length > 500 ? "Description cannot exceed 500 characters" : "";
 
-  useEffect(() => {
-    if (!open) {
-      setName("");
-      setDescription("");
-      setColor("");
-      setIcon("");
-      return;
-    }
-
-    if (project) {
-      setName(project.name ?? "");
-      setDescription(project.description ?? "");
-      setColor(project.color ?? "");
-      setIcon(project.icon ?? "");
-    } else {
-      setName("");
-      setDescription("");
-      setColor("");
-      setIcon("");
-    }
-  }, [open, project]);
 
   const validateForm = () => {
     if (!trimmedName) {
@@ -423,5 +402,7 @@ const ProjectDialog = ({ open, onOpenChange, workspaceId, project = null }) => {
     </Dialog>
   );
 };
+
+const ProjectDialog = (props) => <ProjectDialogContent key={props.open + ':' + (props.project?._id ?? '')} {...props} />;
 
 export default ProjectDialog;

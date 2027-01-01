@@ -26,7 +26,7 @@ const removeAvatar = asyncHandler(async (req, res) => {
 
   return res
     .status(200)
-    .json(new ApiResponse(200, updatedUser, "Avatar removed successfully."));
+    .json(new ApiResponse(updatedUser, "Avatar removed successfully."));
 });
 
 const changePassword = asyncHandler(async (req, res) => {
@@ -34,7 +34,12 @@ const changePassword = asyncHandler(async (req, res) => {
 
   return res
     .status(200)
-    .json(new ApiResponse(200, "Password Updated successfully."));
+    .json(new ApiResponse(null, "Password updated successfully."));
+});
+
+const verifyEmail = asyncHandler(async (req, res) => {
+  await userService.verifyEmail(req.body.token);
+  return res.status(200).json(new ApiResponse(null, "Email address verified. Please sign in again."));
 });
 
 const userController = {
@@ -42,6 +47,7 @@ const userController = {
   uploadAvatar,
   removeAvatar,
   changePassword,
+  verifyEmail,
 };
 
 export default userController;

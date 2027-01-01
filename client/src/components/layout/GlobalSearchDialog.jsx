@@ -98,7 +98,7 @@ function SearchEmptyState({ icon: Icon, title, description, children }) {
   );
 }
 
-function GlobalSearchDialog({ open, onOpenChange, onSelectResult }) {
+function GlobalSearchDialogContent({ open, onOpenChange, onSelectResult }) {
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [isRetrying, setIsRetrying] = useState(false);
@@ -137,12 +137,6 @@ function GlobalSearchDialog({ open, onOpenChange, onSelectResult }) {
     return () => clearTimeout(timeout);
   }, [trimmedQuery]);
 
-  useEffect(() => {
-    if (!open) {
-      setQuery("");
-      setDebouncedQuery("");
-    }
-  }, [open]);
 
   const handleRetry = async () => {
     setIsRetrying(true);
@@ -150,6 +144,7 @@ function GlobalSearchDialog({ open, onOpenChange, onSelectResult }) {
     try {
       await refetch().unwrap();
     } catch {
+      // The search query exposes the error to the dialog.
     } finally {
       setIsRetrying(false);
     }
@@ -430,5 +425,7 @@ function GlobalSearchDialog({ open, onOpenChange, onSelectResult }) {
     </Dialog>
   );
 }
+
+const GlobalSearchDialog = (props) => <GlobalSearchDialogContent key={String(props.open)} {...props} />;
 
 export default GlobalSearchDialog;

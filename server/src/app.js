@@ -2,6 +2,7 @@ import compression from "compression";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
+import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
 import morgan from "morgan";
 
@@ -24,7 +25,10 @@ app.set("trust proxy", 1);
 
 app.use(helmet());
 
-const allowedOrigins = [env.CLIENT_URL, "http://localhost:5173", "http://localhost:4173"];
+const allowedOrigins = [
+  new URL(env.CLIENT_URL).origin,
+  ...(env.NODE_ENV === "production" ? [] : ["http://localhost:5173", "http://localhost:4173"]),
+];
 
 app.use(
   cors({
@@ -32,7 +36,7 @@ app.use(
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
-      callback(new Error("Not allowed by CORS"));
+      callback(new ApiError(403, "Origin not allowed."));
     },
     credentials: true,
   }),
@@ -51,6 +55,37 @@ if (env.NODE_ENV === "development") {
 }
 
 app.use(rateLimiter);
+
+const sensitiveLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+});
+app.use([
+  "/api/v1/auth/login",
+  "/api/v1/auth/register",
+  "/api/v1/auth/forgot-password",
+  "/api/v1/auth/reset-password",
+  "/api/v1/users/me",
+  "/api/v1/users/change-password",
+  "/api/v1/users/verify-email",
+], sensitiveLimiter);
+app.use("/api/v1/auth/refresh-token", rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 120,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+}));
+
+// A non-simple header prevents cross-site forms from submitting cookie-authenticated
+// requests. Cross-origin JavaScript must also pass the CORS allowlist above.
+app.use((req, res, next) => {
+  if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && req.get("X-Taskflow-Request") !== "1") {
+    return next(new ApiError(403, "Request verification failed."));
+  }
+  next();
+});
 
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/workspaces", workspaceRoutes);

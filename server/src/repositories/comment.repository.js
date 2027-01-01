@@ -70,7 +70,7 @@ const findPageForComment = async (taskId, commentId, limit = 20) => {
 
 const updateById = (commentId, updateData, options = {}) => {
   return Comment.findByIdAndUpdate(commentId, updateData, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
     ...options,
   });

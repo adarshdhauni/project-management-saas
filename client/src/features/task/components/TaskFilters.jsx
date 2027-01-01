@@ -7,7 +7,6 @@ import {
   UserRoundX,
   Users,
 } from "lucide-react";
-import React from "react";
 
 import { Input } from "@/components/ui/input";
 import {

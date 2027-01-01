@@ -6,7 +6,7 @@ import {
   UserRound,
   UserRoundX,
 } from "lucide-react";
-import React, { useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -108,16 +108,15 @@ const TaskFormFields = ({
       <div className="grid gap-4 sm:grid-cols-2">
         <Field data-disabled={isLoading}>
           <FieldLabel htmlFor="task-status">
-            Status <span className="text-muted-foreground">(optional)</span>
+          Status
           </FieldLabel>
 
           <Select
-            id="task-status"
             value={form.status}
             onValueChange={(value) => handleChange("status", value)}
             disabled={isLoading}
           >
-            <SelectTrigger className="w-full cursor-pointer">
+            <SelectTrigger id="task-status" className="w-full cursor-pointer">
               <SelectValue>
                 {(() => {
                   const selectedStatus = taskStatuses.find(
@@ -146,14 +145,6 @@ const TaskFormFields = ({
             </SelectTrigger>
 
             <SelectContent>
-              <SelectItem value="none" className="cursor-pointer">
-                <div className="flex items-center gap-2">
-                  <CircleDashed className="size-4 text-muted-foreground" />
-                  <span>No status</span>
-                </div>
-              </SelectItem>
-
-              <SelectSeparator />
               {taskStatuses.map((status) => {
                 const Icon = status.icon;
 
@@ -178,16 +169,15 @@ const TaskFormFields = ({
 
         <Field data-disabled={isLoading}>
           <FieldLabel htmlFor="task-priority">
-            Priority <span className="text-muted-foreground">(optional)</span>
+          Priority
           </FieldLabel>
 
           <Select
-            id="task-priority"
             value={form.priority}
             onValueChange={(value) => handleChange("priority", value)}
             disabled={isLoading}
           >
-            <SelectTrigger className="w-full cursor-pointer">
+            <SelectTrigger id="task-priority" className="w-full cursor-pointer">
               <SelectValue>
                 {(() => {
                   const selectedPriority = taskPriorities.find(
@@ -216,14 +206,6 @@ const TaskFormFields = ({
             </SelectTrigger>
 
             <SelectContent>
-              <SelectItem value="none" className="cursor-pointer">
-                <div className="flex items-center gap-2">
-                  <CircleDashed className="size-4 text-muted-foreground" />
-                  <span>No priority</span>
-                </div>
-              </SelectItem>
-
-              <SelectSeparator />
               {taskPriorities.map((priority) => (
                 <SelectItem
                   key={priority.value}
@@ -252,14 +234,13 @@ const TaskFormFields = ({
         </FieldLabel>
 
         <Select
-          id="task-assignee"
           value={form.assignee || "unassigned"}
           onValueChange={(value) =>
             handleChange("assignee", value === "unassigned" ? "" : value)
           }
           disabled={isLoading || isMembersLoading}
         >
-          <SelectTrigger className="w-full cursor-pointer">
+          <SelectTrigger id="task-assignee" className="w-full cursor-pointer">
             <SelectValue
               placeholder={
                 isMembersLoading ? "Loading members..." : "Select an assignee"

@@ -19,11 +19,11 @@ import { memo, useMemo, useState } from "react";
 import ErrorState from "@/components/feedback/error/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "@/components/ui/toast";
 import SortableTaskRow from "@/features/task/components/SortableTaskRow";
 import TaskFilters from "@/features/task/components/TaskFilters";
 import { useMoveTaskMutation } from "@/features/task/taskApi";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
+import { toast } from "@/utils/toast";
 
 const ProjectTasks = ({
   workspaceId,
@@ -178,9 +178,10 @@ const ProjectTasks = ({
         taskId: movedTask._id,
         beforeTaskId: beforeTask?._id ?? null,
       }).unwrap();
-    } catch {
+    } catch (error) {
       if (generation === requestGeneration.current) {
         setTasks(tasks);
+        toast.add({ type: "error", title: "Could not reorder task", description: getErrorMessage(error) });
       }
     }
   };

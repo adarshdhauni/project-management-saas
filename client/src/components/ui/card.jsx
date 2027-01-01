@@ -1,5 +1,4 @@
 import { cn } from "cn";
-import * as React from "react";
 
 function Card({ className, size = "default", ...props }) {
   return (

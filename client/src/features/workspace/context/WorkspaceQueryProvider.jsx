@@ -1,8 +1,8 @@
-import { createContext, useCallback, useContext, useState } from "react";
+import { useCallback, useState } from "react";
 
 import { useGetWorkspacesQuery } from "@/features/workspace/workspaceApi";
 
-const WorkspaceQueryContext = createContext(null);
+import { WorkspaceQueryContext } from "./workspaceQueryContext";
 
 export const WorkspaceQueryProvider = ({ children }) => {
   const [isRetrying, setIsRetrying] = useState(false);
@@ -16,6 +16,7 @@ export const WorkspaceQueryProvider = ({ children }) => {
     try {
       await refetch().unwrap();
     } catch {
+      // The query exposes its error state to the view.
     } finally {
       setIsRetrying(false);
     }
@@ -36,16 +37,4 @@ export const WorkspaceQueryProvider = ({ children }) => {
       {children}
     </WorkspaceQueryContext.Provider>
   );
-};
-
-export const useWorkspaceQuery = () => {
-  const context = useContext(WorkspaceQueryContext);
-
-  if (!context) {
-    throw new Error(
-      "useWorkspaceQuery must be used within WorkspaceQueryProvider",
-    );
-  }
-
-  return context;
 };

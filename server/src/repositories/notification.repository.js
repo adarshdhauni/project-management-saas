@@ -1,5 +1,13 @@
 import Notification from "../models/notification.model.js";
 
+const deleteByWorkspace = (workspace, options) => Notification.deleteMany({ workspace }, options);
+const deleteByProject = (workspace, projectId, options) => Notification.deleteMany({
+  workspace, "metadata.projectId": projectId,
+}, options);
+const deleteByTask = (workspace, taskId, options) => Notification.deleteMany({
+  workspace, entityType: "Task", entityId: taskId,
+}, options);
+
 const create = async (notificationData, options = {}) => {
   const [notification] = await Notification.create([notificationData], options);
 
@@ -64,7 +72,7 @@ const findAllByRecipient = async (recipientId, filters = {}, options = {}) => {
 
 const updateById = (notificationId, updateData, options = {}) => {
   return Notification.findByIdAndUpdate(notificationId, updateData, {
-    new: true,
+    returnDocument: "after",
     ...options,
   });
 };
@@ -87,6 +95,9 @@ const deleteById = (notificationId, options = {}) => {
 };
 
 const notificationRepository = {
+  deleteByWorkspace,
+  deleteByProject,
+  deleteByTask,
   create,
   findById,
   findAllByRecipient,

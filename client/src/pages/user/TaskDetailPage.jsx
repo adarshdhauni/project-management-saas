@@ -113,6 +113,7 @@ const TaskDetailPage = () => {
     try {
       await refetch().unwrap();
     } catch {
+      // The query exposes its error state to the view.
     } finally {
       setIsRetryingTask(false);
     }

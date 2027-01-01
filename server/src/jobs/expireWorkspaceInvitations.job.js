@@ -10,8 +10,8 @@ const startInvitationExpirationJob = () => {
       if (count > 0) {
         console.log(`Expired ${count} workspace invitation(s).`);
       }
-    } catch (error) {
-      console.error("Failed to expire workspace invitations:", error);
+    } catch {
+      console.error("Failed to expire workspace invitations.");
     }
   });
 };

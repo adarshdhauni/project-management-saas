@@ -1,90 +1,37 @@
 import mongoose from "mongoose";
 
 import commentRepository from "../repositories/comment.repository.js";
+import notificationRepository from "../repositories/notification.repository.js";
 import projectRepository from "../repositories/project.repository.js";
 import taskRepository from "../repositories/task.repository.js";
 import workspaceRepository from "../repositories/workspace.repository.js";
 import workspaceMemberRepository from "../repositories/workspace-member.repository.js";
 import ApiError from "../utils/api-error.utils.js";
+import { withWorkspaceMutation } from "../utils/with-workspace-mutation.utils.js";
 import activityService from "./activity.service.js";
 
 const createProject = async (userId, workspaceId, projectData) => {
-  const { name, description, color, icon } = projectData;
-
-  const workspace = await workspaceRepository.findById(workspaceId);
-
-  if (!workspace) {
-    throw new ApiError(404, "Workspace not found.");
-  }
-
-  const membership = await workspaceMemberRepository.findByWorkspaceAndUser(
-    workspaceId,
-    userId,
-  );
-
-  if (!membership) {
-    throw new ApiError(403, "You do not have access to this workspace.");
-  }
-
-  const existingProject = await projectRepository.findByWorkspaceAndName(
-    workspaceId,
-    name,
-  );
-
-  if (existingProject) {
-    throw new ApiError(
-      409,
-      "A project with this name already exists in the workspace.",
-    );
-  }
-
-  const session = await mongoose.startSession();
-
   try {
-    session.startTransaction();
-
-    const project = await projectRepository.create(
-      {
-        workspace: workspaceId,
-        name,
-        description,
-        color,
-        icon,
-        createdBy: userId,
-      },
-      { session },
-    );
-    await activityService.createActivity(
-      {
-        workspaceId,
-        userId,
-        action: "project.created",
-        entityType: "Project",
-        entityId: project._id,
-        metadata: {
-          name: project.name,
-          projectId: project._id,
-        },
-      },
-      { session },
-    );
-
-    await session.commitTransaction();
-
-    return project;
+    return await withWorkspaceMutation(workspaceId, async (workspace, session) => {
+      const membership = await workspaceMemberRepository.findByWorkspaceAndUser(workspaceId, userId, { session });
+      if (!membership) throw new ApiError(403, "You do not have access to this workspace.");
+      if (await projectRepository.findByWorkspaceAndName(workspaceId, projectData.name, { session })) {
+        throw new ApiError(409, "A project with this name already exists in the workspace.");
+      }
+      const { name, description, color, icon } = projectData;
+      const project = await projectRepository.create({
+        workspace: workspaceId, name, description, color, icon, createdBy: userId,
+      }, { session });
+      await activityService.createActivity({
+        workspaceId: workspace._id, userId, action: "project.created",
+        entityType: "Project", entityId: project._id,
+        metadata: { name: project.name, projectId: project._id },
+      }, { session });
+      return project;
+    });
   } catch (error) {
-    await session.abortTransaction();
-
-    if (error.code === 11000) {
-      throw new ApiError(
-        409,
-        "A project with this name already exists in the workspace.",
-      );
-    }
-
+    if (error.code === 11000) throw new ApiError(409, "A project with this name already exists in the workspace.");
     throw error;
-  } finally {
-    await session.endSession();
   }
 };
 
@@ -244,73 +191,26 @@ const updateProject = async (userId, projectId, projectData) => {
 };
 
 const deleteProject = async (userId, projectId) => {
-  const project = await projectRepository.findById(projectId);
-
-  if (!project) {
-    throw new ApiError(404, "Project not found.");
-  }
-
-  const membership = await workspaceMemberRepository.findByWorkspaceAndUser(
-    project.workspace,
-    userId,
-  );
-
-  if (!membership) {
-    throw new ApiError(403, "You do not have access to this workspace.");
-  }
-
-  if (membership.role !== "owner" && membership.role !== "admin") {
-    throw new ApiError(
-      403,
-      "You do not have permission to delete this project.",
-    );
-  }
-
   const session = await mongoose.startSession();
-
   try {
-    session.startTransaction();
-
-    const tasks = await taskRepository.findIdsByProject(projectId, {
-      session,
+    await session.withTransaction(async () => {
+      const project = await projectRepository.lockForMutation(projectId, { session });
+      if (!project) throw new ApiError(404, "Project not found.");
+      const membership = await workspaceMemberRepository.findByWorkspaceAndUser(project.workspace, userId, { session });
+      if (!membership || !["owner", "admin"].includes(membership.role)) {
+        throw new ApiError(403, "You do not have permission to delete this project.");
+      }
+      const tasks = await taskRepository.findIdsByProject(projectId, { session });
+      await commentRepository.deleteByTaskIds(tasks.map((task) => task._id), { session });
+      await notificationRepository.deleteByProject(project.workspace, project._id, { session });
+      await taskRepository.deleteByProject(projectId, { session });
+      await projectRepository.deleteById(projectId, { session });
+      await activityService.createActivity({
+        workspaceId: project.workspace, userId, action: "project.deleted",
+        entityType: "Project", entityId: project._id,
+        metadata: { name: project.name, projectId: project._id },
+      }, { session });
     });
-
-    const taskIds = tasks.map((task) => task._id);
-
-    await commentRepository.deleteByTaskIds(taskIds, { session });
-
-    await taskRepository.deleteByProject(projectId, { session });
-
-    const deletedProject = await projectRepository.deleteById(projectId, {
-      session,
-    });
-
-    if (!deletedProject) {
-      throw new ApiError(404, "Project not found.");
-    }
-
-    await activityService.createActivity(
-      {
-        workspaceId: project.workspace,
-        userId,
-        action: "project.deleted",
-        entityType: "Project",
-        entityId: project._id,
-        metadata: {
-          name: project.name,
-          projectId: project._id,
-        },
-      },
-      { session },
-    );
-
-    await session.commitTransaction();
-
-    return;
-  } catch (error) {
-    await session.abortTransaction();
-
-    throw error;
   } finally {
     await session.endSession();
   }

@@ -1,5 +1,11 @@
 import Workspace from "../models/workspace.model.js";
 
+const lockForMutation = (workspaceId, options) => Workspace.findOneAndUpdate(
+  { _id: workspaceId },
+  { $inc: { mutationRevision: 1 } },
+  { ...options, timestamps: false, returnDocument: "after" },
+);
+
 const create = async (workspaceData, options = {}) => {
   return Workspace.create([workspaceData], options).then(
     ([workspace]) => workspace,
@@ -32,7 +38,7 @@ const findAllByOwner = (owner, options = {}) => {
 
 const updateById = (workspaceId, updateData, options = {}) => {
   return Workspace.findByIdAndUpdate(workspaceId, updateData, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
     ...options,
   });
@@ -102,6 +108,7 @@ const searchByName = (query, workspaceIds, limit = 5) => {
 };
 
 const workspaceRepository = {
+  lockForMutation,
   create,
   updateWorkspace,
   findById,

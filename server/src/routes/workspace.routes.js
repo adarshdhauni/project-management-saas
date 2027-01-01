@@ -33,6 +33,12 @@ router.post(
 router.get("/", protect, workspaceController.getUserWorkspaces);
 
 router.get(
+  "/invitations",
+  protect,
+  workspaceController.getMyPendingInvitations,
+);
+
+router.get(
   "/:workspaceId",
   protect,
   validate({ params: workspaceIdSchema }),
@@ -78,12 +84,6 @@ router.post(
     params: invitationIdSchema,
   }),
   workspaceController.rejectInvitation,
-);
-
-router.get(
-  "/invitations",
-  protect,
-  workspaceController.getMyPendingInvitations,
 );
 
 router.get(

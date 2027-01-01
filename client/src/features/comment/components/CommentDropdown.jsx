@@ -1,5 +1,4 @@
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
-import React from "react";
 
 import {
   DropdownMenu,

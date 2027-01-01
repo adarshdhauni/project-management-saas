@@ -1,5 +1,5 @@
 import { ShieldCheck, UserPlus, UserRound } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -20,12 +20,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
-import { toast } from "@/components/ui/toast";
 import { useInviteWorkspaceMemberMutation } from "@/features/workspace/workspaceApi";
 import focusField from "@/utils/focus-field.utils";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
+import { toast } from "@/utils/toast";
 
-const InviteMemberDialog = ({ open, onOpenChange, workspaceId }) => {
+const InviteMemberDialogContent = ({ open, onOpenChange, workspaceId }) => {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("member");
 
@@ -40,12 +40,6 @@ const InviteMemberDialog = ({ open, onOpenChange, workspaceId }) => {
       ? "Enter a valid email address"
       : "";
 
-  useEffect(() => {
-    if (!open) {
-      setEmail("");
-      setRole("member");
-    }
-  }, [open]);
 
   const validateForm = () => {
     if (!trimmedEmail) {
@@ -227,5 +221,7 @@ const InviteMemberDialog = ({ open, onOpenChange, workspaceId }) => {
     </Dialog>
   );
 };
+
+const InviteMemberDialog = (props) => <InviteMemberDialogContent key={String(props.open)} {...props} />;
 
 export default InviteMemberDialog;

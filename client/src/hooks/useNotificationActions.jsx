@@ -36,6 +36,7 @@ export const useNotificationActions = ({
     try {
       await refetch().unwrap();
     } catch {
+      // The query exposes its error state to the view.
     } finally {
       setIsRetryingNotifications(false);
     }
@@ -59,7 +60,7 @@ export const useNotificationActions = ({
         return false;
       }
     },
-    [markNotificationAsRead],
+    [markNotificationAsRead, toast],
   );
 
   const handleNotificationClick = useCallback(
@@ -132,7 +133,7 @@ export const useNotificationActions = ({
         });
       }
     },
-    [markAsReadSafely, navigate],
+    [markAsReadSafely, navigate, toast],
   );
 
   const handleAcceptInvitation = useCallback(
@@ -186,7 +187,7 @@ export const useNotificationActions = ({
         setAcceptingNotificationId(null);
       }
     },
-    [acceptInvitation, markAsReadSafely, navigate],
+    [acceptInvitation, markAsReadSafely, navigate, setAcceptingNotificationId, toast],
   );
 
   const handleDeclineInvitation = useCallback(
@@ -226,7 +227,7 @@ export const useNotificationActions = ({
         setDecliningNotificationId(null);
       }
     },
-    [declineInvitation, markAsReadSafely],
+    [declineInvitation, markAsReadSafely, setDecliningNotificationId, toast],
   );
 
   return {

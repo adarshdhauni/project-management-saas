@@ -1,8 +1,10 @@
 import app from "./app.js";
+import env from "./config/env.js";
 import { connectDB } from "./database/connectDB.js";
 import startInvitationExpirationJob from "./jobs/expireWorkspaceInvitations.job.js";
+import startMediaCleanupJob from "./jobs/media-cleanup.job.js";
 
-const PORT = process.env.PORT || 5000;
+const PORT = env.PORT;
 
 const startServer = async () => {
   try {
@@ -10,12 +12,13 @@ const startServer = async () => {
     console.log("Database connected successfully");
 
     startInvitationExpirationJob();
+    startMediaCleanupJob();
 
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
     });
   } catch (err) {
-    console.error("Server startup failed:", err);
+    console.error("Server startup failed.", err?.name, err?.code ?? "");
     process.exit(1);
   }
 };

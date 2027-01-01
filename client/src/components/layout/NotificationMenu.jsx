@@ -18,9 +18,9 @@ import {
 } from "@/features/notification/notificationApi";
 import { useNotificationActions } from "@/hooks/useNotificationActions";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
+import { toast } from "@/utils/toast";
 
 import NotificationItemSkeleton from "../feedback/loading/NotificationItemSkeleton";
-import { toast } from "../ui/toast";
 
 const NotificationMenu = () => {
   const navigate = useNavigate();

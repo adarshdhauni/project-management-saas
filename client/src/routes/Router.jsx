@@ -1,25 +1,5 @@
-import React, { lazy } from "react";
 import { createBrowserRouter } from "react-router-dom";
 
-const Register = lazy(() => import("@/pages/auth/Register"));
-const Login = lazy(() => import("@/pages/auth/Login"));
-const ForgotPassword = lazy(() => import("@/pages/auth/ForgotPassword"));
-const ResetPassword = lazy(() => import("@/pages/auth/ResetPassword"));
-const Home = lazy(() => import("@/pages/public/Home"));
-const Dashboard = lazy(() => import("@/pages/user/Dashboard"));
-const Notification = lazy(() => import("@/pages/user/Notification"));
-const Profile = lazy(() => import("@/pages/user/Profile"));
-const Settings = lazy(() => import("@/pages/user/Settings"));
-const Workspace = lazy(() => import("@/pages/user/Workspace"));
-const Projects = lazy(() => import("@/pages/user/Projects"));
-const Activity = lazy(() => import("@/pages/user/Activity"));
-const MembersPage = lazy(() => import("@/pages/user/MembersPage"));
-const WorkspaceSettings = lazy(() => import("@/pages/user/WorkspaceSettings"));
-const ProjectDetailPage = lazy(() => import("@/pages/user/ProjectDetailPage"));
-const TaskDetailPage = lazy(() => import("@/pages/user/TaskDetailPage"));
-const WorkspaceTasksPage = lazy(
-  () => import("@/pages/user/WorkspaceTasksPage"),
-);
 import NotFoundPage from "@/components/feedback/error/NotFoundPage";
 import RouteErrorPage from "@/components/feedback/error/RouteErrorPage";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -37,7 +17,7 @@ const router = createBrowserRouter([
     children: [
       {
         path: "/",
-        element: <Home />,
+        lazy: async () => ({ Component: (await import("@/pages/public/Home")).default }),
       },
 
       {
@@ -45,20 +25,24 @@ const router = createBrowserRouter([
         element: <AuthLayout />,
         children: [
           {
+            path: "verify-email/:token",
+            lazy: async () => ({ Component: (await import("@/pages/auth/VerifyEmail")).default }),
+          },
+          {
             path: "register",
-            element: <Register />,
+            lazy: async () => ({ Component: (await import("@/pages/auth/Register")).default }),
           },
           {
             path: "login",
-            element: <Login />,
+            lazy: async () => ({ Component: (await import("@/pages/auth/Login")).default }),
           },
           {
             path: "forgot-password",
-            element: <ForgotPassword />,
+            lazy: async () => ({ Component: (await import("@/pages/auth/ForgotPassword")).default }),
           },
           {
             path: "reset-password/:token",
-            element: <ResetPassword />,
+            lazy: async () => ({ Component: (await import("@/pages/auth/ResetPassword")).default }),
           },
         ],
       },
@@ -75,30 +59,30 @@ const router = createBrowserRouter([
                   {
                     element: <DashboardLayout />,
                     children: [
-                      { index: true, element: <Dashboard /> },
-                      { path: "notifications", element: <Notification /> },
-                      { path: "profile", element: <Profile /> },
-                      { path: "settings", element: <Settings /> },
+                      { index: true, lazy: async () => ({ Component: (await import("@/pages/user/Dashboard")).default }) },
+                      { path: "notifications", lazy: async () => ({ Component: (await import("@/pages/user/Notification")).default }) },
+                      { path: "profile", lazy: async () => ({ Component: (await import("@/pages/user/Profile")).default }) },
+                      { path: "settings", lazy: async () => ({ Component: (await import("@/pages/user/Settings")).default }) },
                     ],
                   },
                   {
                     path: "workspaces/:workspaceId",
                     element: <WorkspaceLayout />,
                     children: [
-                      { index: true, element: <Workspace /> },
-                      { path: "projects", element: <Projects /> },
+                      { index: true, lazy: async () => ({ Component: (await import("@/pages/user/Workspace")).default }) },
+                      { path: "projects", lazy: async () => ({ Component: (await import("@/pages/user/Projects")).default }) },
                       {
                         path: "projects/:projectId",
-                        element: <ProjectDetailPage />,
+                        lazy: async () => ({ Component: (await import("@/pages/user/ProjectDetailPage")).default }),
                       },
                       {
                         path: "projects/:projectId/tasks/:taskId",
-                        element: <TaskDetailPage />,
+                        lazy: async () => ({ Component: (await import("@/pages/user/TaskDetailPage")).default }),
                       },
-                      { path: "tasks", element: <WorkspaceTasksPage /> },
-                      { path: "activity", element: <Activity /> },
-                      { path: "members", element: <MembersPage /> },
-                      { path: "settings", element: <WorkspaceSettings /> },
+                      { path: "tasks", lazy: async () => ({ Component: (await import("@/pages/user/WorkspaceTasksPage")).default }) },
+                      { path: "activity", lazy: async () => ({ Component: (await import("@/pages/user/Activity")).default }) },
+                      { path: "members", lazy: async () => ({ Component: (await import("@/pages/user/MembersPage")).default }) },
+                      { path: "settings", lazy: async () => ({ Component: (await import("@/pages/user/WorkspaceSettings")).default }) },
                     ],
                   },
                 ],

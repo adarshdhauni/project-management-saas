@@ -1,4 +1,4 @@
-import React, {
+import {
   lazy,
   Suspense,
   useCallback,
@@ -60,7 +60,9 @@ const ProjectsPage = () => {
         ? "all"
         : "active";
 
-  const [search, setSearch] = useState(searchParam);
+  const [searchDraft, setSearchDraft] = useState({ source: searchParam, value: searchParam });
+  const search = searchDraft.source === searchParam ? searchDraft.value : searchParam;
+  const setSearch = (value) => setSearchDraft({ source: searchParam, value });
   const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -101,9 +103,6 @@ const ProjectsPage = () => {
   const canManageProjects =
     currentUserRole === "owner" || currentUserRole === "admin";
 
-  useEffect(() => {
-    setSearch(searchParam);
-  }, [searchParam]);
 
   useEffect(() => {
     if (pageParam === null || isValidPage) return;
@@ -164,6 +163,7 @@ const ProjectsPage = () => {
     try {
       await refetch().unwrap();
     } catch {
+      // The query exposes its error state to the view.
     } finally {
       setIsRetryingProjects(false);
     }

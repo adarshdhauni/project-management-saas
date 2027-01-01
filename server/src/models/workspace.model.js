@@ -34,6 +34,7 @@ const workspaceSchema = new mongoose.Schema(
       default: "private",
       required: true,
     },
+    mutationRevision: { type: Number, default: 0, select: false },
   },
   {
     timestamps: true,

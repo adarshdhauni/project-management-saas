@@ -1,5 +1,5 @@
 import { Camera, Save, Trash2 } from "lucide-react";
-import React, { useRef } from "react";
+import { useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import WorkspaceIcon from "@/features/workspace/components/WorkspaceIcon";
 import { useUpdateWorkspaceMutation } from "@/features/workspace/workspaceApi";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
+import { toast } from "@/utils/toast";
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];

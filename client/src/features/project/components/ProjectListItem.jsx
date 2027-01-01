@@ -6,6 +6,7 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
+import { createElement } from "react";
 import { memo } from "react";
 import { Link } from "react-router-dom";
 
@@ -47,7 +48,7 @@ const ProjectListItem = ({
                 project.color,
               )}`}
             >
-              <Icon className="size-4" />
+              {createElement(Icon, { className: "size-4" })}
             </div>
 
             <div className="min-w-0">

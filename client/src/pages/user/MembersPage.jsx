@@ -43,7 +43,9 @@ const MembersPage = () => {
     Number(pageParam) > 0;
   const page = isValidPage ? Number(pageParam) : 1;
 
-  const [search, setSearch] = useState(searchParam);
+  const [searchDraft, setSearchDraft] = useState({ source: searchParam, value: searchParam });
+  const search = searchDraft.source === searchParam ? searchDraft.value : searchParam;
+  const setSearch = (value) => setSearchDraft({ source: searchParam, value });
   const [selectedMember, setSelectedMember] = useState(null);
 
   const [isRetrying, setIsRetrying] = useState(false);
@@ -71,9 +73,6 @@ const MembersPage = () => {
   const pagination = data?.data?.pagination;
   const currentUserRole = data?.data?.currentUserRole;
 
-  useEffect(() => {
-    setSearch(searchParam);
-  }, [searchParam]);
 
   useEffect(() => {
     if (pageParam === null || isValidPage) return;
@@ -177,6 +176,7 @@ const MembersPage = () => {
     try {
       await refetch().unwrap();
     } catch {
+      // The query exposes its error state to the view.
     } finally {
       setIsRetrying(false);
     }

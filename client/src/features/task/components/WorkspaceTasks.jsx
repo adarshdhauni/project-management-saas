@@ -4,10 +4,10 @@ import { memo, useState } from "react";
 import ErrorState from "@/components/feedback/error/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "@/components/ui/toast";
 import WorkspaceTaskFilters from "@/features/task/components/WorkspaceTaskFilters";
 import WorkspaceTaskRow from "@/features/task/components/WorkspaceTaskRow";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
+import { toast } from "@/utils/toast";
 
 const WorkspaceTasks = ({
   workspaceId,

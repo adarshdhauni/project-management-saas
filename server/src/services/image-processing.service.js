@@ -14,7 +14,7 @@ const processSquareImage = async (fileBuffer) => {
     throw new ApiError(400, "Please upload an image.");
   }
 
-  const detectedType = await fileTypeFromBuffer(fileBuffer);
+  const detectedType = await fileTypeFromBuffer(fileBuffer).catch(() => null);
 
   if (!detectedType || !allowedMimeTypes.has(detectedType.mime)) {
     throw new ApiError(

@@ -6,7 +6,6 @@ import ErrorState from "@/components/feedback/error/ErrorState";
 import NotificationItemSkeleton from "@/components/feedback/loading/NotificationItemSkeleton";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { toast } from "@/components/ui/toast";
 import NotificationList from "@/features/notification/components/NotificationList";
 import NotificationPagination from "@/features/notification/components/NotificationPagination";
 import {
@@ -16,6 +15,7 @@ import {
 } from "@/features/notification/notificationApi";
 import { useNotificationActions } from "@/hooks/useNotificationActions";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
+import { toast } from "@/utils/toast";
 
 const Notifications = () => {
   const [searchParams, setSearchParams] = useSearchParams();

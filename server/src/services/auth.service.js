@@ -12,7 +12,7 @@ import { hashToken } from "../utils/hash-refresh-token.utils.js";
 const generateTokens = async (user) => {
   const sessionId = new mongoose.Types.ObjectId();
 
-  const accessToken = user.generateAccessToken();
+  const accessToken = user.generateAccessToken(sessionId);
   const refreshToken = user.generateRefreshToken(sessionId);
 
   const decodedToken = jwt.decode(refreshToken);
@@ -98,7 +98,7 @@ const refreshAccessToken = async (incomingRefreshToken) => {
     throw new ApiError(401, "Invalid refresh token.");
   }
 
-  const accessToken = user.generateAccessToken();
+  const accessToken = user.generateAccessToken(decoded.sid);
   const refreshToken = user.generateRefreshToken(decoded.sid);
 
   const decodedNewToken = jwt.decode(refreshToken);
@@ -151,7 +151,7 @@ const logout = async (incomingRefreshToken) => {
     return;
   }
 
-  await sessionRepository.revokeSession(decoded.sid, decoded.sub);
+  await sessionRepository.revokeSession(decoded.sid, decoded.sub, hashToken(incomingRefreshToken));
 };
 
 const forgotPassword = async (userData) => {
@@ -178,10 +178,12 @@ const forgotPassword = async (userData) => {
 
   const resetUrl = `${env.CLIENT_URL}/auth/reset-password/${resetToken}`;
 
-  await emailService.sendPasswordResetEmail({
-    email: user.email,
-    resetUrl,
-  });
+  try {
+    await emailService.sendPasswordResetEmail({ email: user.email, resetUrl });
+  } catch {
+    // Keep the response identical for existing and unknown accounts.
+    console.error("Password reset email delivery failed.");
+  }
 };
 
 const resetPassword = async (userData) => {
@@ -208,6 +210,8 @@ const resetPassword = async (userData) => {
       user.passwordResetExpires = undefined;
 
       await user.save({ session: mongoSession });
+      await userRepository.clearPasswordReset(user._id, { session: mongoSession });
+      await userRepository.clearPendingEmail(user._id, { session: mongoSession });
 
       await sessionRepository.revokeAllUserSessions(user._id, {
         session: mongoSession,

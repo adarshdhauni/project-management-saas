@@ -64,6 +64,31 @@ const findUserByIdWithPassword = (id, options = {}) => {
   return User.findById(id, null, options).select("+password");
 };
 
+const setPendingEmail = (id, data) => User.findByIdAndUpdate(id, { $set: data });
+
+const confirmPendingEmail = async (hash, options = {}) => {
+  const filter = { emailVerificationHash: hash, emailVerificationExpires: { $gt: new Date() } };
+  const pending = await User.findOne(filter, null, options).select("+pendingEmail");
+  if (!pending?.pendingEmail) return null;
+  return User.findOneAndUpdate(
+    { ...filter, _id: pending._id },
+    { $set: { email: pending.pendingEmail }, $unset: { pendingEmail: 1, emailVerificationHash: 1, emailVerificationExpires: 1 } },
+    { ...options, returnDocument: "after" },
+  );
+};
+
+const clearPendingEmail = (id, options = {}) => User.updateOne(
+  { _id: id },
+  { $unset: { pendingEmail: 1, emailVerificationHash: 1, emailVerificationExpires: 1 } },
+  options,
+);
+
+const clearPasswordReset = (id, options = {}) => User.updateOne(
+  { _id: id },
+  { $unset: { passwordResetToken: 1, passwordResetExpires: 1 } },
+  options,
+);
+
 const userRepository = {
   findUserByEmail,
   findUserByEmailWithPassword,
@@ -73,6 +98,10 @@ const userRepository = {
   updatePasswordResetToken,
   findUserByPasswordResetToken,
   findUserByIdWithPassword,
+  setPendingEmail,
+  confirmPendingEmail,
+  clearPendingEmail,
+  clearPasswordReset,
 };
 
 export default userRepository;

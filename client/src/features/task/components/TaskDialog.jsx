@@ -1,5 +1,5 @@
 import { Pencil, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,13 +11,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
-import { toast } from "@/components/ui/toast";
 import {
   useCreateTaskMutation,
   useUpdateTaskMutation,
 } from "@/features/task/taskApi";
 import { useGetWorkspaceMembersQuery } from "@/features/workspace/workspaceApi";
+import focusField from "@/utils/focus-field.utils";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
+import { toast } from "@/utils/toast";
 
 import TaskFormFields from "./TaskFormFields";
 
@@ -30,7 +31,7 @@ const EMPTY_FORM = {
   dueDate: "",
 };
 
-const TaskDialog = ({
+const TaskDialogContent = ({
   open,
   onOpenChange,
   projectId,
@@ -40,7 +41,7 @@ const TaskDialog = ({
 }) => {
   const isEditMode = Boolean(task);
 
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [form, setForm] = useState(() => task ? ({ title: task.title ?? "", description: task.description ?? "", status: task.status ?? "", priority: task.priority ?? "", assignee: task.assignee?._id ?? task.assignee ?? "", dueDate: task.dueDate ? new Date(task.dueDate).toISOString().slice(0, 10) : "" }) : EMPTY_FORM);
 
   const [createTask, { isLoading: isCreating }] = useCreateTaskMutation();
 
@@ -78,27 +79,6 @@ const TaskDialog = ({
 
   const members = membersData?.data?.members ?? [];
 
-  useEffect(() => {
-    if (!open) {
-      setForm(EMPTY_FORM);
-      return;
-    }
-
-    if (task) {
-      setForm({
-        title: task.title ?? "",
-        description: task.description ?? "",
-        status: task.status ?? "",
-        priority: task.priority ?? "",
-        assignee: task.assignee?._id ?? task.assignee ?? "",
-        dueDate: task.dueDate
-          ? new Date(task.dueDate).toISOString().slice(0, 10)
-          : "",
-      });
-    } else {
-      setForm(EMPTY_FORM);
-    }
-  }, [open, task]);
 
   const validateForm = () => {
     if (!trimmedTitle) {
@@ -135,11 +115,11 @@ const TaskDialog = ({
 
     const taskData = {
       title: trimmedTitle,
-      description: form.description.trim() || undefined,
+      description: form.description.trim() || (isEditMode ? "" : undefined),
       status: form.status || undefined,
       priority: form.priority || undefined,
-      assignee: form.assignee || undefined,
-      dueDate: form.dueDate || undefined,
+      assignee: form.assignee || (isEditMode ? null : undefined),
+      dueDate: form.dueDate || (isEditMode ? null : undefined),
     };
 
     try {
@@ -179,7 +159,6 @@ const TaskDialog = ({
         }
       }
     } catch (error) {
-      console.log(error)
       toast.add({
         type: "error",
         title: isEditMode ? "Failed to update task" : "Failed to create task",
@@ -255,5 +234,7 @@ const TaskDialog = ({
     </Dialog>
   );
 };
+
+const TaskDialog = (props) => <TaskDialogContent key={props.open + ':' + (props.task?._id ?? '')} {...props} />;
 
 export default TaskDialog;

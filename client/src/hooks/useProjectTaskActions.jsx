@@ -7,6 +7,7 @@ const useProjectTaskActions = ({
   refetchProject,
   fetchProjectTasks,
   requestGeneration,
+  advanceGeneration,
   statusParam,
   priorityParam,
   assigneeParam,
@@ -26,7 +27,7 @@ const useProjectTaskActions = ({
 
       const requestId =
         generation ??
-        (replace ? ++requestGeneration.current : requestGeneration.current);
+        (replace ? advanceGeneration() : requestGeneration.current);
 
       try {
         const result = await fetchProjectTasks({
@@ -78,6 +79,7 @@ const useProjectTaskActions = ({
       projectId,
       fetchProjectTasks,
       requestGeneration,
+      advanceGeneration,
       statusParam,
       priorityParam,
       assigneeParam,
@@ -94,7 +96,7 @@ const useProjectTaskActions = ({
   const handleProjectRetry = useCallback(async () => {
     if (!projectId) return;
 
-    const generation = ++requestGeneration.current;
+    const generation = advanceGeneration();
 
     setIsRetryingProject(true);
 
@@ -105,6 +107,7 @@ const useProjectTaskActions = ({
 
       await loadTasks(1, true, generation);
     } catch {
+      // The query exposes its error state to the view.
     } finally {
       if (generation === requestGeneration.current) {
         setIsRetryingProject(false);
@@ -114,6 +117,7 @@ const useProjectTaskActions = ({
     projectId,
     refetchProject,
     requestGeneration,
+    advanceGeneration,
     loadTasks,
     setIsRetryingProject,
   ]);
@@ -121,7 +125,7 @@ const useProjectTaskActions = ({
   const handleTasksRetry = useCallback(async () => {
     if (!projectId) return;
 
-    const generation = ++requestGeneration.current;
+    const generation = advanceGeneration();
 
     setIsRetryingTasks(true);
 
@@ -139,6 +143,7 @@ const useProjectTaskActions = ({
   }, [
     projectId,
     requestGeneration,
+    advanceGeneration,
     loadTasks,
     setTasksLoadError,
     setIsRetryingTasks,

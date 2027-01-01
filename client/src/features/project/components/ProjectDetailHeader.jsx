@@ -6,7 +6,7 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
-import React from "react";
+import { createElement } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -48,7 +48,7 @@ const ProjectDetailHeader = ({
               project?.color,
             )}`}
           >
-            <ProjectIcon className="size-6" />
+            {createElement(ProjectIcon, { className: "size-6" })}
           </div>
 
           <div className="min-w-0">

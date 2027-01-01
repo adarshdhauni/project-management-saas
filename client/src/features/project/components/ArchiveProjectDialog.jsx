@@ -1,5 +1,4 @@
 import { Archive } from "lucide-react";
-import React from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,9 +10,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
-import { toast } from "@/components/ui/toast";
 import { useArchiveProjectMutation } from "@/features/project/projectApi";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
+import { toast } from "@/utils/toast";
 
 const ArchiveProjectDialog = ({
   isArchiveDialogOpen,

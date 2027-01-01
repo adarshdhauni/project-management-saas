@@ -4,6 +4,10 @@ const createSession = (sessionData) => {
   return Session.create(sessionData);
 };
 
+const findActiveSession = (sessionId, userId) => Session.exists({
+  _id: sessionId, user: userId, revokedAt: null, expiresAt: { $gt: new Date() },
+});
+
 const rotateSession = async ({
   sessionId,
   userId,
@@ -26,15 +30,16 @@ const rotateSession = async ({
         lastUsedAt: new Date(),
       },
     },
-    { new: true },
+    { returnDocument: "after" },
   );
 };
 
-const revokeSession = async (sessionId, userId) => {
+const revokeSession = async (sessionId, userId, refreshTokenHash) => {
   return Session.findOneAndUpdate(
     {
       _id: sessionId,
       user: userId,
+      refreshTokenHash,
       revokedAt: null,
     },
     {
@@ -42,7 +47,7 @@ const revokeSession = async (sessionId, userId) => {
         revokedAt: new Date(),
       },
     },
-    { new: true },
+    { returnDocument: "after" },
   );
 };
 
@@ -62,6 +67,7 @@ const revokeAllUserSessions = async (userId, options = {}) => {
 };
 
 const sessionRepository = {
+  findActiveSession,
   createSession,
   rotateSession,
   revokeSession,

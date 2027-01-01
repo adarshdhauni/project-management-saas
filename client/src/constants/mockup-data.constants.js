@@ -1,9 +1,7 @@
 import {
   CheckSquare,
   FolderKanban,
-  Globe,
   LayoutDashboard,
-  Settings,
   ShoppingBag,
   Smartphone,
   Users,

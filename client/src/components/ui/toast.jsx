@@ -7,12 +7,10 @@ import {
   TriangleAlertIcon,
   XIcon,
 } from "lucide-react";
-import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-
-const toast = ToastPrimitive.createToastManager();
+import { toast } from "@/utils/toast";
 
 function ToastProvider({ ...props }) {
   return <ToastPrimitive.Provider {...props} />;
@@ -200,13 +198,9 @@ function Toaster({ children, toastManager = toast, ...props }) {
   );
 }
 
-const createToastManager = ToastPrimitive.createToastManager;
-const useToastManager = ToastPrimitive.useToastManager;
 
 export {
-  createToastManager,
   Toast,
-  toast,
   ToastAction,
   ToastClose,
   ToastContent,
@@ -216,5 +210,4 @@ export {
   ToastProvider,
   ToastTitle,
   ToastViewport,
-  useToastManager,
 };

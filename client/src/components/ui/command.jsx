@@ -1,7 +1,6 @@
 import { Command as CommandPrimitive } from "cmdk"
 import { cn } from "cn"
 import { CheckIcon,SearchIcon } from "lucide-react"
-import * as React from "react"
 
 import {
   Dialog,

@@ -1,112 +1,53 @@
 import mongoose from "mongoose";
 
 import commentRepository from "../repositories/comment.repository.js";
+import notificationRepository from "../repositories/notification.repository.js";
 import projectRepository from "../repositories/project.repository.js";
 import taskRepository from "../repositories/task.repository.js";
 import userRepository from "../repositories/user.repository.js";
 import workspaceRepository from "../repositories/workspace.repository.js";
 import workspaceMemberRepository from "../repositories/workspace-member.repository.js";
 import ApiError from "../utils/api-error.utils.js";
+import { withTaskMutation } from "../utils/with-task-mutation.utils.js";
 import activityService from "./activity.service.js";
 import notificationService from "./notification.services.js";
 
 const createTask = async (userId, projectId, taskData) => {
-  const project = await projectRepository.findById(projectId);
-
-  if (!project) {
-    throw new ApiError(404, "Project not found.");
-  }
-
-  if (project.archivedAt) {
-    throw new ApiError(403, "Cannot create tasks in an archived project.");
-  }
-
-  const membership = await workspaceMemberRepository.findByWorkspaceAndUser(
-    project.workspace,
-    userId,
-  );
-
-  if (!membership) {
-    throw new ApiError(403, "You do not have access to this workspace.");
-  }
-
-  if (taskData.assignee) {
-    const assigneeMembership =
-      await workspaceMemberRepository.findByWorkspaceAndUser(
-        project.workspace,
-        taskData.assignee,
-      );
-
-    if (!assigneeMembership) {
-      throw new ApiError(400, "Assignee must be a member of the workspace.");
-    }
-  }
-
   const session = await mongoose.startSession();
-
   try {
-    session.startTransaction();
-
-    const lastTask = await taskRepository.findLastByProject(projectId, null, {
-      session,
+    return await session.withTransaction(async () => {
+      const project = await projectRepository.findById(projectId, { session });
+      if (!project) throw new ApiError(404, "Project not found.");
+      if (project.archivedAt) throw new ApiError(403, "Cannot create tasks in an archived project.");
+      if (!(await projectRepository.lockTaskOrder(projectId, { session }))) {
+        throw new ApiError(403, "Project is missing or archived.");
+      }
+      const membership = await workspaceMemberRepository.findByWorkspaceAndUser(project.workspace, userId, { session });
+      if (!membership) throw new ApiError(403, "You do not have access to this workspace.");
+      if (taskData.assignee && !(await workspaceMemberRepository.findByWorkspaceAndUser(
+        project.workspace, taskData.assignee, { session },
+      ))) {
+        throw new ApiError(400, "Assignee must be a member of the workspace.");
+      }
+      const lastTask = await taskRepository.findLastByProject(projectId, null, { session });
+      const task = await taskRepository.create({
+        ...taskData, project: projectId, createdBy: userId,
+        position: lastTask ? lastTask.position + 1000 : 1000,
+      }, { session });
+      await activityService.createActivity({
+        workspaceId: project.workspace, userId, action: "task.created",
+        entityType: "Task", entityId: task._id,
+        metadata: { title: task.title, projectId: project._id, taskId: task._id },
+      }, { session });
+      if (taskData.assignee && String(taskData.assignee) !== String(userId)) {
+        await notificationService.createNotification({
+          recipient: taskData.assignee, actor: userId, workspace: project.workspace,
+          type: "task.assigned", entityType: "Task", entityId: task._id,
+          metadata: { taskTitle: task.title, projectId: project._id },
+        }, { session });
+      }
+      return task;
     });
-
-    const position = lastTask ? lastTask.position + 1000 : 1000;
-
-    const task = await taskRepository.create(
-      {
-        ...taskData,
-        project: projectId,
-        createdBy: userId,
-        position,
-      },
-      { session },
-    );
-
-    await activityService.createActivity(
-      {
-        workspaceId: project.workspace,
-        userId,
-        action: "task.created",
-        entityType: "Task",
-        entityId: task._id,
-        metadata: {
-          title: task.title,
-          projectId: project._id,
-          taskId: task._id,
-        },
-      },
-      { session },
-    );
-
-    if (
-      taskData.assignee &&
-      taskData.assignee.toString() !== userId.toString()
-    ) {
-      await notificationService.createNotification(
-        {
-          recipient: taskData.assignee,
-          actor: userId,
-          workspace: project.workspace,
-          type: "task.assigned",
-          entityType: "Task",
-          entityId: task._id,
-          metadata: {
-            taskTitle: task.title,
-            projectId: project._id,
-          },
-        },
-        { session },
-      );
-    }
-
-    await session.commitTransaction();
-
-    return task;
-  } catch (error) {
-    await session.abortTransaction();
-
-    throw error;
   } finally {
     await session.endSession();
   }
@@ -158,365 +99,114 @@ const getTaskById = async (userId, taskId) => {
   return task;
 };
 
-const updateTask = async (userId, taskId, taskData) => {
-  const task = await taskRepository.findById(taskId);
-
-  if (!task) {
-    throw new ApiError(404, "Task not found.");
-  }
-
-  const project = await projectRepository.findById(task.project);
-
-  if (!project) {
-    throw new ApiError(404, "Project not found.");
-  }
-
-  if (project.archivedAt) {
-    throw new ApiError(403, "Cannot update tasks in an archived project.");
-  }
-
-  const workspace = await workspaceRepository.findById(project.workspace);
-
-  if (!workspace) {
-    throw new ApiError(404, "Workspace not found.");
-  }
-
-  const membership = await workspaceMemberRepository.findByWorkspaceAndUser(
-    project.workspace,
-    userId,
-  );
-
-  if (!membership) {
-    throw new ApiError(403, "You do not have access to this workspace.");
-  }
-
-  if (taskData.assignee !== undefined && taskData.assignee !== null) {
-    const assigneeMembership =
-      await workspaceMemberRepository.findByWorkspaceAndUser(
-        project.workspace,
-        taskData.assignee,
-      );
-
-    if (!assigneeMembership) {
+const updateTask = (userId, taskId, taskData) =>
+  withTaskMutation(userId, taskId, async ({ task, project, session }) => {
+    const workspace = await workspaceRepository.findById(project.workspace, { session });
+    if (!workspace) throw new ApiError(404, "Workspace not found.");
+    if (taskData.assignee && !(await workspaceMemberRepository.findByWorkspaceAndUser(project.workspace, taskData.assignee, { session }))) {
       throw new ApiError(400, "Assignee must be a member of the workspace.");
     }
-  }
-
-  const changes = {};
-
-  for (const [key, value] of Object.entries(taskData)) {
-    if (value === undefined) continue;
-
-    if (task[key]?.toString() !== value?.toString()) {
-      changes[key] = {
-        from: task[key],
-        to: value,
-      };
+    const changes = {};
+    for (const [key, value] of Object.entries(taskData)) {
+      if (value !== undefined && task[key]?.toString() !== value?.toString()) changes[key] = { from: task[key], to: value };
     }
-  }
-
-  if (Object.keys(changes).length === 0) {
-    throw new ApiError(400, "No changes provided.");
-  }
-
-  const session = await mongoose.startSession();
-
-  try {
-    session.startTransaction();
-
-    const updatedTask = await taskRepository.updateById(taskId, taskData, {
-      session,
-    });
-
-    if (!updatedTask) {
-      throw new ApiError(404, "Task not found.");
-    }
-
+    if (!Object.keys(changes).length) throw new ApiError(400, "No changes provided.");
+    const updated = await taskRepository.updateById(taskId, taskData, { session });
+    if (!updated) throw new ApiError(404, "Task not found.");
     if (changes.status) {
-      await activityService.createActivity(
-        {
-          workspaceId: project.workspace,
-          userId,
-          action: "task.status_changed",
-          entityType: "Task",
-          entityId: task._id,
-          metadata: {
-            projectId: project._id,
-            taskId: task._id,
-            from: changes.status.from,
-            to: changes.status.to,
-          },
-        },
-        { session },
-      );
+      await activityService.createActivity({
+        workspaceId: project.workspace, userId, action: "task.status_changed", entityType: "Task", entityId: taskId,
+        metadata: { projectId: project._id, taskId, from: changes.status.from, to: changes.status.to },
+      }, { session });
     }
-
     if (changes.assignee) {
-      const previousAssignee = changes.assignee.from
-        ? await userRepository.findUserById(changes.assignee.from)
-        : null;
-
-      const newAssignee = changes.assignee.to
-        ? await userRepository.findUserById(changes.assignee.to)
-        : null;
-
-      await activityService.createActivity(
-        {
-          workspaceId: project.workspace,
-          userId,
-          action: "task.assigned",
-          entityType: "Task",
-          entityId: task._id,
-          metadata: {
-            projectId: project._id,
-            taskId: task._id,
-            from: previousAssignee?.name ?? null,
-            to: newAssignee?.name ?? null,
-          },
-        },
-        { session },
-      );
-
-      if (
-        taskData.assignee &&
-        taskData.assignee.toString() !== userId.toString()
-      ) {
-        await notificationService.createNotification(
-          {
-            recipient: taskData.assignee,
-            actor: userId,
-            workspace: project.workspace,
-            type: "task.assigned",
-            entityType: "Task",
-            entityId: task._id,
-            metadata: {
-              workspaceName: workspace.name,
-              taskTitle: task.title,
-              projectId: project._id,
-            },
-          },
-          { session },
-        );
+      const previous = changes.assignee.from ? await userRepository.findUserById(changes.assignee.from, { session }) : null;
+      const next = changes.assignee.to ? await userRepository.findUserById(changes.assignee.to, { session }) : null;
+      await activityService.createActivity({
+        workspaceId: project.workspace, userId, action: "task.assigned", entityType: "Task", entityId: taskId,
+        metadata: { projectId: project._id, taskId, from: previous?.name ?? null, to: next?.name ?? null },
+      }, { session });
+      if (taskData.assignee && String(taskData.assignee) !== String(userId)) {
+        await notificationService.createNotification({
+          recipient: taskData.assignee, actor: userId, workspace: project.workspace, type: "task.assigned",
+          entityType: "Task", entityId: taskId, metadata: { workspaceName: workspace.name, taskTitle: task.title, projectId: project._id },
+        }, { session });
       }
     }
-
-    const otherChanges = { ...changes };
-
-    delete otherChanges.status;
-    delete otherChanges.assignee;
-
-    if (Object.keys(otherChanges).length > 0) {
-      await activityService.createActivity(
-        {
-          workspaceId: project.workspace,
-          userId,
-          action: "task.updated",
-          entityType: "Task",
-          entityId: task._id,
-          metadata: {
-            projectId: project._id,
-            taskId: task._id,
-            changes: otherChanges,
-          },
-        },
-        { session },
-      );
+    const other = { ...changes };
+    delete other.status;
+    delete other.assignee;
+    if (Object.keys(other).length) {
+      await activityService.createActivity({
+        workspaceId: project.workspace, userId, action: "task.updated", entityType: "Task", entityId: taskId,
+        metadata: { projectId: project._id, taskId, changes: other },
+      }, { session });
     }
+    return updated;
+  });
 
-    await session.commitTransaction();
-
-    return updatedTask;
-  } catch (error) {
-    await session.abortTransaction();
-
-    throw error;
-  } finally {
-    await session.endSession();
-  }
-};
-
-const deleteTask = async (userId, taskId) => {
-  const task = await taskRepository.findById(taskId);
-
-  if (!task) {
-    throw new ApiError(404, "Task not found.");
-  }
-
-  const project = await projectRepository.findById(task.project);
-
-  if (!project) {
-    throw new ApiError(404, "Project not found.");
-  }
-
-  if (project.archivedAt) {
-    throw new ApiError(403, "Cannot delete tasks in an archived project.");
-  }
-
-  const membership = await workspaceMemberRepository.findByWorkspaceAndUser(
-    project.workspace,
-    userId,
-  );
-
-  if (!membership) {
-    throw new ApiError(403, "You do not have access to this workspace.");
-  }
-
-  const session = await mongoose.startSession();
-
-  try {
-    session.startTransaction();
-
-    const deletedTask = await taskRepository.deleteById(taskId, { session });
-
-    if (!deletedTask) {
-      throw new ApiError(404, "Task not found.");
-    }
-
+const deleteTask = (userId, taskId) =>
+  withTaskMutation(userId, taskId, async ({ task, project, session }) => {
+    await taskRepository.deleteById(taskId, { session });
     await commentRepository.deleteByTaskIds([taskId], { session });
-
-    await activityService.createActivity(
-      {
-        workspaceId: project.workspace,
-        userId,
-        action: "task.deleted",
-        entityType: "Task",
-        entityId: task._id,
-        metadata: {
-          title: task.title,
-          projectId: project._id,
-          taskId: task._id,
-        },
-      },
-      { session },
-    );
-
-    await session.commitTransaction();
-
-    return;
-  } catch (error) {
-    if (session.inTransaction()) {
-      await session.abortTransaction();
-    }
-
-    throw error;
-  } finally {
-    await session.endSession();
-  }
-};
+    await notificationRepository.deleteByTask(project.workspace, taskId, { session });
+    await activityService.createActivity({
+      workspaceId: project.workspace, userId, action: "task.deleted", entityType: "Task", entityId: taskId,
+      metadata: { title: task.title, projectId: project._id, taskId },
+    }, { session });
+  });
 
 const moveTask = async (userId, taskId, beforeTaskId = null) => {
-  const task = await taskRepository.findById(taskId);
-
-  if (!task) {
-    throw new ApiError(404, "Task not found.");
-  }
-
-  const project = await projectRepository.findById(task.project);
-
-  if (!project) {
-    throw new ApiError(404, "Project not found.");
-  }
-
-  if (project.archivedAt) {
-    throw new ApiError(403, "Cannot move tasks in an archived project.");
-  }
-
-  const membership = await workspaceMemberRepository.findByWorkspaceAndUser(
-    project.workspace,
-    userId,
-  );
-
-  if (!membership) {
-    throw new ApiError(403, "You do not have access to this workspace.");
-  }
-
-  if (beforeTaskId === taskId) {
-    throw new ApiError(400, "A task cannot be moved before itself.");
-  }
-
-  let newPosition;
-
-  if (beforeTaskId) {
-    const beforeTask = await taskRepository.findById(beforeTaskId);
-
-    if (!beforeTask) {
-      throw new ApiError(404, "Target task not found.");
-    }
-
-    if (!beforeTask.project.equals(task.project)) {
-      throw new ApiError(
-        400,
-        "Target task does not belong to the same project.",
-      );
-    }
-
-    const previousTask = await taskRepository.findPreviousByProjectAndPosition(
-      task.project,
-      beforeTask.position,
-      taskId,
-    );
-
-    if (!previousTask) {
-      newPosition = beforeTask.position / 2;
-    } else {
-      newPosition = (previousTask.position + beforeTask.position) / 2;
-    }
-  } else {
-    const lastTask = await taskRepository.findLastByProject(
-      task.project,
-      taskId,
-    );
-
-    newPosition = lastTask ? lastTask.position + 1000 : 1000;
-  }
-
-  if (newPosition === task.position) {
-    throw new ApiError(400, "Task is already in this position.");
-  }
-
   const session = await mongoose.startSession();
-
   try {
-    session.startTransaction();
+    return await session.withTransaction(async () => {
+      const task = await taskRepository.findById(taskId, { session });
+      if (!task) throw new ApiError(404, "Task not found.");
+      const project = await projectRepository.lockTaskOrder(task.project, { session });
+      if (!project) throw new ApiError(403, "Project is missing or archived.");
+      const membership = await workspaceMemberRepository.findByWorkspaceAndUser(
+        project.workspace, userId, { session },
+      );
+      if (!membership) throw new ApiError(403, "You do not have access to this workspace.");
+      if (beforeTaskId && String(beforeTaskId) === String(taskId)) {
+        throw new ApiError(400, "A task cannot be moved before itself.");
+      }
 
-    const updatedTask = await taskRepository.updateById(
-      taskId,
-      {
-        position: newPosition,
-      },
-      { session },
-    );
+      const ordered = await taskRepository.orderedPositions(task.project, { session });
+      const others = ordered.filter((item) => String(item._id) !== String(taskId));
+      const index = beforeTaskId
+        ? others.findIndex((item) => String(item._id) === String(beforeTaskId))
+        : others.length;
+      if (index < 0) throw new ApiError(400, "Target task does not belong to this project.");
 
-    if (!updatedTask) {
-      throw new ApiError(404, "Task not found.");
-    }
+      const oldIndex = ordered.findIndex((item) => String(item._id) === String(taskId));
+      if (oldIndex === index) throw new ApiError(400, "Task is already in this position.");
 
-    await activityService.createActivity(
-      {
-        workspaceId: project.workspace,
-        userId,
-        action: "task.reordered",
-        entityType: "Task",
-        entityId: task._id,
-        metadata: {
-          projectId: project._id,
-          taskId: task._id,
-          title: task.title,
-          fromPosition: task.position,
-          toPosition: newPosition,
-          beforeTaskId,
-        },
-      },
-      { session },
-    );
+      const calculatePosition = () => {
+        const previous = others[index - 1]?.position;
+        const next = others[index]?.position;
+        if (next === undefined) return previous === undefined ? 1000 : previous + 1000;
+        return previous === undefined ? next / 2 : (previous + next) / 2;
+      };
+      let position = calculatePosition();
+      const previous = others[index - 1]?.position ?? 0;
+      const next = others[index]?.position ?? Infinity;
+      if (!Number.isFinite(position) || position - previous < 0.000001 || next - position < 0.000001 ||
+          ordered.some((item, i) => i > 0 && item.position <= ordered[i - 1].position)) {
+        await taskRepository.normalizePositions(ordered, { session });
+        ordered.forEach((item, i) => { item.position = (i + 1) * 1000; });
+        position = calculatePosition();
+      }
 
-    await session.commitTransaction();
-
-    return updatedTask;
-  } catch (error) {
-    await session.abortTransaction();
-
-    throw error;
+      const updated = await taskRepository.updateById(taskId, { position }, { session });
+      await activityService.createActivity({
+        workspaceId: project.workspace, userId, action: "task.reordered",
+        entityType: "Task", entityId: task._id,
+        metadata: { projectId: project._id, taskId: task._id, title: task.title,
+          fromPosition: task.position, toPosition: position, beforeTaskId },
+      }, { session });
+      return updated;
+    });
   } finally {
     await session.endSession();
   }

@@ -1,5 +1,5 @@
 import { LoaderCircle, Minus, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Cropper from "react-easy-crop";
 
 import { Button } from "@/components/ui/button";
@@ -26,30 +26,13 @@ const clampZoom = (value) => {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, numericValue));
 };
 
-const AvatarCropDialog = ({ open, onOpenChange, image, onConfirm }) => {
+const AvatarCropDialogContent = ({ open, onOpenChange, image, onConfirm }) => {
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(MIN_ZOOM);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (!open) {
-      setCrop({ x: 0, y: 0 });
-      setZoom(MIN_ZOOM);
-      setCroppedAreaPixels(null);
-      setIsSaving(false);
-      setError("");
-      return;
-    }
-
-    if (image) {
-      setCrop({ x: 0, y: 0 });
-      setZoom(MIN_ZOOM);
-      setCroppedAreaPixels(null);
-      setError("");
-    }
-  }, [open, image]);
 
   const handleZoomChange = (value) => {
     const nextZoom = Number(value);
@@ -234,5 +217,7 @@ const AvatarCropDialog = ({ open, onOpenChange, image, onConfirm }) => {
     </Dialog>
   );
 };
+
+const AvatarCropDialog = (props) => <AvatarCropDialogContent key={props.open + ':' + (props.image ?? '')} {...props} />;
 
 export default AvatarCropDialog;

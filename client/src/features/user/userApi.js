@@ -2,6 +2,13 @@ import { apiSlice } from "@/redux/api/apiSlice";
 
 const userApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
+    verifyEmail: builder.mutation({
+      query: (token) => ({
+        url: "/api/v1/users/verify-email",
+        method: "POST",
+        body: { token },
+      }),
+    }),
     updateUser: builder.mutation({
       query: (userData) => ({
         url: "/api/v1/users/me",
@@ -42,6 +49,7 @@ const userApi = apiSlice.injectEndpoints({
 });
 
 export const {
+  useVerifyEmailMutation,
   useUpdateUserMutation,
   useUploadAvatarMutation,
   useRemoveAvatarMutation,

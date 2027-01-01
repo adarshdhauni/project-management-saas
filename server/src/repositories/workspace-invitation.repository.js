@@ -1,5 +1,7 @@
 import WorkspaceInvitation from "../models/workspace-invitation.model.js";
 
+const deleteAllByWorkspace = (workspace, options) => WorkspaceInvitation.deleteMany({ workspace }, options);
+
 const create = async (invitationData, options = {}) => {
   const [invitation] = await WorkspaceInvitation.create(
     [invitationData],
@@ -48,7 +50,7 @@ const findAllByWorkspace = (workspaceId, options = {}) => {
 
 const updateById = (invitationId, updateData, options = {}) => {
   return WorkspaceInvitation.findByIdAndUpdate(invitationId, updateData, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
     ...options,
   });
@@ -81,7 +83,7 @@ const updatePendingById = (invitationId, updateData, options = {}) => {
     },
     updateData,
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
       ...options,
     },
@@ -97,7 +99,7 @@ const expireIfPendingAndExpired = (invitationId, options = {}) => {
     },
     { $set: { status: "expired" } },
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
       ...options,
     },
@@ -113,6 +115,7 @@ const findStatusesByIds = (invitationIds, options = {}) => {
 };
 
 const workspaceInvitationRepository = {
+  deleteAllByWorkspace,
   create,
   findById,
   findPendingByWorkspaceAndEmail,

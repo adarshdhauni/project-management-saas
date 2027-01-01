@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
 import WorkspaceMember from "../models/workspace-member.model.js";
+import { escapeRegex } from "../utils/escape-regex.utils.js";
 
 const create = async (memberData, options = {}) => {
   const [member] = await WorkspaceMember.create([memberData], options);
@@ -70,7 +71,7 @@ const findAllByWorkspace = async (workspaceId, filters = {}, options = {}) => {
   ];
 
   if (search.trim()) {
-    const searchRegex = new RegExp(search.trim(), "i");
+    const searchRegex = new RegExp(escapeRegex(search.trim()), "i");
 
     pipeline.push({
       $match: {
@@ -93,7 +94,7 @@ const findAllByWorkspace = async (workspaceId, filters = {}, options = {}) => {
     },
   );
 
-  const [result] = await WorkspaceMember.aggregate(pipeline);
+  const [result] = await WorkspaceMember.aggregate(pipeline).option(options);
 
   const members = result?.members ?? [];
   const total = result?.total?.[0]?.count ?? 0;
@@ -120,7 +121,7 @@ const findAllByUser = (userId, options = {}) => {
 
 const updateById = (memberId, updateData, options = {}) => {
   return WorkspaceMember.findByIdAndUpdate(memberId, updateData, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
     ...options,
   });

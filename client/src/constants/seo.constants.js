@@ -48,6 +48,13 @@ export const ROUTE_METADATA = {
 };
 
 export const getRouteMetadata = (pathname) => {
+  if (/^\/auth\/verify-email\/[^/]+$/.test(pathname)) {
+    return {
+      title: "Verify Email - Taskflow",
+      description: "Confirm the email address for your Taskflow account.",
+    };
+  }
+
   if (/^\/auth\/reset-password\/[^/]+$/.test(pathname)) {
     return {
       title: "Reset Password - Taskflow",

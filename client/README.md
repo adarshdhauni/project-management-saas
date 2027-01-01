@@ -1,16 +1,30 @@
-# React + Vite
+# Taskflow Client
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The client is the React and Vite single-page application for Taskflow. It uses React Router for navigation, Redux Toolkit for authentication state, and RTK Query for API requests and caching. Shared UI controls use Base UI primitives and Tailwind CSS.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Use Node.js 22.14.0 as pinned in the repository's `.nvmrc`. Install dependencies from this directory.
 
-## React Compiler
+```bash
+npm ci
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Start the server separately using the [root setup instructions](../README.md#-getting-started). Vite serves the client at http://localhost:5173 and proxies `/api` to http://localhost:5000 by default. To change the target, copy `.env.example` to `.env` and set `API_PROXY_TARGET`. Never place secrets in client configuration.
 
-## Expanding the ESLint configuration
+## Commands
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start Vite with the local API proxy |
+| `npm run build` | Build production assets in `dist/` |
+| `npm run preview` | Preview the build with the local API proxy |
+| `npm run lint` | Run ESLint |
+| `npm run lint:fix` | Apply available ESLint fixes |
+
+## Deployment
+
+`vercel.json` rewrites `/api/*` to the configured Render API URL and falls back to `index.html` for SPA routes. Verify the rewrite target and cookie behavior when changing deployment domains. See the [root README](../README.md#-deployment) for configuration and verification limitations.
+
+The [architecture document](../docs/ARCHITECTURE.md) describes request handling and authentication.

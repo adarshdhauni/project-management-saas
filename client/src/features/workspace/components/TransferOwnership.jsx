@@ -16,8 +16,8 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
-import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/utils/get-error-message.utils";
+import { toast } from "@/utils/toast";
 import getUserInitials from "@/utils/user-initials.utils";
 
 import {
@@ -26,7 +26,7 @@ import {
 } from "../workspaceApi";
 import DialogMembersPagination from "./DialogMembersPagination";
 
-const TransferOwnership = ({ open, onOpenChange, workspace }) => {
+const TransferOwnershipContent = ({ open, onOpenChange, workspace }) => {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -64,22 +64,11 @@ const TransferOwnership = ({ open, onOpenChange, workspace }) => {
     (member) => member._id === selectedMemberId,
   );
 
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      setDebouncedSearch(search.trim());
-    }, 400);
 
+  useEffect(() => {
+    const timeout = setTimeout(() => setDebouncedSearch(search.trim()), 400);
     return () => clearTimeout(timeout);
   }, [search]);
-
-  useEffect(() => {
-    if (!open) {
-      setSearch("");
-      setDebouncedSearch("");
-      setPage(1);
-      setSelectedMemberId(null);
-    }
-  }, [open]);
 
   useEffect(() => {
     memberListRef.current?.scrollTo({
@@ -93,6 +82,7 @@ const TransferOwnership = ({ open, onOpenChange, workspace }) => {
     try {
       await refetch().unwrap();
     } catch {
+      // The query exposes its error state to the view.
     } finally {
       setIsRetryingMembers(false);
     }
@@ -346,6 +336,13 @@ const TransferOwnership = ({ open, onOpenChange, workspace }) => {
                     pagination={pagination}
                     handlePreviousPage={handlePreviousPage}
                     handleNextPage={handleNextPage}
+                    handlePageChange={(event, nextPage) => {
+                      event.preventDefault();
+                      if (!isFetching) {
+                        setPage(nextPage);
+                        setSelectedMemberId(null);
+                      }
+                    }}
                     isFetching={isFetching}
                   />
                 )}
@@ -414,5 +411,7 @@ const TransferOwnership = ({ open, onOpenChange, workspace }) => {
     </Dialog>
   );
 };
+
+const TransferOwnership = (props) => <TransferOwnershipContent key={String(props.open)} {...props} />;
 
 export default TransferOwnership;

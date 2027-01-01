@@ -36,6 +36,7 @@ export const WorkspaceLayout = () => {
     try {
       await refetch().unwrap();
     } catch {
+      // The query exposes its error state to the view.
     } finally {
       setIsRetrying(false);
     }

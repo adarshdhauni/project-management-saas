@@ -19,7 +19,9 @@ const WorkspaceTasksPage = () => {
   const sortByParam = searchParams.get("sortBy") ?? "createdAt";
   const sortOrderParam = searchParams.get("sortOrder") ?? "desc";
 
-  const [search, setSearch] = useState(searchParam);
+  const [searchDraft, setSearchDraft] = useState({ source: searchParam, value: searchParam });
+  const search = searchDraft.source === searchParam ? searchDraft.value : searchParam;
+  const setSearch = (value) => setSearchDraft({ source: searchParam, value });
 
   const [tasks, setTasks] = useState([]);
   const [loadedPages, setLoadedPages] = useState(0);
@@ -43,9 +45,6 @@ const WorkspaceTasksPage = () => {
 
   const [fetchWorkspaceTasks] = useLazyGetWorkspaceTasksQuery();
 
-  useEffect(() => {
-    setSearch(searchParam);
-  }, [searchParam]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -74,8 +73,7 @@ const WorkspaceTasksPage = () => {
     if (!workspaceId) return;
 
     const generation = ++requestGeneration.current;
-    setIsRetryingTasks(false);
-
+    let cancelled = false;
     const run = async () => {
       setIsRefreshingTasks(true);
       setTasksLoadError(null);
@@ -94,22 +92,23 @@ const WorkspaceTasksPage = () => {
           sortOrder: sortOrderParam,
         }).unwrap();
 
-        if (generation !== requestGeneration.current) return;
+        if (cancelled || generation !== requestGeneration.current) return;
 
         setTasks(result?.data?.tasks ?? []);
         setLoadedPages(1);
         setHasMore(Boolean(result?.data?.pagination?.hasNextPage));
         setTasksLoadError(null);
       } catch (error) {
-        if (generation !== requestGeneration.current) return;
+        if (cancelled || generation !== requestGeneration.current) return;
 
         setTasks([]);
         setLoadedPages(0);
         setHasMore(false);
         setTasksLoadError(error);
       } finally {
-        if (generation === requestGeneration.current) {
+        if (!cancelled && generation === requestGeneration.current) {
           setIsRefreshingTasks(false);
+          setIsRetryingTasks(false);
         }
       }
     };
@@ -117,7 +116,7 @@ const WorkspaceTasksPage = () => {
     run();
 
     return () => {
-      requestGeneration.current++;
+      cancelled = true;
     };
   }, [
     workspaceId,

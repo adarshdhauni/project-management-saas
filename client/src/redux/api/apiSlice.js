@@ -14,6 +14,10 @@ const shouldRefreshToken = (args) => {
 const baseQuery = fetchBaseQuery({
   baseUrl: "/",
   credentials: "include",
+  prepareHeaders: (headers) => {
+    headers.set("X-Taskflow-Request", "1");
+    return headers;
+  },
 });
 
 const mutex = new Mutex();

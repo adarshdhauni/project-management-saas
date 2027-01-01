@@ -1,5 +1,5 @@
 import { ArrowLeft } from "lucide-react";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback,useEffect, useRef, useState } from "react";
 import {
   Link,
   useNavigate,
@@ -48,7 +48,9 @@ const ProjectDetailPage = () => {
   const sortByParam = searchParams.get("sortBy") ?? "position";
   const sortOrderParam = searchParams.get("sortOrder") ?? "asc";
 
-  const [search, setSearch] = useState(searchParam);
+  const [searchDraft, setSearchDraft] = useState({ source: searchParam, value: searchParam });
+  const search = searchDraft.source === searchParam ? searchDraft.value : searchParam;
+  const setSearch = (value) => setSearchDraft({ source: searchParam, value });
 
   const [tasks, setTasks] = useState([]);
   const [loadedPages, setLoadedPages] = useState(0);
@@ -67,6 +69,7 @@ const ProjectDetailPage = () => {
   const [isRetryingTasks, setIsRetryingTasks] = useState(false);
 
   const requestGeneration = useRef(0);
+  const advanceGeneration = useCallback(() => ++requestGeneration.current, []);
   const tasksRef = useRef(null);
   const previousFilters = useRef({
     searchParam,
@@ -113,9 +116,6 @@ const ProjectDetailPage = () => {
     navigate,
   ]);
 
-  useEffect(() => {
-    setSearch(searchParam);
-  }, [searchParam]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -144,9 +144,8 @@ const ProjectDetailPage = () => {
     if (!projectId) return;
 
     const generation = ++requestGeneration.current;
-    setIsRetryingProject(false);
-    setIsRetryingTasks(false);
 
+    let cancelled = false;
     const run = async () => {
       setIsRefreshingTasks(true);
       setTasksLoadError(null);
@@ -164,22 +163,24 @@ const ProjectDetailPage = () => {
           sortOrder: sortOrderParam,
         }).unwrap();
 
-        if (generation !== requestGeneration.current) return;
+        if (cancelled || generation !== requestGeneration.current) return;
 
         setTasks(result?.data?.tasks ?? []);
         setLoadedPages(1);
         setHasMore(Boolean(result?.data?.pagination?.hasNextPage));
         setTasksLoadError(null);
       } catch (error) {
-        if (generation !== requestGeneration.current) return;
+        if (cancelled || generation !== requestGeneration.current) return;
 
         setTasks([]);
         setLoadedPages(0);
         setHasMore(false);
         setTasksLoadError(error);
       } finally {
-        if (generation === requestGeneration.current) {
+        if (!cancelled && generation === requestGeneration.current) {
           setIsRefreshingTasks(false);
+          setIsRetryingProject(false);
+          setIsRetryingTasks(false);
         }
       }
     };
@@ -187,7 +188,7 @@ const ProjectDetailPage = () => {
     run();
 
     return () => {
-      requestGeneration.current++;
+      cancelled = true;
     };
   }, [
     projectId,
@@ -241,6 +242,7 @@ const ProjectDetailPage = () => {
       refetchProject,
       fetchProjectTasks,
       requestGeneration,
+      advanceGeneration,
       statusParam,
       priorityParam,
       assigneeParam,

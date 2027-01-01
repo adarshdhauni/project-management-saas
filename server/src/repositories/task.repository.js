@@ -1,5 +1,16 @@
 import Project from "../models/project.model.js";
 import Task from "../models/task.model.js";
+import { escapeRegex } from "../utils/escape-regex.utils.js";
+
+const orderedPositions = (projectId, options) =>
+  Task.find({ project: projectId }, "_id position", options).sort({ position: 1, _id: 1 }).lean();
+
+const normalizePositions = (tasks, options) => Task.bulkWrite(
+  tasks.map((task, index) => ({
+    updateOne: { filter: { _id: task._id }, update: { $set: { position: (index + 1) * 1000 } } },
+  })),
+  options,
+);
 
 const create = async (taskData, options = {}) => {
   const [task] = await Task.create([taskData], options);
@@ -45,13 +56,13 @@ const findAllByProject = async (projectId, filters = {}, options = {}) => {
     query.$or = [
       {
         title: {
-          $regex: search,
+            $regex: escapeRegex(search),
           $options: "i",
         },
       },
       {
         description: {
-          $regex: search,
+            $regex: escapeRegex(search),
           $options: "i",
         },
       },
@@ -126,7 +137,7 @@ const findIdsByProject = (projectId, options = {}) => {
 
 const updateById = (taskId, updateData, options = {}) => {
   return Task.findByIdAndUpdate(taskId, updateData, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
     ...options,
   });
@@ -207,8 +218,8 @@ const findAllByWorkspace = async (workspaceId, filters = {}, options = {}) => {
 
   if (search) {
     query.$or = [
-      { title: { $regex: search, $options: "i" } },
-      { description: { $regex: search, $options: "i" } },
+      { title: { $regex: escapeRegex(search), $options: "i" } },
+      { description: { $regex: escapeRegex(search), $options: "i" } },
     ];
   }
 
@@ -387,6 +398,8 @@ const deleteByProjectIds = (projectIds, options = {}) => {
 };
 
 const taskRepository = {
+  orderedPositions,
+  normalizePositions,
   create,
   findById,
   findAllByProject,

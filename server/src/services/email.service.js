@@ -3,7 +3,7 @@ import ApiError from "../utils/api-error.utils.js";
 
 const sendPasswordResetEmail = async ({ email, resetUrl }) => {
   try {
-    await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: "Project Management <onboarding@resend.dev>",
       to: email,
       subject: "Reset your password",
@@ -78,13 +78,23 @@ const sendPasswordResetEmail = async ({ email, resetUrl }) => {
     </div>
   `,
     });
-  } catch (error) {
+    if (error) throw error;
+  } catch {
     throw new ApiError(500, "Failed to send password reset email.");
   }
 };
 
 const emailService = {
   sendPasswordResetEmail,
+  sendEmailVerification: async ({ email, url }) => {
+    const { error } = await resend.emails.send({
+      from: "Taskflow <onboarding@resend.dev>",
+      to: email,
+      subject: "Verify your Taskflow email address",
+      text: `Confirm your email address within 15 minutes: ${url}\nIf you did not request this change, ignore this message.`,
+    });
+    if (error) throw new ApiError(502, "Failed to send verification email.");
+  },
 };
 
 export default emailService;

@@ -1,10 +1,15 @@
+import crypto from "node:crypto";
+
 import mongoose from "mongoose";
 
+import env from "../config/env.js";
 import sessionRepository from "../repositories/session.repository.js";
 import userRepository from "../repositories/user.repository.js";
 import ApiError from "../utils/api-error.utils.js";
 import avatarImageService from "./avatar-image.service.js";
 import cloudinaryService from "./cloudinary.service.js";
+import emailService from "./email.service.js";
+import mediaCleanup from "./media-cleanup.service.js";
 
 const updateUser = async (userId, updatedData) => {
   const user = await userRepository.findUserById(userId);
@@ -13,124 +18,98 @@ const updateUser = async (userId, updatedData) => {
     throw new ApiError(404, "User does not exist.");
   }
 
-  const updatedUser = await userRepository.updateUser(userId, updatedData);
+  const { name, email, currentPassword } = updatedData;
+  if (email && email !== user.email) {
+    const withPassword = await userRepository.findUserByIdWithPassword(userId);
+    if (!withPassword || !currentPassword || !(await withPassword.comparePassword(currentPassword))) {
+      throw new ApiError(403, "Current password is required to change your email.");
+    }
+    const existing = await userRepository.findUserByEmail(email);
+    if (existing) throw new ApiError(409, "Email address is already in use.");
+
+    const token = crypto.randomBytes(32).toString("hex");
+    await userRepository.setPendingEmail(userId, {
+      pendingEmail: email,
+      emailVerificationHash: crypto.createHash("sha256").update(token).digest("hex"),
+      emailVerificationExpires: new Date(Date.now() + 15 * 60 * 1000),
+    });
+    await emailService.sendEmailVerification({
+      email, url: `${env.CLIENT_URL}/auth/verify-email/${token}`,
+    });
+  }
+  const updatedUser = name
+    ? await userRepository.updateUser(userId, { name })
+    : user;
 
   return updatedUser;
+};
+
+const verifyEmail = async (token) => {
+  const hash = crypto.createHash("sha256").update(token).digest("hex");
+  const session = await mongoose.startSession();
+  try {
+    await session.withTransaction(async () => {
+      const user = await userRepository.confirmPendingEmail(hash, { session });
+      if (!user) throw new ApiError(400, "Invalid or expired email verification link.");
+      await sessionRepository.revokeAllUserSessions(user._id, { session });
+    });
+  } finally {
+    await session.endSession();
+  }
 };
 
 const uploadAvatar = async (userId, fileBuffer) => {
   const user = await userRepository.findUserById(userId);
-
-  if (!user) {
-    throw new ApiError(404, "User does not exist.");
-  }
+  if (!user) throw new ApiError(404, "User does not exist.");
 
   const processedImage = await avatarImageService.processAvatar(fileBuffer);
-
-  const uploadResult = await cloudinaryService.uploadImage(
-    processedImage.buffer,
-    { format: "webp" },
-  );
-
-  if (!uploadResult?.secure_url || !uploadResult?.public_id) {
-    if (uploadResult?.public_id) {
-      try {
-        await cloudinaryService.deleteImage(uploadResult.public_id);
-      } catch (cleanupError) {
-        console.error(
-          "Failed to clean up incomplete avatar upload:",
-          cleanupError,
-        );
-      }
-    }
-
+  const upload = await cloudinaryService.uploadImage(processedImage.buffer, { format: "webp" });
+  if (!upload?.secure_url || !upload?.public_id) {
+    if (upload?.public_id) await mediaCleanup.discardUpload(upload.public_id);
     throw new ApiError(502, "Avatar upload failed.");
   }
 
-  let updatedUser;
-
+  let session;
   try {
-    updatedUser = await userRepository.updateUser(userId, {
-      avatar: uploadResult.secure_url,
-      avatarPublicId: uploadResult.public_id,
-    });
-
-    if (!updatedUser) {
-      throw new ApiError(404, "User does not exist.");
-    }
-  } catch (error) {
-    try {
-      await cloudinaryService.deleteImage(uploadResult.public_id);
-    } catch (cleanupError) {
-      console.error(
-        "Failed to clean up avatar after database update failure:",
-        cleanupError,
-      );
-    }
-
-    throw error;
-  }
-
-  const oldPublicId = user.avatarPublicId;
-
-  if (oldPublicId && oldPublicId !== uploadResult.public_id) {
-    try {
-      const deletionResult = await cloudinaryService.deleteImage(oldPublicId);
-
-      if (
-        deletionResult.result !== "ok" &&
-        deletionResult.result !== "not found"
-      ) {
-        console.error(
-          "Previous avatar cleanup was unsuccessful:",
-          deletionResult,
-        );
+    session = await mongoose.startSession();
+    return await session.withTransaction(async () => {
+      const current = await userRepository.findUserById(userId, { session });
+      if (!current) throw new ApiError(404, "User does not exist.");
+      const updated = await userRepository.updateUser(userId, {
+        avatar: upload.secure_url, avatarPublicId: upload.public_id,
+      }, { session });
+      if (current.avatarPublicId && current.avatarPublicId !== upload.public_id) {
+        await mediaCleanup.enqueue(current.avatarPublicId, session);
       }
-    } catch (cleanupError) {
-      console.error("Failed to delete previous avatar:", cleanupError);
+      return updated;
+    });
+  } catch (error) {
+    // A commit with an unknown result must be reconciled before deleting the new asset.
+    if (!error.hasErrorLabel?.("UnknownTransactionCommitResult")) {
+      await mediaCleanup.discardUpload(upload.public_id);
     }
+    throw error;
+  } finally {
+    await session?.endSession();
   }
-
-  return updatedUser;
 };
 
 const removeAvatar = async (userId) => {
-  const user = await userRepository.findUserById(userId);
-
-  if (!user) {
-    throw new ApiError(404, "User does not exist.");
+  const session = await mongoose.startSession();
+  try {
+    return await session.withTransaction(async () => {
+      const user = await userRepository.findUserById(userId, { session });
+      if (!user) throw new ApiError(404, "User does not exist.");
+      if (!user.avatar && !user.avatarPublicId) return user;
+      const updated = await userRepository.updateUser(userId, {
+        avatar: null, avatarPublicId: null,
+      }, { session });
+      await mediaCleanup.enqueue(user.avatarPublicId, session);
+      return updated;
+    });
+  } finally {
+    await session.endSession();
   }
-
-  if (!user.avatar && !user.avatarPublicId) {
-    return user;
-  }
-
-  let oldPublicId = user.avatarPublicId;
-
-  user.avatar = null;
-  user.avatarPublicId = null;
-
-  await user.save();
-
-  if (oldPublicId) {
-    try {
-      const deletionResult = await cloudinaryService.deleteImage(oldPublicId);
-
-      if (
-        deletionResult.result !== "ok" &&
-        deletionResult.result !== "not found"
-      ) {
-        console.error(
-          "Previous avatar cleanup was unsuccessful:",
-          deletionResult,
-        );
-      }
-    } catch (cleanupError) {
-      console.error("Failed to delete previous avatar:", cleanupError);
-    }
-  }
-
-  return user;
 };
 
 const changePassword = async (userId, userData) => {
@@ -143,7 +122,7 @@ const changePassword = async (userId, userData) => {
   const isMatch = await user.comparePassword(userData.oldPassword);
 
   if (!isMatch) {
-    throw new ApiError(401, "Invalid current password.");
+    throw new ApiError(403, "Invalid current password.");
   }
 
   const mongoSession = await mongoose.startSession();
@@ -153,6 +132,8 @@ const changePassword = async (userId, userData) => {
       user.password = userData.newPassword;
 
       await user.save({ session: mongoSession });
+      await userRepository.clearPasswordReset(user._id, { session: mongoSession });
+      await userRepository.clearPendingEmail(user._id, { session: mongoSession });
 
       await sessionRepository.revokeAllUserSessions(user._id, {
         session: mongoSession,
@@ -165,6 +146,7 @@ const changePassword = async (userId, userData) => {
 
 const userService = {
   updateUser,
+  verifyEmail,
   uploadAvatar,
   removeAvatar,
   changePassword,
