@@ -62,8 +62,8 @@ Taskflow brings private workspaces, projects, tasks, comments, activity history 
 - [Highlights](#-highlights)
 - [Why I Built This](#-why-i-built-this)
 - [Features](#-features)
-- [Tech Stack](#-tech-stack)
-- [Architecture](#-architecture)
+- [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
 - [Folder Structure](#-folder-structure)
 - [Screenshots](#-screenshots)
 - [Lighthouse Scores](#-lighthouse-scores)
@@ -71,7 +71,7 @@ Taskflow brings private workspaces, projects, tasks, comments, activity history 
 - [Environment Variables](#-environment-variables)
 - [API Overview](#-api-overview)
 - [Authentication Flow](#-authentication-flow)
-- [Database Schema](#-database-schema)
+- [Database Schema](#database-schema)
 - [State Management](#-state-management)
 - [Performance](#-performance)
 - [Security](#-security)
@@ -83,7 +83,7 @@ Taskflow brings private workspaces, projects, tasks, comments, activity history 
 - [Testing](#-testing)
 - [Challenges](#-challenges)
 - [Lessons Learned](#-lessons-learned)
-- [Future Improvements](#-future-improvements)
+- [Future Improvements](#future-improvements)
 - [Contributing](#-contributing)
 - [License](#-license)
 - [Contact](#-contact)
@@ -232,6 +232,7 @@ Notifications are fetched through the API. No WebSocket or explicit polling tran
 
 ---
 
+<a id="tech-stack"></a>
 ## 🛠️ Tech Stack
 
 ### Frontend
@@ -276,6 +277,7 @@ The UI components use Base UI primitives. Radix UI is not the active primitive i
 
 ---
 
+<a id="architecture"></a>
 ## 🏗️ Architecture
 
 The browser uses relative API URLs. Vercel forwards `/api/*` to the backend and serves the SPA for client routes. Express controllers delegate business rules to services, which use repositories and Mongoose models for persistence.
@@ -853,6 +855,7 @@ The refresh update matches the current hash, user, session ID, expiration and re
 
 ---
 
+<a id="database-schema"></a>
 ## 🗄️ Database Schema
 
 All domain models and the media-cleanup outbox model use timestamps. Workspace and project documents also carry hidden mutation revisions used for transaction coordination.
@@ -1119,6 +1122,7 @@ Browser end-to-end and component tests are not configured. `.github/workflows/ci
 
 ---
 
+<a id="future-improvements"></a>
 ## 🗺️ Future Improvements
 
 - Validate the `trust proxy` configuration against the actual hosting proxy topology.
