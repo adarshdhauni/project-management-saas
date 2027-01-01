@@ -16,7 +16,7 @@ import searchRoutes from "./routes/search.routes.js";
 import taskRoutes from "./routes/task.routes.js";
 import userRoutes from "./routes/user.routes.js";
 import workspaceRoutes from "./routes/workspace.routes.js";
-import ApiError from "./utils/ApiError.js";
+import ApiError from "./utils/api-error.utils.js";
 
 const app = express();
 

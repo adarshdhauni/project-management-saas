@@ -1,6 +1,6 @@
 import taskService from "../services/task.service.js";
-import ApiResponse from "../utils/ApiResponse.js";
-import asyncHandler from "../utils/asyncHandler.js";
+import ApiResponse from "../utils/api-response.utils.js";
+import asyncHandler from "../utils/async-handler.utils.js";
 
 const createTask = asyncHandler(async (req, res) => {
   const task = await taskService.createTask(

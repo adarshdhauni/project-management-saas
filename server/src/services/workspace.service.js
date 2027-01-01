@@ -9,7 +9,7 @@ import userRepository from "../repositories/user.repository.js";
 import workspaceRepository from "../repositories/workspace.repository.js";
 import workspaceInvitationRepository from "../repositories/workspace-invitation.repository.js";
 import workspaceMemberRepository from "../repositories/workspace-member.repository.js";
-import ApiError from "../utils/ApiError.js";
+import ApiError from "../utils/api-error.utils.js";
 import activityService from "./activity.service.js";
 import cloudinaryService from "./cloudinary.service.js";
 import workspaceLogoImageService from "./logo-image.service.js";

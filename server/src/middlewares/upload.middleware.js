@@ -1,7 +1,7 @@
 
 import multer from "multer";
 
-import ApiError from "../utils/ApiError.js";
+import ApiError from "../utils/api-error.utils.js";
 
 const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp"];
 

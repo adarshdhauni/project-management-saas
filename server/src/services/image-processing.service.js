@@ -1,7 +1,7 @@
 import { fileTypeFromBuffer } from "file-type";
 import sharp from "sharp";
 
-import ApiError from "../utils/ApiError.js";
+import ApiError from "../utils/api-error.utils.js";
 
 const allowedMimeTypes = new Set([
   "image/jpeg",

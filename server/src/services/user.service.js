@@ -1,7 +1,9 @@
+import mongoose from "mongoose";
 import userRepository from "../repositories/user.repository.js";
-import ApiError from "../utils/ApiError.js";
+import ApiError from "../utils/api-error.utils.js";
 import avatarImageService from "./avatar-image.service.js";
 import cloudinaryService from "./cloudinary.service.js";
+import sessionRepository from "../repositories/session.repository.js";
 
 const updateUser = async (userId, updatedData) => {
   const user = await userRepository.findUserById(userId);
@@ -131,8 +133,7 @@ const removeAvatar = async (userId) => {
 };
 
 const changePassword = async (userId, userData) => {
-  const user =
-    await userRepository.findUserByIdWithPasswordAndRefreshToken(userId);
+  const user = await userRepository.findUserByIdWithPassword(userId);
 
   if (!user) {
     throw new ApiError(404, "User does not exist.");
@@ -144,10 +145,21 @@ const changePassword = async (userId, userData) => {
     throw new ApiError(401, "Invalid current password.");
   }
 
-  user.password = userData.newPassword;
-  user.refreshToken = null;
+  const mongoSession = await mongoose.startSession();
 
-  await user.save();
+  try {
+    await mongoSession.withTransaction(async () => {
+      user.password = userData.newPassword;
+
+      await user.save({ session: mongoSession });
+
+      await sessionRepository.revokeAllUserSessions(user._id, {
+        session: mongoSession,
+      });
+    });
+  } finally {
+    await mongoSession.endSession();
+  }
 };
 
 const userService = {

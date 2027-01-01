@@ -5,7 +5,7 @@ import projectRepository from "../repositories/project.repository.js";
 import taskRepository from "../repositories/task.repository.js";
 import workspaceRepository from "../repositories/workspace.repository.js";
 import workspaceMemberRepository from "../repositories/workspace-member.repository.js";
-import ApiError from "../utils/ApiError.js";
+import ApiError from "../utils/api-error.utils.js";
 import activityService from "./activity.service.js";
 
 const createProject = async (userId, workspaceId, projectData) => {

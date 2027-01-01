@@ -4,13 +4,29 @@ import jwt from "jsonwebtoken";
 import env from "../config/env.js";
 import userRepository from "../repositories/user.repository.js";
 import emailService from "../services/email.service.js";
-import ApiError from "../utils/ApiError.js";
+import ApiError from "../utils/api-error.utils.js";
+import { hashToken } from "../utils/hash-refresh-token.utils.js";
+import sessionRepository from "../repositories/session.repository.js";
+import mongoose from "mongoose";
 
 const generateTokens = async (user) => {
-  const accessToken = user.generateAccessToken();
-  const refreshToken = user.generateRefreshToken();
+  const sessionId = new mongoose.Types.ObjectId();
 
-  await userRepository.updateRefreshToken(user._id, refreshToken);
+  const accessToken = user.generateAccessToken();
+  const refreshToken = user.generateRefreshToken(sessionId);
+
+  const decodedToken = jwt.decode(refreshToken);
+
+  if (!decodedToken?.exp) {
+    throw new ApiError(500, "Unable to determine refresh token expiration.");
+  }
+
+  await sessionRepository.createSession({
+    _id: sessionId,
+    user: user._id,
+    refreshTokenHash: hashToken(refreshToken),
+    expiresAt: new Date(decodedToken.exp * 1000),
+  });
 
   return { accessToken, refreshToken };
 };
@@ -60,19 +76,48 @@ const refreshAccessToken = async (incomingRefreshToken) => {
     throw new ApiError(401, "Invalid refresh token.");
   }
 
-  const decoded = jwt.verify(incomingRefreshToken, env.JWT_REFRESH_SECRET);
+  let decoded;
 
-  const user = await userRepository.findUserByIdWithRefreshToken(decoded.sub);
+  try {
+    decoded = jwt.verify(incomingRefreshToken, env.JWT_REFRESH_SECRET);
+  } catch {
+    throw new ApiError(401, "Invalid refresh token.");
+  }
+
+  if (
+    typeof decoded !== "object" ||
+    !mongoose.isValidObjectId(decoded.sub) ||
+    !mongoose.isValidObjectId(decoded.sid)
+  ) {
+    throw new ApiError(401, "Invalid refresh token.");
+  }
+
+  const user = await userRepository.findUserById(decoded.sub);
 
   if (!user) {
     throw new ApiError(401, "Invalid refresh token.");
   }
 
-  if (user.refreshToken !== incomingRefreshToken) {
-    throw new ApiError(401, "Invalid refresh token.");
+  const accessToken = user.generateAccessToken();
+  const refreshToken = user.generateRefreshToken(decoded.sid);
+
+  const decodedNewToken = jwt.decode(refreshToken);
+
+  if (!decodedNewToken?.exp) {
+    throw new ApiError(500, "Unable to determine refresh token expiration.");
   }
 
-  const { accessToken, refreshToken } = await generateTokens(user);
+  const updatedSession = await sessionRepository.rotateSession({
+    sessionId: decoded.sid,
+    userId: user._id,
+    currentRefreshTokenHash: hashToken(incomingRefreshToken),
+    newRefreshTokenHash: hashToken(refreshToken),
+    expiresAt: new Date(decodedNewToken.exp * 1000),
+  });
+
+  if (!updatedSession) {
+    throw new ApiError(401, "Invalid refresh token.");
+  }
 
   return {
     user,
@@ -85,8 +130,28 @@ const getCurrentUser = async (user) => {
   return user;
 };
 
-const logout = async (userId) => {
-  await userRepository.clearRefreshToken(userId);
+const logout = async (incomingRefreshToken) => {
+  if (!incomingRefreshToken) {
+    return;
+  }
+
+  let decoded;
+
+  try {
+    decoded = jwt.verify(incomingRefreshToken, env.JWT_REFRESH_SECRET);
+
+    if (
+      typeof decoded !== "object" ||
+      !mongoose.isValidObjectId(decoded.sub) ||
+      !mongoose.isValidObjectId(decoded.sid)
+    ) {
+      return;
+    }
+  } catch {
+    return;
+  }
+
+  await sessionRepository.revokeSession(decoded.sid, decoded.sub);
 };
 
 const forgotPassword = async (userData) => {
@@ -125,19 +190,32 @@ const resetPassword = async (userData) => {
     .update(userData.token)
     .digest("hex");
 
-  const user = await userRepository.findUserByPasswordResetToken(hashedToken);
+  const mongoSession = await mongoose.startSession();
 
-  if (!user) {
-    throw new ApiError(400, "Invalid or expired password reset token.");
+  try {
+    await mongoSession.withTransaction(async () => {
+      const user = await userRepository.findUserByPasswordResetToken(
+        hashedToken,
+        { session: mongoSession },
+      );
+
+      if (!user) {
+        throw new ApiError(400, "Invalid or expired password reset token.");
+      }
+
+      user.password = userData.password;
+      user.passwordResetToken = undefined;
+      user.passwordResetExpires = undefined;
+
+      await user.save({ session: mongoSession });
+
+      await sessionRepository.revokeAllUserSessions(user._id, {
+        session: mongoSession,
+      });
+    });
+  } finally {
+    await mongoSession.endSession();
   }
-
-  user.password = userData.password;
-
-  user.passwordResetToken = undefined;
-  user.passwordResetExpires = undefined;
-  user.refreshToken = undefined;
-
-  await user.save();
 };
 
 const authService = {

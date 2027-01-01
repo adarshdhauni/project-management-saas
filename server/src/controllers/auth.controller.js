@@ -1,13 +1,10 @@
-import jwt from "jsonwebtoken";
-
-import env from "../config/env.js";
 import {
   accessTokenCookieOptions,
   refreshTokenCookieOptions,
 } from "../constants/cookieOptions.js";
 import authService from "../services/auth.service.js";
-import ApiResponse from "../utils/ApiResponse.js";
-import asyncHandler from "../utils/asyncHandler.js";
+import asyncHandler from "../utils/async-handler.utils.js";
+import ApiResponse from "../utils/api-response.utils.js";
 
 const sendAuthResponse = (
   res,
@@ -20,7 +17,6 @@ const sendAuthResponse = (
   const userObject = user.toObject();
 
   delete userObject.password;
-  delete userObject.refreshToken;
 
   return res
     .status(statusCode)
@@ -94,13 +90,7 @@ const getCurrentUser = asyncHandler(async (req, res) => {
 const logoutUser = asyncHandler(async (req, res) => {
   const { refreshToken } = req.cookies;
 
-  if (refreshToken) {
-    try {
-      const decoded = jwt.verify(refreshToken, env.JWT_REFRESH_SECRET);
-
-      await authService.logout(decoded.sub);
-    } catch {}
-  }
+  await authService.logout(refreshToken);
 
   return res
     .status(200)

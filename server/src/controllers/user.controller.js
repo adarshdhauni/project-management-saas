@@ -1,6 +1,6 @@
 import userService from "../services/user.service.js";
-import ApiResponse from "../utils/ApiResponse.js";
-import asyncHandler from "../utils/asyncHandler.js";
+import ApiResponse from "../utils/api-response.utils.js";
+import asyncHandler from "../utils/async-handler.utils.js";
 
 const updateUser = asyncHandler(async (req, res) => {
   const updatedUser = await userService.updateUser(req.user._id, req.body);

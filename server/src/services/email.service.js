@@ -1,5 +1,5 @@
 import resend from "../config/resend.js";
-import ApiError from "../utils/ApiError.js";
+import ApiError from "../utils/api-error.utils.js";
 
 const sendPasswordResetEmail = async ({ email, resetUrl }) => {
   try {

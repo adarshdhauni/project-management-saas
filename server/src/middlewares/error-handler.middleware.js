@@ -4,7 +4,7 @@ import multer from "multer";
 import { ZodError } from "zod";
 
 import env from "../config/env.js";
-import ApiError from "../utils/ApiError.js";
+import ApiError from "../utils/api-error.utils.js";
 
 const errorHandler = (err, req, res, next) => {
   let error = err;

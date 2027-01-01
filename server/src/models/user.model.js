@@ -25,7 +25,6 @@ const userSchema = new mongoose.Schema(
     passwordResetExpires: { type: Date, select: false },
     avatar: { type: String },
     avatarPublicId: { type: String },
-    refreshToken: { type: String, default: null, select: false },
   },
   { timestamps: true, versionKey: false },
 );
@@ -57,15 +56,14 @@ userSchema.methods.generateAccessToken = function () {
   );
 };
 
-userSchema.methods.generateRefreshToken = function () {
+userSchema.methods.generateRefreshToken = function (sessionId) {
   return jwt.sign(
     {
       sub: this._id.toString(),
+      sid: sessionId.toString(),
     },
     env.JWT_REFRESH_SECRET,
-    {
-      expiresIn: env.REFRESH_TOKEN_EXPIRES_IN,
-    },
+    { expiresIn: env.REFRESH_TOKEN_EXPIRES_IN },
   );
 };
 

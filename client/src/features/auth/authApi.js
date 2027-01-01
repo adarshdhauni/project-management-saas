@@ -1,4 +1,5 @@
 import { apiSlice } from "@/redux/api/apiSlice";
+import { clearCredentials } from "./authSlice";
 
 const authApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
@@ -14,12 +15,6 @@ const authApi = apiSlice.injectEndpoints({
         url: "/api/v1/auth/login",
         method: "POST",
         body: credentials,
-      }),
-    }),
-    refreshToken: builder.mutation({
-      query: () => ({
-        url: "/api/v1/auth/refresh-token",
-        method: "POST",
       }),
     }),
     getMe: builder.query({
@@ -41,6 +36,7 @@ const authApi = apiSlice.injectEndpoints({
         try {
           await queryFulfilled;
         } finally {
+          dispatch(clearCredentials());
           dispatch(apiSlice.util.resetApiState());
         }
       },
@@ -68,7 +64,6 @@ const authApi = apiSlice.injectEndpoints({
 export const {
   useRegisterUserMutation,
   useLoginUserMutation,
-  useRefreshTokenMutation,
   useGetMeQuery,
   useLogoutMutation,
   useForgotPasswordMutation,
