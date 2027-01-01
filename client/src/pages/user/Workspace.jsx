@@ -96,6 +96,7 @@ const Workspace = () => {
       user: activity.user?.name ?? "Someone",
       action: content.action,
       target: content.target,
+      suffix: content.suffix,
       to: content.to,
       time: formatRelativeTime(activity.createdAt),
       icon: content.icon,
@@ -372,6 +373,14 @@ const Workspace = () => {
                               <span className="font-medium">
                                 {activity.target}
                               </span>
+                            )}
+                            {activity.suffix && (
+                              <>
+                                {" "}
+                                <span className="text-muted-foreground">
+                                  {activity.suffix}
+                                </span>
+                              </>
                             )}
                           </p>
 
