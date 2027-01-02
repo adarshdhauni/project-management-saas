@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="client/public/taskflow-favicon.svg" width="64" height="64" alt="Taskflow logo" />
+
 # 📋 Taskflow
 
 **Full-Stack Project Management SaaS**
